@@ -40,7 +40,15 @@ Spectator-only live matches (the project's highest design risk) get a dedicated 
   3. Player can close the app, relaunch it, and resume their save at the exact same state (Zod-validated, schemaVersion present, one no-op migration registered).
   4. CI on every PR produces signed iOS + Android artifacts from the single Expo codebase, runs a no-raw-strings i18n lint, runs a real-name sweep against the public build (fails on any leak), and runs the headless multi-decade harness scaffold (even with minimal invariants — full invariants tighten in Phase 2).
   5. Two seeded careers with identical seed + identical choices produce byte-identical outcomes (golden test passes).
-**Plans:** TBD
+**Plans:** 8 plans (across 6 waves)
+  - [ ] 01-01a-PLAN.md (Wave 1) — Foundation trunk: bootstrap Expo SDK 55 project, Zod save envelope + migration framework + MMKV SaveStore + Zustand+MMKV adapter, seeded prando RNG with named streams + snapshot/fromSnapshot RESUME contract, i18next + ESLint no-raw-strings rule, dual-name contentProvider, theme tokens (INFRA-01..04)
+  - [ ] 01-01b-PLAN.md (Wave 2, depends 01-01a) — Walking Skeleton UI: four UI primitives, Origin funnel screen + SaveUnreadable screen, App.tsx boot/hydrate path, eas.json profiles, first dev-client APK (INFRA-03/04/06)
+  - [ ] 01-02-PLAN.md (Wave 3, depends 01-01b) — CI + EAS + Real-Name Sweep: GitHub Actions ci.yml + build.yml + harness.yml workflows, real-name sweep CLI, Dependabot config, package.json scripts (sweep:realnames, lint:i18n, harness:smoke stub, ci)
+  - [ ] 01-03a-PLAN.md (Wave 3, depends 01-01b) — Domain math + content: CAR-01 attribute generation (28 FIFA sub-stats + position weights + specialty boost + OVR), deterministic generatePlayer, tightened PlayerV1 schema, Eredivisie 18-club roster (real + fictional, red-kit disambiguation), ~35-country origin list, leagueProvider, funnel i18n copy
+  - [ ] 01-03b-PLAN.md (Wave 4, depends 01-03a) — Character creation funnel screens: full 5-screen funnel (Origin / Position / Specialty / Starting Club / Confirm), 4 primitives (Card/ListRow/Pill/Bar), createCareer command, RawPlayerName regex validation, random-name pool
+  - [ ] 01-04a-PLAN.md (Wave 4, depends 01-03a) — Pure-domain match engine: calendar (double round-robin), Poisson resolver, NPC squad generator, end-of-season delta, ticks, world init; WorldStateV1 schema expansion with tableState backward-compat for the 01-01a golden fixture + acceptance test; SC5 per-match golden
+  - [ ] 01-04b-PLAN.md (Wave 5, depends 01-04a + 01-03b) — Season loop UI: career hub + matchday + EOS + contract renewal + settings screens, worldStore, advanceMatchday (Rng fromSnapshot/setRngState resume) / renewContract commands, flavor.json corpus 60+ lines (CD-09), full-season + relaunch round-trip integration tests
+  - [ ] 01-05-PLAN.md (Wave 6, depends 01-04b + 01-02) — Headless Harness + Golden Determinism: tools/balance-sim CLI + three smoke invariants (CD-05), full-career SC5 golden test, save-round-trip determinism test (RNG resume across MMKV), wire harness:smoke to real CLI, ci.yml test:golden step
 **UI hint:** yes
 
 ### Phase 2: Living Football World & Career Backbone
@@ -126,7 +134,7 @@ Spectator-only live matches (the project's highest design risk) get a dedicated 
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 1. Foundations & First Playable Career | 0/0 | Not started | - |
+| 1. Foundations & First Playable Career | 0/5 | Planned | - |
 | 2. Living Football World & Career Backbone | 0/0 | Not started | - |
 | 3. Four Life Systems — Thin Integrated Slice | 0/0 | Not started | - |
 | 4. Persistence Hardening & BitLife UI Shell | 0/0 | Not started | - |
@@ -157,4 +165,5 @@ All 57 v1 requirements mapped. No orphans. No duplicates.
 
 ---
 *Roadmap defined: 2026-05-19*
+*Phase 1 plans created: 2026-05-19 — 5 plans across 4 execution waves (Plan 01 = Wave 1 walking skeleton; Plans 02 + 03 = Wave 2 parallel; Plan 04 = Wave 3 season loop; Plan 05 = Wave 4 harness + golden test)*
 *Mode: mvp — every phase delivers a vertical playable slice*
