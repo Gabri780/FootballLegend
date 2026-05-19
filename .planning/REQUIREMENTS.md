@@ -157,73 +157,71 @@ Explicitly excluded for v1. Documented to prevent scope creep.
 
 ## Traceability
 
-Empty initially. Populated during roadmap creation.
-
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| INFRA-01 | TBD | Pending |
-| INFRA-02 | TBD | Pending |
-| INFRA-03 | TBD | Pending |
-| INFRA-04 | TBD | Pending |
-| INFRA-05 | TBD | Pending |
-| INFRA-06 | TBD | Pending |
-| WORLD-01 | TBD | Pending |
-| WORLD-02 | TBD | Pending |
-| WORLD-03 | TBD | Pending |
-| WORLD-04 | TBD | Pending |
-| WORLD-05 | TBD | Pending |
-| CAR-01 | TBD | Pending |
-| CAR-02 | TBD | Pending |
-| CAR-03 | TBD | Pending |
-| CAR-04 | TBD | Pending |
-| CAR-05 | TBD | Pending |
-| CAR-06 | TBD | Pending |
-| CAR-07 | TBD | Pending |
-| CAR-08 | TBD | Pending |
-| CAR-09 | TBD | Pending |
-| LIFE-REL-01 | TBD | Pending |
-| LIFE-REL-02 | TBD | Pending |
-| LIFE-REL-03 | TBD | Pending |
-| LIFE-REL-04 | TBD | Pending |
-| LIFE-REL-05 | TBD | Pending |
-| LIFE-MONEY-01 | TBD | Pending |
-| LIFE-MONEY-02 | TBD | Pending |
-| LIFE-MONEY-03 | TBD | Pending |
-| LIFE-MONEY-04 | TBD | Pending |
-| LIFE-MONEY-05 | TBD | Pending |
-| LIFE-IMG-01 | TBD | Pending |
-| LIFE-IMG-02 | TBD | Pending |
-| LIFE-IMG-03 | TBD | Pending |
-| LIFE-IMG-04 | TBD | Pending |
-| LIFE-IMG-05 | TBD | Pending |
-| LIFE-HEALTH-01 | TBD | Pending |
-| LIFE-HEALTH-02 | TBD | Pending |
-| LIFE-HEALTH-03 | TBD | Pending |
-| LIFE-HEALTH-04 | TBD | Pending |
-| LIFE-HEALTH-05 | TBD | Pending |
-| PERS-01 | TBD | Pending |
-| PERS-02 | TBD | Pending |
-| UI-01 | TBD | Pending |
-| UI-02 | TBD | Pending |
-| UI-03 | TBD | Pending |
-| POST-01 | TBD | Pending |
-| POST-02 | TBD | Pending |
-| MONEY-01 | TBD | Pending |
-| MONEY-02 | TBD | Pending |
-| MONEY-03 | TBD | Pending |
-| PLAT-01 | TBD | Pending |
-| PLAT-02 | TBD | Pending |
-| PLAT-03 | TBD | Pending |
-| PLAT-04 | TBD | Pending |
-| PLAT-05 | TBD | Pending |
-| CONTENT-01 | TBD | Pending |
-| CONTENT-02 | TBD | Pending |
+| INFRA-01 | Phase 1 | Pending |
+| INFRA-02 | Phase 1 | Pending |
+| INFRA-03 | Phase 1 | Pending |
+| INFRA-04 | Phase 1 | Pending |
+| INFRA-05 | Phase 2 | Pending |
+| INFRA-06 | Phase 1 | Pending |
+| WORLD-01 | Phase 2 | Pending |
+| WORLD-02 | Phase 1 | Pending |
+| WORLD-03 | Phase 2 | Pending |
+| WORLD-04 | Phase 2 | Pending |
+| WORLD-05 | Phase 2 | Pending |
+| CAR-01 | Phase 1 | Pending |
+| CAR-02 | Phase 1 | Pending |
+| CAR-03 | Phase 5 | Pending |
+| CAR-04 | Phase 5 | Pending |
+| CAR-05 | Phase 5 | Pending |
+| CAR-06 | Phase 2 | Pending |
+| CAR-07 | Phase 2 | Pending |
+| CAR-08 | Phase 2 | Pending |
+| CAR-09 | Phase 2 | Pending |
+| LIFE-REL-01 | Phase 3 | Pending |
+| LIFE-REL-02 | Phase 3 | Pending |
+| LIFE-REL-03 | Phase 3 | Pending |
+| LIFE-REL-04 | Phase 3 | Pending |
+| LIFE-REL-05 | Phase 3 | Pending |
+| LIFE-MONEY-01 | Phase 3 | Pending |
+| LIFE-MONEY-02 | Phase 3 | Pending |
+| LIFE-MONEY-03 | Phase 3 | Pending |
+| LIFE-MONEY-04 | Phase 3 | Pending |
+| LIFE-MONEY-05 | Phase 3 | Pending |
+| LIFE-IMG-01 | Phase 3 | Pending |
+| LIFE-IMG-02 | Phase 3 | Pending |
+| LIFE-IMG-03 | Phase 3 | Pending |
+| LIFE-IMG-04 | Phase 3 | Pending |
+| LIFE-IMG-05 | Phase 3 | Pending |
+| LIFE-HEALTH-01 | Phase 3 | Pending |
+| LIFE-HEALTH-02 | Phase 3 | Pending |
+| LIFE-HEALTH-03 | Phase 3 | Pending |
+| LIFE-HEALTH-04 | Phase 3 | Pending |
+| LIFE-HEALTH-05 | Phase 3 | Pending |
+| PERS-01 | Phase 4 | Pending |
+| PERS-02 | Phase 4 | Pending |
+| UI-01 | Phase 4 | Pending |
+| UI-02 | Phase 4 | Pending |
+| UI-03 | Phase 4 | Pending |
+| POST-01 | Phase 6 | Pending |
+| POST-02 | Phase 6 | Pending |
+| MONEY-01 | Phase 7 | Pending |
+| MONEY-02 | Phase 7 | Pending |
+| MONEY-03 | Phase 7 | Pending |
+| PLAT-01 | Phase 7 | Pending |
+| PLAT-02 | Phase 7 | Pending |
+| PLAT-03 | Phase 7 | Pending |
+| PLAT-04 | Phase 7 | Pending |
+| PLAT-05 | Phase 7 | Pending |
+| CONTENT-01 | Phase 3 | Pending |
+| CONTENT-02 | Phase 6 | Pending |
 
 **Coverage:**
 - v1 requirements: 57 total
-- Mapped to phases: 0
-- Unmapped: 57 ⚠️ (will be resolved by roadmapper)
+- Mapped to phases: 57
+- Unmapped: 0 ✓
 
 ---
 *Requirements defined: 2026-05-19*
-*Last updated: 2026-05-19 after initial definition*
+*Last updated: 2026-05-19 after roadmap creation (traceability filled)*

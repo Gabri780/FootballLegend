@@ -1,0 +1,160 @@
+# Roadmap: FootballLegend
+
+**Created:** 2026-05-19
+**Granularity:** standard
+**Mode:** mvp (vertical slices — every phase ends with the player able to do something they could not do before)
+**Coverage:** 57/57 v1 requirements mapped
+
+## Core Value
+
+Make the player genuinely feel they ARE a footballer — living a realistic, detailed life on and off the pitch, where their career decisions matter.
+
+## Roadmap Philosophy
+
+Seven phases, each delivering a *playable* vertical slice that adds depth or a new system to the game. Infrastructure (save schema, seeded PRNG, i18n discipline, ID-only content + dual-name flag, CI sweep, headless harness scaffold, dev-client builds) is bundled into Phase 1 because the research is unambiguous: these decisions cannot be retrofitted cheaply, and Phase 1 carries 7 of 12 documented critical pitfalls.
+
+The four life systems (relationships, money, image, health) launch together in Phase 3 at thin depth, because they are tightly integrated (Image gates Sponsorships gates Money; Relationships feed Scandals feed Image; Health feeds Form and is fed by Family/Image stressors). They deepen together in Phase 6 via the content corpus.
+
+Spectator-only live matches (the project's highest design risk) get a dedicated phase (5) so playtesting can drive them. Submission-fragile work (ads, consent, cloud save, rename-pass verification, store metadata, soft launch) lives in the last phase (7).
+
+## Phases
+
+- [ ] **Phase 1: Foundations & First Playable Career** - Player creates a footballer and lives one full season-by-season career on hardened infrastructure (save schema, seeded RNG, i18n, ID-only content + dual-name CI sweep, headless harness scaffold).
+- [ ] **Phase 2: Living Football World & Career Backbone** - Career deepens with a breathing world: transfers, contracts, agents, awards, national teams, all 5 top leagues, WorldSim invariants enforced in CI.
+- [ ] **Phase 3: Four Life Systems — Thin Integrated Slice** - Career stops being only about football. Relationships, money, image, and health launch together at ~20% depth, driven by a data-driven event pipeline with condition DSL.
+- [ ] **Phase 4: Persistence Hardening & BitLife UI Shell** - Game becomes shippable shape: multiple save slots survive updates, virtualized career history, full menu-driven UI, accessibility, low-end Android validated.
+- [ ] **Phase 5: Spectator Drama — Live Match Engine** - Late-knockout matches transform from one-line results into 8–15 dramatized beats with persistent header, penalty shootout micro-mode, and pre/post-match agency hooks.
+- [ ] **Phase 6: Endgame, Coaching & Content Depth** - Career ends meaningfully: post-retirement life, lightweight coaching, final summary; life systems deepened via ≥800 authored events.
+- [ ] **Phase 7: Monetization, Platform Integration & Submission Readiness** - Build is store-ready: ads with correct consent order, premium upgrade, cloud save, observability, rename-pass verified zero real-name leakage, sensitive content audited, soft launch in 1–2 markets.
+
+## Phase Details
+
+### Phase 1: Foundations & First Playable Career
+**Goal:** Player can create a footballer and play one season-by-season career to completion on a save that survives an app restart — all atop the infrastructure that cannot be retrofitted.
+**Mode:** mvp
+**Depends on:** Nothing (first phase)
+**Requirements:** INFRA-01, INFRA-02, INFRA-03, INFRA-04, INFRA-06, WORLD-02, CAR-01, CAR-02
+**Success Criteria** (what must be TRUE):
+  1. Player can create a footballer (origin, position, attributes, starting club) in under 2 minutes from app launch and immediately see their first decision.
+  2. Player can advance season-by-season through at least one full season and see an end-of-season summary card (stats, headline events) at low fidelity (single league, lowest-detail match outcomes).
+  3. Player can close the app, relaunch it, and resume their save at the exact same state (Zod-validated, schemaVersion present, one no-op migration registered).
+  4. CI on every PR produces signed iOS + Android artifacts from the single Expo codebase, runs a no-raw-strings i18n lint, runs a real-name sweep against the public build (fails on any leak), and runs the headless multi-decade harness scaffold (even with minimal invariants — full invariants tighten in Phase 2).
+  5. Two seeded careers with identical seed + identical choices produce byte-identical outcomes (golden test passes).
+**Plans:** TBD
+**UI hint:** yes
+
+### Phase 2: Living Football World & Career Backbone
+**Goal:** The football world around the player breathes plausibly across decades, and the career layer feels real: real transfers, contracts, agents, awards, and national-team call-ups.
+**Mode:** mvp
+**Depends on:** Phase 1
+**Requirements:** INFRA-05, WORLD-01, WORLD-03, WORLD-04, WORLD-05, CAR-06, CAR-07, CAR-08, CAR-09
+**Success Criteria** (what must be TRUE):
+  1. Player experiences a transfer window each season with realistic offers based on form, age, contract status, and club tier, mediated by an agent; can accept, negotiate, or reject; release clauses can be triggered by AI clubs.
+  2. Player can be called up to a national team and play in qualifiers + a tournament (World Cup / Euros / Copa América) following the real biennial/quadrennial cycle.
+  3. End-of-season produces realistic award outcomes (Ballon d'Or, league MVPs, Golden Boot) that rotate across NPC stars over time — no single NPC monopolizes Ballon d'Or for >3 consecutive seasons in a 20-year sim.
+  4. The headless harness fast-forwards 30 in-game years with no player input and the CI invariants all pass: top-league average age in [24,30], no players >40 active (except rare named exceptions), Ballon d'Or rotation plausible, league strength ordering preserved, no implausible-minnow continental wins.
+  5. Game ships with 5 top European leagues fully modeled (clubs, table, calendar, domestic cup) plus rest-of-world leagues at lower fidelity providing transfer-market depth.
+**Plans:** TBD
+
+### Phase 3: Four Life Systems — Thin Integrated Slice
+**Goal:** The career stops being only about football. Relationships, money, public image, and health all exist as integrated systems at ~20% depth, sharing one EventEngine and one condition DSL, with content authored as data not code.
+**Mode:** mvp
+**Depends on:** Phase 2
+**Requirements:** LIFE-REL-01, LIFE-REL-02, LIFE-REL-03, LIFE-REL-04, LIFE-REL-05, LIFE-MONEY-01, LIFE-MONEY-02, LIFE-MONEY-03, LIFE-MONEY-04, LIFE-MONEY-05, LIFE-IMG-01, LIFE-IMG-02, LIFE-IMG-03, LIFE-IMG-04, LIFE-IMG-05, LIFE-HEALTH-01, LIFE-HEALTH-02, LIFE-HEALTH-03, LIFE-HEALTH-04, LIFE-HEALTH-05, CONTENT-01
+**Success Criteria** (what must be TRUE):
+  1. Player can enter a relationship, marry, have children, have an affair with discovery risk, and divorce — each with realistic financial and reputational consequences flowing through to the other systems.
+  2. Player's salary, sponsorships, and net worth are tracked accurately; an investment or scandal cascade can plausibly deplete net worth to zero ("risk of ruin" path triggered in QA).
+  3. Player's reputation score visibly responds to on-pitch performance, scandals, sponsor presence, and social-media activity; sponsorship tiers gate by reputation; a beef with a named NPC star surfaces as recurring media events.
+  4. Injuries trigger in training and matches with realistic recovery and form impact; lifestyle choices (diet vs partying, training intensity, sleep) compound over time; mental health and the aging curve (~28–30 peak) are observable.
+  5. A non-engineer can author a new event end-to-end (Zod-validated JSON + condition DSL referencing only locale keys and stable IDs) and have it appear in a career without code review; at least 150 starter events ship spanning all four systems.
+**Plans:** TBD
+
+### Phase 4: Persistence Hardening & BitLife UI Shell
+**Goal:** The game takes its shippable shape: BitLife-style menus, virtualized history, multiple save slots that survive updates, accessibility, and validated smoothness on a real low-end Android device.
+**Mode:** mvp
+**Depends on:** Phase 3
+**Requirements:** PERS-01, PERS-02, UI-01, UI-02, UI-03
+**Success Criteria** (what must be TRUE):
+  1. Player can run multiple concurrent careers in separate save slots; a save written by v1.0 still loads cleanly in a build with a newer schemaVersion (golden-test corpus passes on every PR).
+  2. Player can scroll back through every past event, season, decision and match summary of their career in a virtualized list that stays smooth past hundreds of seasons of history.
+  3. The entire UI is text + icons + menus (no avatars, no 2D/3D characters) and any common task (advance, view stats, view contract, settle a decision) is reachable in ≤3 menu taps from the hub.
+  4. Player can enable large-text mode and complete a full session using screen-reader labels on every interactive element.
+  5. The build runs smoothly (cold start ≤3s, ≥50fps menu/scroll, no major-event jank) on the agreed low-end Android validation device, verified weekly.
+**Plans:** TBD
+**UI hint:** yes
+
+### Phase 5: Spectator Drama — Live Match Engine
+**Goal:** Late knockout matches transform from one-line summaries into the most dramatic moments of the game — without ever giving the player an in-match input.
+**Mode:** mvp
+**Depends on:** Phase 4
+**Requirements:** CAR-03, CAR-04, CAR-05
+**Success Criteria** (what must be TRUE):
+  1. When the player reaches a Champions League knockout (R16+), a World Cup KO match, or a Euros KO match, the game switches from aggregate sim to a live match-by-match presentation; the trigger ruleset is locked, documented, and verified in tests.
+  2. Live matches present a persistent header (scoreline, minute clock, live player rating that climbs/drops with contributions) plus 8–15 dramatized key-moment beats in second-person framed around the player, with a skip-to-result option always available.
+  3. Penalty shootouts run as a dedicated micro-mode with their own slower pacing and beat templates — kick by kick.
+  4. At least 3 outside playtesters rate ≥3 of 5 late-knockout matches as "exciting" (the project's documented playtest bar for this phase).
+  5. Aggregate-mode and live-mode match outcomes share the same underlying attribute-weight tables and produce statistically consistent distributions over a 1k-match simulated comparison.
+**Plans:** TBD
+**UI hint:** yes
+
+### Phase 6: Endgame, Coaching & Content Depth
+**Goal:** The career ends meaningfully and the long tail of content lands: BitLife-style life-after-retirement, a lightweight coaching path, a real final-summary moment, and the ≥800-event corpus that prevents Day-30 repetition burnout.
+**Mode:** mvp
+**Depends on:** Phase 5
+**Requirements:** POST-01, POST-02, CONTENT-02
+**Success Criteria** (what must be TRUE):
+  1. After career retirement, the player continues to live in BitLife-style, year by year, with ongoing health, family, finance, and legacy events until death.
+  2. Player can optionally choose a lightweight coaching career path post-retirement (season-summary fidelity only — no tactical setup, no match-by-match), with promotions/relegations across tiers.
+  3. A final career summary screen presents lifetime stats, achievements, family, and a legacy verdict that feels earned.
+  4. The shipped event corpus contains ≥800 unique life events authored as chains where appropriate, integrated across all four life systems; in a 15-year career, < 15% of event firings are repeats of an event the player has seen before (verified via repeat-rate telemetry in QA).
+**Plans:** TBD
+
+### Phase 7: Monetization, Platform Integration & Submission Readiness
+**Goal:** The build is store-ready: ads land with correct consent order, premium upgrade restores cross-platform, cloud save preserves careers across devices, observability is live, the rename pass is CI-verified, sensitive content is audited, and the app soft-launches in 1–2 markets.
+**Mode:** mvp
+**Depends on:** Phase 6
+**Requirements:** MONEY-01, MONEY-02, MONEY-03, PLAT-01, PLAT-02, PLAT-03, PLAT-04, PLAT-05
+**Success Criteria** (what must be TRUE):
+  1. Player sees interstitial ads between events at a tunable frequency (Remote Config) that respects flow, plus rewarded ads that never alter attributes, injuries, scandals, results, or relationships (monetization charter documented and design-reviewed against).
+  2. Player can purchase the one-time premium ad-removal upgrade via RevenueCat and restore the purchase on a fresh install or a different platform with the same store account.
+  3. On a device in the EEA, the consent flow runs in the correct order — GDPR consent first via a certified CMP, then ATT on iOS — with no rewards-for-opt-in messaging, no pre-ATT explainer modal that violates Apple policy.
+  4. Player's save syncs via iCloud (iOS) or Google Play Games Services (Android); divergence between two devices triggers a user-facing conflict dialog, never a silent overwrite.
+  5. The public build passes a final pre-submission audit: CI sweep + manual spot check confirm zero real-name leakage; sensitive content (drugs, affairs, alcohol, mental-health) is reviewed against current Apple/Google store policies and the 17+ rating; Sentry (with source maps), PostHog, and Firebase Remote Config are integrated and emitting from a soft-launch build in 1–2 markets.
+**Plans:** TBD
+
+## Progress
+
+| Phase | Plans Complete | Status | Completed |
+|-------|----------------|--------|-----------|
+| 1. Foundations & First Playable Career | 0/0 | Not started | - |
+| 2. Living Football World & Career Backbone | 0/0 | Not started | - |
+| 3. Four Life Systems — Thin Integrated Slice | 0/0 | Not started | - |
+| 4. Persistence Hardening & BitLife UI Shell | 0/0 | Not started | - |
+| 5. Spectator Drama — Live Match Engine | 0/0 | Not started | - |
+| 6. Endgame, Coaching & Content Depth | 0/0 | Not started | - |
+| 7. Monetization, Platform Integration & Submission Readiness | 0/0 | Not started | - |
+
+## Coverage Audit
+
+| Category | Count | Phases |
+|----------|-------|--------|
+| INFRA (6) | 5 in P1, 1 in P2 | P1, P2 |
+| WORLD (5) | 1 in P1, 4 in P2 | P1, P2 |
+| CAR (9) | 2 in P1, 4 in P2, 3 in P5 | P1, P2, P5 |
+| LIFE-REL (5) | all in P3 | P3 |
+| LIFE-MONEY (5) | all in P3 | P3 |
+| LIFE-IMG (5) | all in P3 | P3 |
+| LIFE-HEALTH (5) | all in P3 | P3 |
+| PERS (2) | all in P4 | P4 |
+| UI (3) | all in P4 | P4 |
+| POST (2) | all in P6 | P6 |
+| MONEY (3) | all in P7 | P7 |
+| PLAT (5) | all in P7 | P7 |
+| CONTENT (2) | 1 in P3 (pipeline), 1 in P6 (corpus) | P3, P6 |
+| **Total** | **57** | 7 phases |
+
+All 57 v1 requirements mapped. No orphans. No duplicates.
+
+---
+*Roadmap defined: 2026-05-19*
+*Mode: mvp — every phase delivers a vertical playable slice*
