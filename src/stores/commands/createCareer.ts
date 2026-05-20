@@ -81,5 +81,5 @@ export function createCareer({ rawName }: CreateCareerPayload): void {
   // before navigation (survives an immediate force-quit).
   mmkvZustandStorage.flush();
 
-  resetTo('HubStub');
+  resetTo('Hub');
 }

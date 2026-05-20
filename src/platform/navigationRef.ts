@@ -16,7 +16,13 @@ export type RootRouteName =
   | 'StartingClub'
   | 'Confirm'
   | 'SaveUnreadable'
-  | 'HubStub';
+  | 'Hub'
+  | 'PlayerCard'
+  | 'SubStats'
+  | 'Matchday'
+  | 'EosSummary'
+  | 'ContractRenewal'
+  | 'Settings';
 
 export const navigationRef = createNavigationContainerRef();
 
@@ -24,5 +30,15 @@ export const navigationRef = createNavigationContainerRef();
 export function resetTo(name: RootRouteName): void {
   if (navigationRef.isReady()) {
     navigationRef.reset({ index: 0, routes: [{ name }] });
+  }
+}
+
+/** Push a route with optional params (commands navigate without importing src/ui). */
+export function navigateTo(name: RootRouteName, params?: object): void {
+  if (navigationRef.isReady()) {
+    // navigate is typed against the inferred param list; the route registry lives
+    // in navigation.tsx, so we cast through a loose signature here (the route-name
+    // union is the authoritative guard).
+    (navigationRef.navigate as (n: string, p?: object) => void)(name, params);
   }
 }

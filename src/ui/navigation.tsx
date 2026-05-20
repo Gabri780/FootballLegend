@@ -1,4 +1,3 @@
-import { useTranslation } from 'react-i18next';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { OriginScreen } from './screens/character-creation/origin';
 import { PositionScreen } from './screens/character-creation/position';
@@ -6,33 +5,24 @@ import { AttributesScreen } from './screens/character-creation/attributes';
 import { StartingClubScreen } from './screens/character-creation/starting-club';
 import { ConfirmScreen } from './screens/character-creation/confirm';
 import { SaveUnreadableScreen } from './screens/system/save-unreadable';
-import { Screen } from './primitives/Screen';
-import { Text } from './primitives/Text';
+import { SettingsScreen } from './screens/system/settings';
+import { HubScreen } from './screens/career/hub';
+import { PlayerCardScreen } from './screens/career/player-card';
+import { SubStatsScreen } from './screens/career/sub-stats';
+import { MatchdayScreen } from './screens/career/matchday';
+import { EosSummaryScreen } from './screens/career/eos-summary';
+import { ContractRenewalScreen } from './screens/career/contract-renewal';
 
 const S = createNativeStackNavigator();
 
 /**
- * Placeholder hub for the Walking Skeleton — 01-04b replaces with the real
- * career hub (FIFA card + league snippet + Advance matchday CTA).
- */
-function HubStub() {
-  const { t } = useTranslation(['common', 'ui']);
-  return (
-    <Screen>
-      <Text variant="display">{t('common:app.title')}</Text>
-      <Text variant="body" color="textMuted">
-        {t('ui:hub.stubBody')}
-      </Text>
-    </Screen>
-  );
-}
-
-/**
- * Phase-1 navigation skeleton, trimmed to the runnable slice (PATTERNS.md
- * L979-1014, deviated: only Origin + SaveUnreadable + HubStub exist yet —
- * 01-03b adds the rest of the funnel, 01-04b adds the career loop).
- * headerShown:false globally — screens own their back affordance (UI-SPEC L230).
- * Routing decisions (Origin vs Hub vs SaveUnreadable) live in App.tsx.
+ * Phase-1 navigation (PATTERNS.md L979-1014). The character-creation funnel
+ * (01-03b) flows Origin → … → Confirm; createCareer resets to `Hub` (the real
+ * career hub, replacing the former HubStub — 01-04b). The career loop adds
+ * PlayerCard / SubStats / Matchday / EosSummary as stack screens and
+ * ContractRenewal in a modal-group (UI-SPEC L239). Default native-stack
+ * transitions (no Reanimated — UI-SPEC L237). headerShown:false globally —
+ * screens own their back affordance (UI-SPEC L230).
  */
 type RootRoute =
   | 'Origin'
@@ -41,7 +31,13 @@ type RootRoute =
   | 'StartingClub'
   | 'Confirm'
   | 'SaveUnreadable'
-  | 'HubStub';
+  | 'Hub'
+  | 'PlayerCard'
+  | 'SubStats'
+  | 'Matchday'
+  | 'EosSummary'
+  | 'ContractRenewal'
+  | 'Settings';
 
 export const Stack = ({ initialRouteName = 'Origin' }: { initialRouteName?: RootRoute }) => (
   <S.Navigator initialRouteName={initialRouteName} screenOptions={{ headerShown: false }}>
@@ -51,6 +47,14 @@ export const Stack = ({ initialRouteName = 'Origin' }: { initialRouteName?: Root
     <S.Screen name="StartingClub" component={StartingClubScreen} />
     <S.Screen name="Confirm" component={ConfirmScreen} />
     <S.Screen name="SaveUnreadable" component={SaveUnreadableScreen} />
-    <S.Screen name="HubStub" component={HubStub} />
+    <S.Screen name="Hub" component={HubScreen} />
+    <S.Screen name="PlayerCard" component={PlayerCardScreen} />
+    <S.Screen name="SubStats" component={SubStatsScreen} />
+    <S.Screen name="Matchday" component={MatchdayScreen} />
+    <S.Screen name="EosSummary" component={EosSummaryScreen} />
+    <S.Screen name="Settings" component={SettingsScreen} />
+    <S.Group screenOptions={{ presentation: 'transparentModal' }}>
+      <S.Screen name="ContractRenewal" component={ContractRenewalScreen} />
+    </S.Group>
   </S.Navigator>
 );

@@ -61,9 +61,9 @@ export default function App() {
   const { player, playerDraft } = useCareerStore.getState();
   // player != null → Hub; otherwise resume the funnel at the first incomplete
   // step (Origin when the draft is empty). Each step gates on its draft field.
-  let initialRoute: 'Origin' | 'Position' | 'Attributes' | 'StartingClub' | 'Confirm' | 'HubStub';
+  let initialRoute: 'Origin' | 'Position' | 'Attributes' | 'StartingClub' | 'Confirm' | 'Hub';
   if (player != null) {
-    initialRoute = 'HubStub';
+    initialRoute = 'Hub';
   } else if (playerDraft.countryId == null) {
     initialRoute = 'Origin';
   } else if (playerDraft.positionId == null) {

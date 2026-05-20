@@ -26,7 +26,7 @@ export function renderScreen(
           <S.Screen name="Attributes" component={Sink} />
           <S.Screen name="StartingClub" component={Sink} />
           <S.Screen name="Confirm" component={Sink} />
-          <S.Screen name="HubStub" component={Sink} />
+          <S.Screen name="Hub" component={Sink} />
         </S.Navigator>
       </NavigationContainer>
     </I18nextProvider>,

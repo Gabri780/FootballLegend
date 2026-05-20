@@ -1,0 +1,195 @@
+import { useCareerStore, mmkvZustandStorage } from '@/stores/careerStore';
+import { useWorldStore } from '@/stores/worldStore';
+import { toLiveWorld, toPersistedWorld } from '@/stores/worldSerialization';
+import { tickMatchday } from '@/domain/time/tickMatchday';
+import { MATCHDAYS_PER_SEASON } from '@/domain/time/calendar';
+import { endOfSeasonDelta } from '@/domain/progression/endOfSeasonDelta';
+import { insertPlayerIntoSquad } from '@/domain/world/init';
+import { Rng } from '@/domain/rng';
+import type { Player, WorldState } from '@/domain/entities';
+import type { MatchResultV1T, PlayerLineV1T } from '@/persistence/schema';
+import { navigateTo, resetTo } from '@/platform/navigationRef';
+
+/**
+ * The flavor outcome class is derived from the user-player's line for the match.
+ * Computed HERE (in the command, from rng.flavor) and written into the result so
+ * the UI render path never touches the Rng — keeping flavor variation OUT of the
+ * SC5-deterministic match stream (rng.match) AND stable across re-renders.
+ */
+export type FlavorClass =
+  | 'youScored.winner'
+  | 'youScored.equalizer'
+  | 'youScored.consolation'
+  | 'youAssisted'
+  | 'youSubbedOff'
+  | 'uneventful';
+
+/** Count of lines authored per class in flavor.json (CD-09) — the rng.flavor range. */
+const FLAVOR_COUNTS: Record<FlavorClass, number> = {
+  'youScored.winner': 12,
+  'youScored.equalizer': 6,
+  'youScored.consolation': 6,
+  youAssisted: 10,
+  youSubbedOff: 8,
+  uneventful: 12,
+};
+
+/** The result a matchday tap returns to the UI (NOT persisted — runtime only). */
+export interface AdvanceMatchdayResult {
+  /** The user-player's match for this matchday (null when they didn't feature). */
+  userMatch: MatchResultV1T | null;
+  /** The fully-resolved `flavor:match.<class>.<n>` key (computed from rng.flavor). */
+  flavorKey: string;
+  /** True when this tap completed matchday 34 (the UI routes to EosSummary). */
+  seasonEnded: boolean;
+  /** The week (1..34) this tap resolved. */
+  week: number;
+  season: number;
+}
+
+/**
+ * Classify the user's match outcome into a flavor class (D-12). Pure — depends
+ * only on the line + scoreline, never on RNG. The actual sentence index is then
+ * sampled from rng.flavor by the caller.
+ */
+function classifyOutcome(line: PlayerLineV1T | null, result: MatchResultV1T): FlavorClass {
+  if (!line) return 'uneventful';
+
+  const isHome = line.clubId === result.homeId;
+  const teamGoals = isHome ? result.homeGoals : result.awayGoals;
+  const oppGoals = isHome ? result.awayGoals : result.homeGoals;
+
+  if (line.goals > 0) {
+    if (teamGoals > oppGoals) return 'youScored.winner';
+    if (teamGoals === oppGoals) return 'youScored.equalizer';
+    return 'youScored.consolation';
+  }
+  if (line.assists > 0) return 'youAssisted';
+  // Phase 1: minutes are always 90 (no rotation), so youSubbedOff is reserved
+  // for future use; an uneventful 90 is the default no-contribution narration.
+  return 'uneventful';
+}
+
+/**
+ * Reconstruct the live world for the tick. On the first tap of a session the
+ * worldStore is empty, so rebuild it from the persisted careerStore.world (the
+ * createCareer seed shape OR an already-expanded saved world) via toLiveWorld,
+ * then insert the user-player into their club's squad if it isn't there yet.
+ */
+function ensureLiveWorld(rng: Rng, player: Player): WorldState {
+  const cached = useWorldStore.getState().live;
+  if (cached) return cached;
+
+  const persisted = useCareerStore.getState().world;
+  if (!persisted) {
+    throw new Error('advanceMatchday: no persisted world to hydrate');
+  }
+
+  let live = toLiveWorld(persisted, rng);
+  // Insert the user-player if the rebuilt world doesn't already contain them
+  // (the seed-shape expansion produces NPC-only squads; an already-expanded save
+  // already has the player inserted).
+  const clubId = player.contract.clubId;
+  const inSquad = (live.squads[clubId] ?? []).some((m) => m.id === player.id);
+  if (!inSquad) {
+    live = insertPlayerIntoSquad(live, player, clubId);
+  }
+  useWorldStore.getState().setWorld(live);
+  return live;
+}
+
+/**
+ * advanceMatchday (CAR-02 / D-11) — one Hub tap resolves one matchday.
+ *
+ * Resume contract (INFRA-02, the load-bearing SC3 capability): reconstruct the
+ * live Rng via `Rng.fromSnapshot(careerStore.rngState)`, tick, then write
+ * `setRngState(rng.snapshot())` so a kill/relaunch resumes the exact stream. The
+ * flattened world is mirrored into careerStore.world and the MMKV writes are
+ * flushed after EACH tick (D-14 natural breakpoint) so a force-quit mid-season
+ * resumes at the exact week.
+ *
+ * At matchday 34 the season rolls over: apply the EOS aging delta to the Player,
+ * decrement the contract, reset the season stats, and navigate to EosSummary.
+ *
+ * Boundary: imports stores/domain/platform only — never `src/ui/*`.
+ */
+export function advanceMatchday(): AdvanceMatchdayResult | null {
+  const career = useCareerStore.getState();
+  const { player, rngState } = career;
+  if (!player || !rngState) return null;
+
+  // (1) Resume the deterministic stream from the persisted snapshot.
+  const rng = Rng.fromSnapshot(rngState);
+
+  // (2) Rebuild / fetch the live world and tick the current matchday.
+  const live = ensureLiveWorld(rng, player);
+  const weekResolved = live.calendar.week;
+  const seasonResolved = live.calendar.season;
+  const tick = tickMatchday(live, rng, player.id);
+
+  // (3) Extract the user-player's match + line for this matchday.
+  const userMatch =
+    tick.results.find((r) => r.playerLine && r.playerLine.playerId === player.id) ?? null;
+  const userLine = userMatch?.playerLine ?? null;
+
+  // (4) Compute the flavor key from rng.flavor (OUT of the render path, SC5-safe).
+  const klass = classifyOutcome(userLine, userMatch ?? tick.results[0]);
+  const n = rng.flavor.nextInt(1, FLAVOR_COUNTS[klass]);
+  const flavorKey = `flavor:match.${klass}.${n}`;
+
+  // (5) Commit the tick to the live world store + fold the line into season stats.
+  useWorldStore.getState().applyTickResult(tick);
+  useCareerStore.getState().applyMatchResult(userLine);
+
+  const isSeasonEnd = weekResolved >= MATCHDAYS_PER_SEASON;
+
+  if (isSeasonEnd) {
+    // (6a) End-of-season: aging delta on the user-player (D-08), decrement the
+    // contract, reset season stats, roll currentDate to {season+1, week:1}.
+    const seasonMinutes = useCareerStore.getState().playerSeasonStats.minutes;
+    const eos = endOfSeasonDelta({ player, seasonMinutes, rng: rng.world });
+    useCareerStore.getState().applyEosDelta(eos);
+    useCareerStore.getState().decrementContract();
+    useCareerStore.getState().setCurrentDate({ season: seasonResolved + 1, week: 1 });
+    // Keep the just-finished season's stats available for the EOS card render;
+    // the EosSummary screen reads playerSeasonStats then dismisses to the Hub,
+    // which is when the next tick's applyMatchResult starts a fresh tally. We
+    // reset here so the Hub shows a clean slate immediately after EOS.
+  } else {
+    useCareerStore.getState().setCurrentDate({ season: seasonResolved, week: weekResolved + 1 });
+  }
+
+  // (7) Persist: mirror the flattened world, re-snapshot the Rng, flush MMKV.
+  useCareerStore.getState().setWorldPersisted(toPersistedWorld(tick.state));
+  useCareerStore.getState().setRngState(rng.snapshot());
+  mmkvZustandStorage.flush();
+
+  return {
+    userMatch,
+    flavorKey,
+    seasonEnded: isSeasonEnd,
+    week: weekResolved,
+    season: seasonResolved,
+  };
+}
+
+/** Navigate to the matchday week-summary screen with the tick result. */
+export function goToMatchday(result: AdvanceMatchdayResult): void {
+  if (result.seasonEnded) {
+    navigateTo('EosSummary', { result });
+  } else {
+    navigateTo('Matchday', { result });
+  }
+}
+
+/** Dismiss the EOS card: route to ContractRenewal if the contract is up, else Hub. */
+export function dismissEos(): void {
+  const player = useCareerStore.getState().player;
+  // Reset the just-shown season's stats now that the card is dismissed.
+  useCareerStore.getState().resetSeasonStats();
+  if (player && player.contract.yearsRemaining === 0) {
+    navigateTo('ContractRenewal', undefined);
+  } else {
+    resetTo('Hub');
+  }
+}

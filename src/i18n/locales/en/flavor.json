@@ -3,20 +3,70 @@
     "youScored": {
       "winner": {
         "1": "You strike it sweet from the edge of the box. The away end goes quiet.",
-        "2": "78th minute, your boot, the back of the net.",
-        "3": "A goal that lives on the highlight reel for weeks."
+        "2": "78th minute, your boot, the back of the net. That one wins it.",
+        "3": "A goal that lives on the highlight reel for weeks.",
+        "4": "You peel off the marker and side-foot it home. The roof comes off.",
+        "5": "One touch to set, one to finish. The keeper never moved.",
+        "6": "Late winner, your name on it, and the bench empties onto the pitch.",
+        "7": "You take it early and bend it past the dive. Pure conviction.",
+        "8": "A poacher's tap-in, but they all count, and this one decides it.",
+        "9": "You read the rebound before anyone else and bury it.",
+        "10": "Header from the corner, downward, unstoppable. You win the duel.",
+        "11": "You ghost in at the far post and the cross finds your run perfectly.",
+        "12": "A half-yard of space was all you needed. You take it and the lead."
+      },
+      "equalizer": {
+        "1": "You drag it level with a finish that quiets the doubters.",
+        "2": "Down a goal, up steps you, and the scoreboard reads even again.",
+        "3": "You answer almost from the restart. The momentum swings back.",
+        "4": "A scrappy one off the shin, but it brings you level.",
+        "5": "You volley the equalizer and point to the travelling fans.",
+        "6": "Right when the heads were dropping, you level it."
+      },
+      "consolation": {
+        "1": "A goal to take home from a hard day. You won't forget the effort.",
+        "2": "You pull one back, head high even as the result slips away.",
+        "3": "Late consolation, but you keep running to the final whistle.",
+        "4": "You find the corner when the game was already gone.",
+        "5": "One bright moment in a tough afternoon. You take it.",
+        "6": "A goal for the stat sheet, and for the fans who stayed."
       }
     },
     "youAssisted": {
       "1": "A no-look ball through the channel and your striker doesn't miss.",
-      "2": "Your cross drops onto a head at the far post."
+      "2": "Your cross drops onto a head at the far post.",
+      "3": "You slide it into space and the run does the rest.",
+      "4": "One clipped pass splits the line. The finish is a formality.",
+      "5": "You hold it, wait, then release the killer ball at the perfect beat.",
+      "6": "A first-time flick releases the runner. Assist on the sheet.",
+      "7": "You win it back and feed the break in the same motion.",
+      "8": "A whipped corner met by a thundering header. You set the table.",
+      "9": "You draw two defenders and roll the simplest of squares across.",
+      "10": "Your through ball lands like it was placed by hand."
     },
     "uneventful": {
       "1": "Solid 90. Few touches, no chances, you keep your shape.",
-      "2": "A quiet shift — full ninety, no headlines."
+      "2": "A quiet shift — full ninety, no headlines.",
+      "3": "You do the unseen work: cover, press, recycle. No drama.",
+      "4": "The game passes through the middle. You hold position and tidy up.",
+      "5": "A grind of a match. You leave it on the pitch and little else shows.",
+      "6": "No moments fell your way today, but you never stopped working.",
+      "7": "You keep it simple, keep it ticking, and keep your discipline.",
+      "8": "A flat afternoon. You read the game well and take no risks.",
+      "9": "Ninety honest minutes. The numbers stay quiet.",
+      "10": "You shadow your man all game. Nothing for the highlights.",
+      "11": "A war of attrition in midfield. You hold your own.",
+      "12": "You see plenty of the ball but the final pass never opens up."
     },
     "youSubbedOff": {
-      "1": "Hand on the manager's back as you come off — half a nod, half a thank-you."
+      "1": "Hand on the manager's back as you come off — half a nod, half a thank-you.",
+      "2": "Number up on the board. You jog off to a warm hand from the stands.",
+      "3": "Subbed with the legs gone. You gave the side everything you had.",
+      "4": "Off early to keep you fresh. You watch the rest from the touchline.",
+      "5": "A late change. You clap the fans and take your seat.",
+      "6": "You come off having done the job asked of you, no more, no less.",
+      "7": "The board goes up; you trade places and trust the bench.",
+      "8": "Hooked at the hour. You leave the pitch with your head up."
     }
   }
 }

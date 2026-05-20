@@ -111,6 +111,73 @@
   "hub": {
     "stubBody": "Hub coming soon"
   },
+  "career": {
+    "matchdayLabel": "Matchday {{week}} / 34",
+    "seasonLabel": "Season {{season}}",
+    "tableTitle": "League table",
+    "viewCard": "View player card",
+    "playerCard": {
+      "title": "Player card",
+      "ovrLabel": "OVR",
+      "faceLabels": {
+        "pac": "PAC",
+        "sho": "SHO",
+        "pas": "PAS",
+        "dri": "DRI",
+        "def": "DEF",
+        "phy": "PHY"
+      },
+      "faceNames": {
+        "pace": "Pace",
+        "shooting": "Shooting",
+        "passing": "Passing",
+        "dribbling": "Dribbling",
+        "defending": "Defending",
+        "physical": "Physical"
+      }
+    },
+    "subStats": {
+      "title": "{{face}} detail"
+    },
+    "matchday": {
+      "title": "Matchday {{week}}",
+      "statMin": "MIN",
+      "statG": "G",
+      "statA": "A",
+      "statRat": "RAT",
+      "didNotFeature": "You didn't feature in this matchday."
+    },
+    "eos": {
+      "headline": "Season {{season}} Complete",
+      "statsTitle": "Your season",
+      "tableTitle": "Final table",
+      "deltaTitle": "Off-season development",
+      "statAppearances": "Appearances",
+      "statGoals": "Goals",
+      "statAssists": "Assists",
+      "statAvgRating": "Average rating",
+      "tableHeaderClub": "Club",
+      "tableHeaderPts": "Pts",
+      "noChange": "No change this off-season."
+    },
+    "contract": {
+      "title": "Contract Renewal",
+      "body": "Your contract is up. The club has tabled new terms.",
+      "termLength": "Length",
+      "termLengthValue": "{{years}} years",
+      "termSalary": "Weekly wage",
+      "termSalaryValue": "{{wage}}",
+      "termBonus": "Signing bonus",
+      "termBonusValue": "{{bonus}}"
+    }
+  },
+  "settings": {
+    "title": "Settings",
+    "locale": "Language",
+    "localeValue": "en-US",
+    "version": "App version",
+    "resetSave": "Reset save"
+  },
   "confirm": {
     "startNewCareer": {
       "heading": "Start a new career?",
