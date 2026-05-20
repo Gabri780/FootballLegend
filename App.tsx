@@ -6,6 +6,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { I18nextProvider } from 'react-i18next';
 import { i18n } from './src/i18n';
 import { hydrateFromSave } from './src/persistence/hydrate';
+import { flushCareerSave } from './src/persistence/careerSaveWriter';
 import { useCareerStore, mmkvZustandStorage } from './src/stores/careerStore';
 import { Stack } from './src/ui/navigation';
 import { SaveUnreadableScreen } from './src/ui/screens/system/save-unreadable';
@@ -18,8 +19,10 @@ type Hydration = 'pending' | 'ok' | 'failed';
  * pending → splash holds (render null); ok → NavigationContainer + Stack;
  * failed → SaveUnreadableScreen (D-16 — never the hub, never stale data).
  * On hydrate success with an existing save, rehydrate the careerStore from the
- * migrated payload. Flush Zustand persistence when the app backgrounds
- * (D-13/D-14 natural-breakpoint hook).
+ * migrated, Zod-validated SaveEnvelope payload (INFRA-01 — this is the path the
+ * live app now actually exercises, because the career save is written through the
+ * same envelope). Flush BOTH the durable career envelope and the in-funnel draft
+ * when the app backgrounds (D-13/D-14 natural-breakpoint hook).
  */
 export default function App() {
   const [hydration, setHydration] = useState<Hydration>('pending');
@@ -39,6 +42,8 @@ export default function App() {
     runHydration();
     const sub = AppState.addEventListener('change', (next: AppStateStatus) => {
       if (next === 'background' || next === 'inactive') {
+        // Durable career save (validated SaveEnvelope) + the in-funnel draft.
+        void flushCareerSave();
         mmkvZustandStorage.flush();
       }
     });

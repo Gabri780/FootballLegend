@@ -1,6 +1,11 @@
 import { create } from 'zustand';
 import { persist, createJSONStorage } from 'zustand/middleware';
 import { mmkvZustandStorage } from './persistence';
+import {
+  scheduleCareerSave,
+  flushCareerSave,
+  type CareerSavePayload,
+} from '@/persistence/careerSaveWriter';
 import type {
   PlayerV1T,
   PlayerDraftV1T,
@@ -112,6 +117,47 @@ interface CareerState {
 }
 
 const INITIAL_DRAFT: PlayerDraftV1T = {};
+
+/**
+ * Build the durable SaveEnvelope payload from the committed career slice, or
+ * `null` when there is no committed career yet (still in the funnel). The shape
+ * EXACTLY matches `SaveEnvelope.payload` so `MmkvSaveStore.write()` can stamp
+ * `schemaVersion` + `checksum` and the boot loader can Zod-validate + migrate it.
+ *
+ * `careerLog` is an empty array in Phase 1 (the append-only career log is Phase 2
+ * work); the field is present so the persisted envelope already satisfies the
+ * schema and no migration is needed when the log is populated later.
+ */
+function buildSavePayload(s: CareerState): CareerSavePayload | null {
+  if (!s.player || !s.world || !s.rngSeed || !s.rngState) return null;
+  return {
+    rngSeed: s.rngSeed,
+    rngState: s.rngState,
+    player: s.player,
+    world: s.world,
+    careerLog: [],
+    currentDate: s.currentDate,
+  };
+}
+
+/**
+ * INFRA-01 — durable career persistence. Routes the live career save through the
+ * validated/checksummed SaveEnvelope (the ONE source of truth), NOT through
+ * Zustand-persist. `persistCareerSoon` schedules a debounced write (~1s, D-13) so
+ * a burst of mutations during a tick coalesces to one durable write with no UI
+ * hitch; `persistCareerNow` schedules then flushes + awaits durability at natural
+ * breakpoints (commitCareer / advanceMatchday / AppState background) with D-14
+ * backup rotation before the write.
+ */
+export function persistCareerSoon(): void {
+  const payload = buildSavePayload(useCareerStore.getState());
+  if (payload) scheduleCareerSave(payload);
+}
+
+export async function persistCareerNow(): Promise<void> {
+  persistCareerSoon();
+  await flushCareerSave();
+}
 
 export const useCareerStore = create<CareerState>()(
   persist(
@@ -258,6 +304,14 @@ export const useCareerStore = create<CareerState>()(
     {
       name: 'career',
       storage: createJSONStorage(() => mmkvZustandStorage),
+      // INFRA-01 gap-closure: Zustand-persist now persists ONLY the in-funnel
+      // `playerDraft` (a pre-commit, non-career pointer that is intentionally NOT
+      // part of the SaveEnvelope — see schema.ts PlayerDraftV1). The committed
+      // career (player/world/rng/currentDate) is persisted EXCLUSIVELY through the
+      // validated/checksummed SaveEnvelope via persistCareerSoon/persistCareerNow.
+      // This eliminates the dual-instance split: `football-legend-zustand` no
+      // longer holds a second, un-validated copy of the durable career save.
+      partialize: (s) => ({ playerDraft: s.playerDraft }),
     },
   ),
 );

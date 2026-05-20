@@ -1,4 +1,4 @@
-import { useCareerStore, mmkvZustandStorage } from '@/stores/careerStore';
+import { useCareerStore, persistCareerNow } from '@/stores/careerStore';
 import { useWorldStore } from '@/stores/worldStore';
 import { toLiveWorld, toPersistedWorld } from '@/stores/worldSerialization';
 import { tickMatchday } from '@/domain/time/tickMatchday';
@@ -159,10 +159,14 @@ export function advanceMatchday(): AdvanceMatchdayResult | null {
     useCareerStore.getState().setCurrentDate({ season: seasonResolved, week: weekResolved + 1 });
   }
 
-  // (7) Persist: mirror the flattened world, re-snapshot the Rng, flush MMKV.
+  // (7) Persist: mirror the flattened world, re-snapshot the Rng, then write the
+  // validated SaveEnvelope (INFRA-01). persistCareerNow rotates the backup (D-14)
+  // and flushes the debounced write so a force-quit mid-season resumes at the exact
+  // week. Fire-and-forget keeps the matchday tap responsive (no UI hitch, D-13);
+  // the underlying flush is synchronous up to the awaited durable write.
   useCareerStore.getState().setWorldPersisted(toPersistedWorld(tick.state));
   useCareerStore.getState().setRngState(rng.snapshot());
-  mmkvZustandStorage.flush();
+  void persistCareerNow();
 
   return {
     userMatch,

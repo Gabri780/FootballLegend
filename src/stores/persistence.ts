@@ -1,7 +1,12 @@
 import { createMMKV } from 'react-native-mmkv';
 import type { StateStorage } from 'zustand/middleware';
 
-// Separate MMKV instance from the durable save store (football-legend-save).
+// Separate MMKV instance from the durable career save (football-legend-save).
+// INFRA-01 gap-closure: this instance now holds ONLY the in-funnel `playerDraft`
+// (a pre-commit, non-career pointer — see careerStore `partialize`). The committed
+// career is persisted EXCLUSIVELY through the validated/checksummed SaveEnvelope
+// (MmkvSaveStore + careerSaveWriter), so this is no longer a second silent copy of
+// the durable career save.
 // react-native-mmkv v4 (Nitro): created via createMMKV({id}), not `new MMKV`.
 const mmkv = createMMKV({ id: 'football-legend-zustand' });
 

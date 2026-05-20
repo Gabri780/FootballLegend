@@ -1,4 +1,4 @@
-import { useCareerStore, mmkvZustandStorage } from '@/stores/careerStore';
+import { useCareerStore, persistCareerNow } from '@/stores/careerStore';
 import { generatePlayer } from '@/domain/creation/generatePlayer';
 import type { Position } from '@/domain/attributes/schema';
 import type { Specialty } from '@/domain/creation/specialty';
@@ -77,9 +77,12 @@ export function createCareer({ rawName }: CreateCareerPayload): void {
     rngState: rng.snapshot(),
   });
 
-  // D-13 — flush the debounced MMKV writes so the committed Player is durable
-  // before navigation (survives an immediate force-quit).
-  mmkvZustandStorage.flush();
+  // INFRA-01 — durable write through the validated/checksummed SaveEnvelope (the
+  // ONE source of truth). Fire-and-forget: persistCareerNow rotates the backup
+  // (D-14) then writes; navigation does not need to await durability (the write
+  // completes well within the first frame). The committed Player survives an
+  // immediate force-quit because the flush is synchronous up to the awaited write.
+  void persistCareerNow();
 
   resetTo('Hub');
 }
