@@ -5,7 +5,9 @@
   "scripts": {
     "android": "expo run:android",
     "ci": "npm run lint && npm run typecheck && npm run test && npm run sweep:realnames",
-    "harness:smoke": "echo \"Harness placeholder — Plan 05 implements\"; exit 0",
+    "harness:smoke": "node --import tsx tools/balance-sim/run.ts --seed phase1-smoke --years 5",
+    "harness:long": "node --import tsx tools/balance-sim/run.ts --seed phase1-long --years 30",
+    "test:golden": "jest tests/domain/career.golden.test.ts --bail",
     "ios": "expo run:ios",
     "lint": "eslint src/ --max-warnings 0",
     "lint:i18n": "eslint \"src/**/*.{ts,tsx}\" --rule \"i18next/no-literal-string: error\"",

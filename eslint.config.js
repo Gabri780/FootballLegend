@@ -50,6 +50,30 @@ module.exports = [
       ],
     },
   },
+  // The headless balance harness (tools/balance-sim/**) lives OUTSIDE src/, so the
+  // boundaries plugin (scoped to src/) doesn't cover it. It MUST import only from
+  // src/domain/ — pulling src/ui, src/stores, the MMKV save store, or any React
+  // Native module would break the pure-Node CLI. Guard it explicitly so a stray
+  // import fails lint, not just at runtime in CI. (Plan 05 — flat-config equivalent
+  // of the planned .eslintrc.js override; this repo migrated to eslint.config.js.)
+  {
+    files: ['tools/balance-sim/**/*.{ts,tsx}'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            '**/src/ui/**',
+            '**/src/stores/**',
+            '**/src/persistence/mmkv*',
+            'react',
+            'react-native',
+            'react-native-mmkv',
+          ],
+        },
+      ],
+    },
+  },
   // src/domain must never use Math.random — the seeded Rng is the only randomness source.
   {
     files: ['src/domain/**/*.{ts,tsx}'],
