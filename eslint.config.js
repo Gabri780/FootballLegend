@@ -36,6 +36,13 @@ module.exports = [
       ],
     },
     rules: {
+      // src/content/internal/** (real-name packs) are gitignored (legal release
+      // blocker) and ABSENT on a clean checkout / CI. The Metro resolver
+      // (metro.config.js) redirects these imports to an empty stub at build time
+      // when EXPO_PUBLIC_USE_REAL_NAMES !== 'true', so the static path never
+      // resolves on disk in CI. Tell the import resolver to skip them — otherwise
+      // lint is green locally (files present) but RED in CI (files absent). #INFRA-04
+      'import/no-unresolved': ['error', { ignore: ['internal/.*\\.json$'] }],
       'i18next/no-literal-string': ['error', { mode: 'jsx-text-only' }],
       'boundaries/element-types': [
         'error',
