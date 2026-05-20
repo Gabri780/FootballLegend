@@ -9,6 +9,8 @@ import { loadLeague } from '@/content/leagueProvider';
 import { MmkvSaveStore } from '@/persistence/mmkvSaveStore';
 import { SaveEnvelope } from '@/persistence/schema';
 import { canonicalize } from '@/persistence/checksum';
+import { flushCareerSave } from '@/persistence/careerSaveWriter';
+import { defaultSaveStore } from '@/persistence/hydrate';
 
 // The command navigates via the platform navigationRef; in jest the ref is never
 // attached, so navigateTo/resetTo no-op (isReady() === false). Mock it anyway to
@@ -93,7 +95,12 @@ function determinismSlice(): string {
   });
 }
 
-beforeEach(() => {
+beforeEach(async () => {
+  // Drain the live durable-save writer (advanceMatchday now persists through it)
+  // and clear the shared football-legend-save instance so this test's MANUAL
+  // MmkvSaveStore round-trip is not clobbered by an in-flight live write.
+  await flushCareerSave();
+  await defaultSaveStore.clear();
   useCareerStore.getState().clearAll();
   useWorldStore.getState().clear();
 });
@@ -103,6 +110,9 @@ describe('save round-trip determinism (SC3 ∩ SC5)', () => {
     // ---- Path A: round-trip through a real MMKV SaveEnvelope ----
     bootCareer(SEED);
     for (let i = 0; i < 5; i++) advanceMatchday();
+    // advanceMatchday now writes the live envelope; drain it before the manual
+    // round-trip below so the two do not race over football-legend-save.
+    await flushCareerSave();
 
     // Serialize the persisted career into a SaveEnvelope and WRITE it to MMKV.
     const careerA = useCareerStore.getState();
@@ -152,6 +162,7 @@ describe('save round-trip determinism (SC3 ∩ SC5)', () => {
   it('the reconstructed Rng resumes the exact stream position after the round-trip', async () => {
     bootCareer(SEED);
     for (let i = 0; i < 5; i++) advanceMatchday();
+    await flushCareerSave();
 
     const before = useCareerStore.getState().rngState!;
     const store = new MmkvSaveStore();
