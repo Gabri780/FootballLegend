@@ -32,6 +32,15 @@
     "web": {
       "favicon": "./assets/favicon.png"
     },
-    "plugins": ["expo-dev-client", "expo-localization"]
+    "plugins": [
+      "expo-dev-client",
+      "expo-localization"
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "14ddf460-d6b5-435c-b692-efd0d943aa59"
+      }
+    },
+    "owner": "gabri780"
   }
 }
