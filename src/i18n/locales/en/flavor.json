@@ -1,0 +1,22 @@
+{
+  "match": {
+    "youScored": {
+      "winner": {
+        "1": "You strike it sweet from the edge of the box. The away end goes quiet.",
+        "2": "78th minute, your boot, the back of the net.",
+        "3": "A goal that lives on the highlight reel for weeks."
+      }
+    },
+    "youAssisted": {
+      "1": "A no-look ball through the channel and your striker doesn't miss.",
+      "2": "Your cross drops onto a head at the far post."
+    },
+    "uneventful": {
+      "1": "Solid 90. Few touches, no chances, you keep your shape.",
+      "2": "A quiet shift — full ninety, no headlines."
+    },
+    "youSubbedOff": {
+      "1": "Hand on the manager's back as you come off — half a nod, half a thank-you."
+    }
+  }
+}

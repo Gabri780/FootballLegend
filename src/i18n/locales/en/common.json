@@ -1,0 +1,18 @@
+{
+  "app": {
+    "title": "FootballLegend",
+    "versionLabel": "v{{version}}"
+  },
+  "cta": {
+    "continue": "Continue",
+    "startCareer": "Start career",
+    "advanceMatchday": "Advance matchday",
+    "next": "Next",
+    "continueNextSeason": "Continue to next season",
+    "renew": "Renew",
+    "wait": "Wait",
+    "startNewCareer": "Start new career",
+    "tryAgain": "Try again",
+    "cancel": "Cancel"
+  }
+}

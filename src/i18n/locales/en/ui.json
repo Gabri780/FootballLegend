@@ -1,0 +1,61 @@
+{
+  "characterCreation": {
+    "origin": {
+      "heading": "Where are you from?",
+      "body": "This sets your nationality."
+    },
+    "position": {
+      "heading": "Pick a position",
+      "body": "You'll play here every match."
+    },
+    "specialty": {
+      "heading": "Pick a specialty",
+      "body": "Boosts the sub-stats that define how you play.",
+      "finisher": "Finisher",
+      "playmaker": "Playmaker",
+      "speedster": "Speedster",
+      "wall": "Wall",
+      "sweeper": "Sweeper"
+    },
+    "startingClub": {
+      "heading": "Pick a starting club",
+      "body": "Any club in the league. Higher tier means tougher minutes."
+    },
+    "confirm": {
+      "heading": "Ready to debut?",
+      "body": "You can change your mind by tapping back."
+    },
+    "name": {
+      "random": "Random"
+    }
+  },
+  "emptyState": {
+    "countryPicker": {
+      "heading": "No country found",
+      "body": "Clear the search to see all countries with active leagues."
+    },
+    "preSeason": {
+      "heading": "Season hasn't started yet",
+      "body": "Tap \"Advance matchday\" to begin."
+    }
+  },
+  "error": {
+    "saveUnreadable": {
+      "heading": "We couldn't read your save",
+      "body": "Your last career save is unreadable and the backup didn't recover. Your career data hasn't been overwritten — it's still on this device, just unreadable to this build. Start a new career to continue playing."
+    },
+    "loadFailure": {
+      "toast": "Something went wrong. We saved your progress to the backup."
+    }
+  },
+  "confirm": {
+    "startNewCareer": {
+      "heading": "Start a new career?",
+      "body": "Your current career will be replaced. This can't be undone."
+    },
+    "resetSave": {
+      "heading": "Reset save data?",
+      "body": "Your active save and backup will both be deleted. This can't be undone."
+    }
+  }
+}
