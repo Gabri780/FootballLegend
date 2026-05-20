@@ -3,7 +3,7 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: executing
-last_updated: "2026-05-19T23:13:02.661Z"
+last_updated: "2026-05-20T00:00:00.000Z"
 progress:
   total_phases: 7
   completed_phases: 0
@@ -15,7 +15,7 @@ progress:
 # STATE: FootballLegend
 
 **Initialized:** 2026-05-19
-**Last updated:** 2026-05-19 (phase 1 context gathered)
+**Last updated:** 2026-05-20 (phase 1 fully planned — 8 plans, 6 waves)
 
 ## Project Reference
 
@@ -29,8 +29,8 @@ progress:
 
 - **Milestone:** v1
 - **Phase:** 1 — Foundations & First Playable Career
-- **Plan:** none yet (awaiting `/gsd:plan-phase 1`)
-- **Status:** Ready to execute
+- **Plan:** 8 plans created (01-01a, 01-01b, 01-02, 01-03a, 01-03b, 01-04a, 01-04b, 01-05) across 6 waves — 0/8 executed
+- **Status:** Planned — ready to execute (`/gsd-execute-phase`)
 - **Progress:** ░░░░░░░░░░░░░░░░░░░░ 0/7 phases complete (0%)
 
 ### Current Goal
@@ -59,7 +59,7 @@ Player can create a footballer and play one season-by-season career to completio
 
 ### Active Todos
 
-- [ ] Run `/gsd:plan-phase 1` to decompose Foundations & First Playable Career into executable plans
+- [ ] Run `/gsd-execute-phase` to execute Phase 1's 8 plans (start with Wave 1: 01-01a foundation trunk)
 
 ### Blockers
 
@@ -77,24 +77,24 @@ None.
 
 ### Last Session
 
-- Gathered Phase 1 context via `/gsd:discuss-phase 1`
-  - 4 areas locked: Character creation shape, Attribute model, First-season decision density, Save trigger + resilience
-  - 16 decisions captured (D-01..D-16) + 9 Claude's-discretion items (CD-01..CD-09)
-  - Wrote `.planning/phases/01-foundations-first-playable-career/01-CONTEXT.md`
-  - Wrote `.planning/phases/01-foundations-first-playable-career/01-DISCUSSION-LOG.md`
+- Planned Phase 1 via `/gsd-plan-phase 1` (research → UI-SPEC → validation → patterns → skeleton → plan)
+  - Produced 8 executable plans across 6 waves (see `01-SKELETON.md` for wave table)
+  - Resolved all 9 Claude's-discretion items: Eredivisie starter league, FIFA 6-face/28-substat model, position-weighted OVR formula, one-shot Poisson match math, CD-05 smoke invariants, Samsung Galaxy A14 5G device, SaveStore decorator cloud-save seam, PES-style fictional-naming convention, flavor-line corpus
+  - Wrote RESEARCH.md, UI-SPEC.md, VALIDATION.md, PATTERNS.md, SKELETON.md, and 01-01a..01-05 PLAN.md files
+- Enabled GSD community hooks (`hooks.community: true` in config.json) so STATE.md drift is flagged at session start and on every `.planning/` write
 
-### Prior Session
+### Prior Sessions
 
+- Gathered Phase 1 context via `/gsd-discuss-phase 1` — 16 decisions (D-01..D-16) + CONTEXT.md + DISCUSSION-LOG.md
 - Initialized project (PROJECT.md)
 - Defined v1 requirements (REQUIREMENTS.md — 57 requirements)
 - Ran research (research/STACK.md, FEATURES.md, ARCHITECTURE.md, PITFALLS.md, SUMMARY.md)
 - Created roadmap (ROADMAP.md — 7 phases, mvp mode, all 57 requirements mapped)
-- Initialized this STATE.md
 
 ### Next Session
 
-- Run `/gsd:plan-phase 1` to produce the Phase 1 plan from CONTEXT.md
-- Planner to resolve Claude's-discretion items (starter league, sub-stat list, OVR formula, match-outcome math, harness smoke invariants, low-end Android device, cloud-save interface, fictional-naming convention, flavor-line templates)
+- Run `/gsd-execute-phase` to execute Phase 1 — Wave 1 is plan 01-01a (foundation trunk: scaffold + Zod save envelope + MMKV SaveStore + Zustand adapter + seeded RNG + i18n + dual-name contentProvider + theme tokens)
+- No code exists yet (no `src/`, no `package.json`) — execution starts from greenfield scaffold
 
 ---
-*State initialized after roadmap creation*
+*State last reconciled 2026-05-20 after phase-1 planning completed*
