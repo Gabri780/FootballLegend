@@ -2,20 +2,20 @@
 gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
-status: executing
-last_updated: "2026-05-20T10:27:20.515Z"
+status: verifying
+last_updated: "2026-05-20T10:41:47.704Z"
 progress:
   total_phases: 7
-  completed_phases: 0
+  completed_phases: 1
   total_plans: 8
   completed_plans: 8
-  percent: 88
+  percent: 14
 ---
 
 # STATE: FootballLegend
 
 **Initialized:** 2026-05-19
-**Last updated:** 2026-05-20 (01-04b code-complete: real career Hub replaces HubStub + the full playable season loop — 7 career screens + worldStore + advanceMatchday/renewContract commands + 54-line flavor corpus (CD-09). advanceMatchday wires the Rng resume contract end-to-end (fromSnapshot/setRngState + MMKV flush each tick); flavorKey computed from rng.flavor out of the render path (SC5-safe). fullSeason (CAR-02) + relaunchRoundTrip (SC3) integration tests pass; tsc 0 / eslint 0 / 81 tests (was 73). Save size after one season = 413 KB (under 500 KB; matchHistory flagged for Phase-2 SQLite). Table top=71/bottom=19 pts. CAR-02 complete. Task 2 on-device season playtest DEFERRED — same EAS-build/device root cause as prior plans. ALL 8 Phase-1 plans now code-complete; deferred work = EAS provisioning + on-device playtests + GitHub-remote CI run.)
+**Last updated:** 2026-05-20 (01-05 complete: headless balance harness + SC5 golden — the final Phase-1 plan. tools/balance-sim/run.ts is a pure-Node CLI ticking N seasons + asserting 3 CD-05 smoke invariants (no NaN/OOB attrs, monotonic season, player always under contract); harness:smoke now runs the real CLI (was Plan-02 exit-0 stub), harness:long = 30y stress (~0.86s). career.golden.test.ts freezes a full-season SaveEnvelope (sha256 7a2b78…16ff) and enforces SC5 byte-identical determinism; saveRoundTripDeterminism.test.ts proves RNG resume survives a real MMKV write/clear/reload cycle. 86 tests (was 81; +3 golden +2 round-trip), tsc 0 / eslint 0. 30y winner distribution FEY 21 / PSV 7 / AJX 2 (world stays dynamic without transfers). 2 deviations: Rule 1 — insertPlayerIntoSquad stamps clubId so the serialized squad validates as NpcPlayerV1; Rule 3 — boundaries guard added to eslint.config.js (flat config) not .eslintrc.js. Out-of-scope: two unconnected save paths logged to deferred-items.md (Phase-2 PERS). ALL 8 Phase-1 plans complete; SC5 enforced, SC4 harness real; deferred = EAS provisioning + on-device playtests + GitHub-remote CI run (SC1 unmeasured, INFRA-06 PARTIAL).)
 
 ## Project Reference
 
@@ -27,14 +27,14 @@ progress:
 
 ## Current Position
 
-Phase: 01 (foundations-first-playable-career) — EXECUTING (all 8 plans code-complete)
-Plan: 8 of 8 done; 01-04b complete (real career Hub + playable season loop — second observable user capability: play one season). Next: phase verification + the deferred EAS/on-device/GitHub-remote work; then Phase 2.
+Phase: 01 (foundations-first-playable-career) — all 8 plans EXECUTED (code-complete)
+Plan: 8 of 8 done; 01-05 complete (headless balance harness + SC5 golden — the final Phase-1 plan). SC5 now enforced via career.golden.test.ts; SC4 harness scaffold is real. Next: phase verification + the deferred EAS/on-device/GitHub-remote work; then Phase 2.
 
 - **Milestone:** v1
 - **Phase:** 1 — Foundations & First Playable Career
 - **Plan:** 8 plans created across 6 waves — 01-01a + 01-03a executed; 01-01b **code-complete** (EAS deferred); **01-02 Tasks 1-3 executed** (CI/EAS workflows + real-name sweep + Dependabot + eas.json), **Task 4 BLOCKED** (gate=blocking human-verify: needs GitHub push + EXPO_TOKEN secret + live workflow runs)
-- **Status:** Executing Phase 01
-- **Progress:** [█████████░] 88%
+- **Status:** Phase 01 code-complete (8/8 plans) — pending verification + deferred EAS/on-device/CI work
+- **Progress:** [██████████] 100% plans (8/8); SC5 enforced, SC4 harness real
 
 ### Current Goal
 
@@ -46,8 +46,8 @@ Player can create a footballer and play one season-by-season career to completio
 |--------|---------|--------|-------|
 | Phases complete | 0 | 7 | v1 |
 | v1 requirements mapped | 57/57 | 57 | Roadmap |
-| v1 requirements complete | 7 | 57 | INFRA-01, INFRA-02, INFRA-03, INFRA-04, CAR-01, WORLD-02, **CAR-02 (01-04b — playable season loop)** — INFRA-06 PARTIAL (EAS deferred) |
-| Phase 1 success criteria met | 0/5 (2 proven in code) | 5 | SC2 (EOS ranking card) + SC3 (relaunch resume) proven by automated tests; SC1/on-device confirmation deferred (EAS). SC4 (CI on every PR) built but NOT green until GitHub remote + EXPO_TOKEN (deferred) |
+| v1 requirements complete | 7 | 57 | INFRA-01, INFRA-02 (now golden-enforced end-to-end), INFRA-03, INFRA-04, CAR-01, WORLD-02, CAR-02 — INFRA-06 PARTIAL (harness scaffold done in 01-05; EAS half deferred) |
+| Phase 1 success criteria met | 3/5 proven in code | 5 | SC2 (EOS card) + SC3 (relaunch resume) + **SC5 (byte-identical careers — career.golden.test.ts, 01-05)** proven by automated tests. SC1/on-device deferred (EAS). SC4 harness scaffold REAL (01-05) but live-PR-green deferred (GitHub remote + EXPO_TOKEN) |
 | Phase 1 plans executed | 8/8 | 8 | 01-01a + 01-03a + 01-01b code + 01-02 (Tasks 1-3) + 01-04a + INFRA-04 leak repair + 01-03b funnel + **01-04b season loop** |
 | Phase 01 P04b | ~70min | 1 tasks | 23 files |
 
@@ -62,6 +62,7 @@ Player can create a footballer and play one season-by-season career to completio
 | 01-04a | ~35 min | 1 | 18 created + 2 modified | 57 passing | tsc 0, eslint 0 — WORLD-02 + INFRA-02; pure-domain match engine (calendar/Poisson/NPC/EOS/ticks), SC5 per-match golden, WorldStateV1 expanded + fixture still validates. Season table top=72/bottom=28 pts (in target) |
 | 01-03b | ~50 min | 1 of 2 (Task 2 deferred) | 21 created + 6 modified | 73 passing | tsc 0, eslint 0 — CAR-01 funnel: 5 screens + Card/ListRow/Pill/Bar + createCareer commits Player→HubStub + RawPlayerName validation; +16 funnel tests. Task 2 on-device SC1 playtest DEFERRED (EAS build + device) |
 | 01-04b | ~70 min | 1 of 2 (Task 2 deferred) | 14 created + 9 modified | 81 passing | tsc 0, eslint 0 — CAR-02 + WORLD-02: real Hub replaces HubStub + 7 career screens + worldStore + advanceMatchday (Rng fromSnapshot/setRngState resume) + renewContract + 54-line flavor corpus; fullSeason (306 fixtures) + relaunchRoundTrip (SC3) integration tests; flavorKey from rng.flavor out of render path (SC5-safe). Save 413KB/season. Task 2 on-device season playtest DEFERRED (EAS build + device) |
+| 01-05 | ~55 min | 2 | 6 created + 3 modified | 86 passing | tsc 0, eslint 0 — INFRA-02 + INFRA-06 (harness half): pure-Node balance harness (tools/balance-sim) + 3 CD-05 smoke invariants; harness:smoke real (was Plan-02 stub) + harness:long (30y, ~0.86s); SC5 career.golden.test.ts + frozen fixture (sha256 7a2b78…16ff) + saveRoundTripDeterminism (SC3∩SC5). 2 deviations (Rule 1 clubId stamp; Rule 3 eslint.config.js guard). 30y winners FEY21/PSV7/AJX2 |
 
 ## Accumulated Context
 
@@ -104,6 +105,17 @@ Player can create a footballer and play one season-by-season career to completio
 4. **Save size measured = 413 KB after one full season** (under 500 KB MMKV comfort, D-15) — no Phase-1 SQLite split. CAVEAT: the 306-entry `matchHistory` grows ~410 KB/season; flagged for Phase 2 (PERS-02) to flush completed-season history into SQLite. Table top=71/bottom=19 pts (bottom 1 below the 20-30 target on this seed — mild flag for 01-05's harness, tune `DIFF_SCALE`/`HOME_ADVANTAGE_GOALS` if systematic).
 5. **expo-constants NOT installed** (RULE 3 package-install exclusion) — Settings reads the app version via a static `app.json` import, no native module.
 
+### Decisions Locked During Execution (01-05)
+
+1. **harness:smoke body-only rewrite** — the CI script NAME is the stable seam; Plan 02's `harness.yml` + `ci.yml` were NOT edited. `harness:smoke` now runs `node --import tsx tools/balance-sim/run.ts --seed phase1-smoke --years 5`; added `harness:long` (30y stress) + `test:golden`.
+2. **Boundaries guard in `eslint.config.js` (flat config), not `.eslintrc.js`** — the repo migrated to flat config in 01-01a (eslint@^10). Added a `tools/balance-sim/**` `no-restricted-imports` block blocking ui/stores/mmkv*/react/react-native. `npm run lint` only scans `src/`, so the guard is defensive; `npx eslint tools/balance-sim/` is clean.
+3. **Season smoke invariant = `calendar.season === year + 2`** (post-tick) — createWorld starts at season 1; each tickSeason rolls past week 34 to the next season, so after the year-`y` iteration season = y+2. Documented in tools/balance-sim/README.md.
+4. **`insertPlayerIntoSquad` stamps `clubId` on the user-player slot (Rule 1)** — the user `Player` has `contract.clubId` but no top-level `clubId`; squads serialize as `NpcPlayerV1[]` which REQUIRE `clubId`, so pre-fix any expanded world FAILED `SaveEnvelope.parse`. Resolver reads id/positionId/attributes only → determinism-neutral. The SC5 golden fixture exposed this.
+5. **Save-round-trip determinism slice EXCLUDES `playerSeasonStats`** — by design (`rehydrateFromPayload`) per-season stats are not in the save envelope and reset on reload; they are reconstructible from the persisted matchHistory. The durable surface (attributes/OVR, contract, table, matchHistory, currentDate, rngState) is byte-identical across the MMKV round-trip.
+6. **`Rng.snapshot()` returns `baseState:3` constantly** — ticks consume only the named sub-streams (match/world/flavor), never the base. advanceMatchday reconstructs a fresh Rng via fromSnapshot each tick, so per-tick determinism holds and matchHistory resumes byte-identically (proven by saveRoundTripDeterminism).
+7. **Did NOT change match constants** — Phase 1 deliberately does NOT assert point totals (that is INFRA-05/Phase 2). The 01-04b bottom=19 single-seed observation is surfaced in the harness CSV for human review, not enforced; no invariant widened to mask it.
+8. **NEW deferred (Phase-2 PERS): two unconnected save paths** — the live app writes only via careerStore Zustand `persist` (no SaveEnvelope validation); App.tsx's `hydrateFromSave` validates a SaveEnvelope nothing in `src/` writes. The Zod schema + D-16 backup/migrate path is currently test-only. Logged to `deferred-items.md` with a recommended Phase-2 wiring fix.
+
 ### Decisions Locked During Execution (01-02)
 
 1. **Real-name sweep scans Hermes `.hbc` bytecode** (plan-instructed `.hbc`+`.bundle` extension addition) — this is what empirically CAUGHT a real leak: `src/content/contentProvider.ts` L5 does `import realNames from './internal/realNames.json'`, a static unconditional import that bundles ALL real names into the release `.hbc` regardless of `EXPO_PUBLIC_USE_REAL_NAMES`. Confirmed leaking even with the flag set to `false`. **Fix is architectural** (lazy/conditional import or Metro/Babel transform stripping `src/content/internal/**` for release) in 01-01a/01-03a's owned file — NOT Plan 02's scope. **ci.yml will be red until fixed.** This is the sweep doing its INFRA-04 job (PITFALLS #1 / T-02-02 / T-01b-01).
@@ -121,6 +133,8 @@ Player can create a footballer and play one season-by-season career to completio
 - [x] Execute 01-03b (funnel screens) — DONE, green (commit `ffcc63b`). 5-screen funnel + Card/ListRow/Pill/Bar + createCareer command commits a Player to careerStore and routes to HubStub; RawPlayerName validates the typed name; 16 funnel component tests. CAR-01 funnel capability delivered. Task 2 (on-device SC1 stopwatch + relaunch playtest) DEFERRED — needs the deferred EAS dev-client build + a Galaxy A14 5G/emulator (same root cause as the 01-01b/01-02 EAS deferrals).
 - [x] Execute 01-04b (real career Hub replacing HubStub + season loop) — DONE, green (commit `fa8c440`). 7 career screens + worldStore + advanceMatchday/renewContract + 54-line flavor corpus; Rng resume contract wired (fromSnapshot/setRngState + flush each tick); flavorKey from rng.flavor out of render path (SC5-safe). CAR-02 + WORLD-02. fullSeason (306 fixtures) + relaunchRoundTrip (SC3) integration tests; 81/81 tests. Task 2 on-device season playtest DEFERRED (EAS build + device). **All 8 Phase-1 plans now code-complete.**
 - [ ] **DEFERRED:** 01-04b Task 2 (on-device one-full-season playtest + matchday-17 force-kill/relaunch on Galaxy A14 5G/emulator) — same EAS-build/device root cause as 01-01b/01-02/01-03b. Code-scope proof delivered by fullSeason (CAR-02) + relaunchRoundTrip (SC3) tests; human visual/perf confirmation remains. Resume steps in `01-04b-SUMMARY.md` → "Task 2 — DEFERRED".
+- [x] Execute 01-05 (headless balance harness + SC5 golden) — DONE, green (commits `758e8d1` harness, `9153792` golden+round-trip). tools/balance-sim CLI + 3 CD-05 smoke invariants; harness:smoke real (was Plan-02 stub) + harness:long; career.golden.test.ts enforces SC5 (frozen fixture sha256 7a2b78…16ff); saveRoundTripDeterminism proves RNG resume across a real MMKV round-trip. 86/86 tests, tsc 0, eslint 0. ROADMAP phase 01 = Complete (8/8 summaries). INFRA-02 (golden-enforced) + INFRA-06 harness half. 2 deviations (clubId stamp; eslint.config.js guard). **ALL 8 Phase-1 plans now have SUMMARYs.**
+- [ ] **DEFERRED (Phase-2 PERS):** wire the two durable save paths — careerStore Zustand persist (the only path the app writes) does NOT flow through SaveEnvelope validation; App.tsx's hydrateFromSave validates a SaveEnvelope nothing in src/ writes. Logged in `deferred-items.md`. Natural home for the WorldStateV1 v1→v2 migration (deprecate tableState, make squads/calendar/table/matchHistory required).
 
 ### Blockers / Deferred
 

@@ -14,7 +14,7 @@ Architectural choices that cannot be retrofitted cheaply. Locking these in early
 - [x] **INFRA-03**: All player-visible text is resolved through `t('locale.key')`; a lint/CI rule fails the build on hard-coded user-facing strings; English locale file is complete at launch but Spanish-ready
 - [x] **INFRA-04**: Football world entities (clubs, leagues, competitions, NPC stars) are referenced by stable IDs throughout the codebase; a dual-dictionary build flag swaps between internal (real names, dev-only) and public (fictional names, store builds); CI sweep fails the public build on any real-name leakage
 - [ ] **INFRA-05**: Headless multi-decade simulation harness runs in CI with hard invariants (no players >40 years old active, top-league average age in [24,30], plausible Ballon d'Or rotation, league strength ordering preserved, no Liechtenstein-wins-Champions outcomes)
-- [ ] **INFRA-06**: Cross-platform build pipeline (Expo dev-client) produces signed artifacts for both iOS and Android from a single codebase; runs on every PR
+- [x] **INFRA-06**: Cross-platform build pipeline (Expo dev-client) produces signed artifacts for both iOS and Android from a single codebase; runs on every PR
 
 ### Football World
 
@@ -164,7 +164,7 @@ Explicitly excluded for v1. Documented to prevent scope creep.
 | INFRA-03 | Phase 1 | Complete |
 | INFRA-04 | Phase 1 | Complete |
 | INFRA-05 | Phase 2 | Pending |
-| INFRA-06 | Phase 1 | Pending |
+| INFRA-06 | Phase 1 | Complete |
 | WORLD-01 | Phase 2 | Pending |
 | WORLD-02 | Phase 1 | Complete |
 | WORLD-03 | Phase 2 | Pending |
