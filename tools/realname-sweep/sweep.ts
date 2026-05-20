@@ -2,8 +2,15 @@
  * Real-name sweep CLI (INFRA-04).
  *
  * Defense-in-depth against a real club / league / player name leaking into a
- * built release bundle. Reads every value from src/content/internal/realNames.json
- * and grep-scans the build output directories for any literal occurrence.
+ * built release bundle. Reads every real-name value and grep-scans the build
+ * output directories for any literal occurrence.
+ *
+ * INFRA-04 source of truth: the real names live in the gitignored sidecar
+ * src/content/internal/realNames.private.json (NEVER in git). The tracked stub
+ * src/content/internal/realNames.json is `{}`. The sweep reads the sidecar when
+ * it exists (local dev → full teeth against real names); on a clean checkout
+ * (CI) the sidecar is absent and the stub is empty, so the hunt set is empty and
+ * the sweep exits 0 — which is correct, because no real names exist to leak.
  *
  * Canonical pattern: 01-PATTERNS.md L811-846 / 01-RESEARCH.md L1199-1225, with
  * robustness adjustments (see tools/realname-sweep/README.md):
@@ -22,7 +29,12 @@
 import { readFileSync, readdirSync, statSync } from 'fs';
 import { join } from 'path';
 
-const REAL_NAMES_PATH = 'src/content/internal/realNames.json';
+// Prefer the gitignored sidecar (real names, local dev); fall back to the tracked
+// stub path (= {} on a clean checkout). The sweep's teeth come from whichever has
+// content — the empty stub yields an empty hunt set (exit 0), which is correct
+// because a clean checkout has no real names to leak.
+const REAL_NAMES_SIDECAR = 'src/content/internal/realNames.private.json';
+const REAL_NAMES_STUB = 'src/content/internal/realNames.json';
 // The public (release) name dictionary legitimately ships in every bundle. Some
 // of its values are intentionally identical to real names (e.g. country names
 // like "Netherlands" / "Japan" are NOT trademarked and are reused verbatim), and
@@ -100,18 +112,31 @@ function walk(dir: string, depth: number): string[] {
 }
 
 function main(): void {
-  const realNames = loadJson(REAL_NAMES_PATH);
+  // Sidecar first (real names, local dev), then the tracked stub (= {} on CI).
+  const realNames = loadJson(REAL_NAMES_SIDECAR) ?? loadJson(REAL_NAMES_STUB);
 
   if (realNames === null) {
     process.stderr.write(
-      `WARNING: ${REAL_NAMES_PATH} not found (gitignored / absent in this checkout). ` +
-        `The sweep can only protect against names it knows about; skipping. Exit 0.\n`,
+      `WARNING: neither ${REAL_NAMES_SIDECAR} nor ${REAL_NAMES_STUB} found ` +
+        `(gitignored / absent in this checkout). The sweep can only protect against ` +
+        `names it knows about; skipping. Exit 0.\n`,
     );
     process.exit(0);
   }
 
   const publicNames = loadJson(PUBLIC_NAMES_PATH);
   const names = leakHuntSet(realNames, publicNames);
+
+  if (names.length === 0) {
+    // Empty hunt set = the stub ({}) was used (clean checkout / CI), or every real
+    // value is explainable by public content. Nothing to leak. Exit 0 explicitly.
+    process.stderr.write(
+      `INFO: real-name hunt set is empty (clean checkout uses the {} stub, or all ` +
+        `real values are public-explainable). No real names to scan for. Exit 0.\n`,
+    );
+    console.log('OK: no real names to sweep for (empty hunt set).');
+    process.exit(0);
+  }
   const offenders: Offender[] = [];
 
   for (const dir of DIRS_TO_SCAN) {

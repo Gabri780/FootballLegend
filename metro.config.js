@@ -1,73 +1,73 @@
 // Metro config — INFRA-04 real-name exclusion (legal release blocker).
 //
-// PROBLEM: contentProvider.ts imports `./internal/realNames.json`. Metro
-// statically bundles every resolvable import REGARDLESS of any runtime
-// `process.env.EXPO_PUBLIC_USE_REAL_NAMES` branch — the env flag only selects
-// which already-bundled dict is read at runtime, it does NOT keep the unread
-// one out of the bundle. Because Hermes does not obfuscate string literals,
-// the real names embedded in realNames.json survive verbatim into the release
-// .hbc bytecode and trip the real-name sweep. A lazy `require()` does not help:
-// Metro still resolves and bundles statically-resolvable requires.
+// SCHEME: "stubs + sidecars, real names NEVER in git".
 //
-// FIX: a custom `resolver.resolveRequest`. When real names are disabled
-// (EXPO_PUBLIC_USE_REAL_NAMES !== 'true'), ANY module request that resolves to
-// a path under `src/content/internal/` is redirected to `src/content/emptyNames.js`
-// (an empty `{}` stub). Metro then never even reaches realNames.json, so nothing
-// from the internal real-name pack enters the bundle. This also gracefully
-// handles the gitignored-absence case (internal/ missing on `npm ci`): the
-// redirect fires before Metro tries to stat the missing file.
+// Every static import under src/content/internal/ resolves to a TRACKED,
+// real-name-FREE stub committed at the imported path:
+//   - internal/realNames.json                 → {}
+//   - internal/countries.json                 → {}
+//   - internal/leagues/eredivisie.real.json   → ID-only league metadata
+// These stubs are in git, so a clean checkout (CI / fresh `npm ci`) resolves
+// every import — lint, tsc, jest, and `expo export` all succeed, and a public
+// build bundles only the empty/ID-only stub. Hermes does not obfuscate string
+// literals, so keeping real names out of the bundled module is what keeps them
+// out of the .hbc bytecode (and out of the real-name sweep's reach).
 //
-// In dev (EXPO_PUBLIC_USE_REAL_NAMES === 'true'), the redirect is inert and the
-// default resolver loads realNames.json normally — dev real names preserved.
+// The actual real-name data lives in gitignored *.private.json SIDECARS next to
+// each stub (local dev only):
+//   - internal/realNames.private.json
+//   - internal/countries.private.json
+//   - internal/leagues/eredivisie.real.private.json
+//
+// REDIRECT: when EXPO_PUBLIC_USE_REAL_NAMES === 'true' AND the matching
+// *.private.json sidecar exists on disk, this resolver redirects the
+// internal/<x>.json import → internal/<x>.private.json (dev gets real names).
+// Otherwise the default resolver loads the committed stub. Net effect:
+//   - release / public / CI builds (flag off, or sidecar absent): empty/ID-only
+//     stub → zero real names enter the bundle.
+//   - internal / dev builds (flag on, sidecars present): real names from the
+//     gitignored sidecars, never from git.
 
 const { getDefaultConfig } = require('expo/metro-config');
+const fs = require('fs');
 const path = require('path');
 
 const config = getDefaultConfig(__dirname);
 
 const USE_REAL = process.env.EXPO_PUBLIC_USE_REAL_NAMES === 'true';
 
-// Absolute path to the gitignored internal real-name pack and the empty stub.
+// Absolute path to the gitignored internal real-name pack.
 const INTERNAL_DIR = path.resolve(__dirname, 'src', 'content', 'internal') + path.sep;
-const EMPTY_STUB = path.resolve(__dirname, 'src', 'content', 'emptyNames.js');
 
-if (!USE_REAL) {
+// Map a resolved `internal/<x>.json` stub path to its `<x>.private.json` sidecar.
+// Returns the sidecar path if the request targets a tracked .json stub AND the
+// sidecar exists on disk; otherwise null (caller falls through to the stub).
+function sidecarFor(absJsonPath) {
+  if (!absJsonPath.startsWith(INTERNAL_DIR)) return null;
+  if (!absJsonPath.endsWith('.json') || absJsonPath.endsWith('.private.json')) return null;
+  const sidecar = absJsonPath.slice(0, -'.json'.length) + '.private.json';
+  return fs.existsSync(sidecar) ? sidecar : null;
+}
+
+if (USE_REAL) {
   const upstreamResolveRequest = config.resolver.resolveRequest;
-  const emptyStubResolution = { type: 'sourceFile', filePath: EMPTY_STUB };
 
   config.resolver.resolveRequest = (context, moduleName, platform) => {
-    // Fast path #1 — redirect by REQUEST shape, BEFORE attempting to resolve.
-    // This is essential for the gitignored-absence case: on a fresh `npm ci`
-    // checkout src/content/internal/** does not exist, so resolving the request
-    // would THROW. We detect the internal target from the request itself and
-    // short-circuit to the stub without ever touching the (missing) file.
-    //   - relative: './internal/realNames.json' from a src/content/* origin
-    //   - aliased:  '@/content/internal/...' (babel module-resolver alias)
-    const normalized = moduleName.replace(/\\/g, '/');
-    const fromInternalRelative =
-      /(^|\/)internal\//.test(normalized) &&
-      path.resolve(path.dirname(context.originModulePath), moduleName).startsWith(INTERNAL_DIR);
-    const fromInternalAliased = /(^|\/)content\/internal\//.test(normalized);
-
-    if (fromInternalRelative || fromInternalAliased) {
-      return emptyStubResolution;
-    }
-
-    // Default resolution for everything else.
     const resolution =
       typeof upstreamResolveRequest === 'function'
         ? upstreamResolveRequest(context, moduleName, platform)
         : context.resolveRequest(context, moduleName, platform);
 
-    // Fast path #2 — belt-and-suspenders: if anything still resolved to a file
-    // physically inside src/content/internal/, redirect it to the stub too.
+    // Redirect a resolved internal stub .json → its real-name sidecar (dev only).
     if (
       resolution &&
       resolution.type === 'sourceFile' &&
-      typeof resolution.filePath === 'string' &&
-      path.resolve(resolution.filePath).startsWith(INTERNAL_DIR)
+      typeof resolution.filePath === 'string'
     ) {
-      return emptyStubResolution;
+      const sidecar = sidecarFor(path.resolve(resolution.filePath));
+      if (sidecar) {
+        return { type: 'sourceFile', filePath: sidecar };
+      }
     }
 
     return resolution;

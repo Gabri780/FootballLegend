@@ -1,19 +1,20 @@
-// INFRA-04 — ID-only content with a dual-name build flag.
+// INFRA-04 — ID-only content with a dual-name build flag (stubs + sidecars).
 //
-// The `./internal/realNames.json` import below is NOT bundled into public /
-// release builds. metro.config.js installs a `resolver.resolveRequest` that, when
-// EXPO_PUBLIC_USE_REAL_NAMES !== 'true', redirects ANY import resolving under
-// src/content/internal/** to the empty stub src/content/emptyNames.js. So in a
-// release build this import statically resolves to `{}` — Metro never reaches
-// realNames.json, and no real club/league/player name enters the Hermes
+// `./internal/realNames.json` is a TRACKED, real-name-FREE stub: `{}`. It is in
+// git, so this import always resolves on a clean checkout (CI / fresh `npm ci`) —
+// lint, tsc, jest, and `expo export` all succeed — and a public/release build
+// bundles only `{}`, so no real club/league/player name enters the Hermes
 // bytecode. (A runtime `process.env` branch alone is insufficient: Metro bundles
-// every statically-resolvable import regardless of runtime flags, and Hermes
-// does not obfuscate string literals.) In dev with the flag set to 'true', the
-// redirect is inert and realNames.json loads normally.
+// every statically-resolvable import regardless of runtime flags, and Hermes does
+// not obfuscate string literals.)
 //
-// realNames.json is also gitignored (legal: real names never enter the repo);
-// the same redirect resolves the import to the stub when the file is absent
-// (e.g. a fresh `npm ci`), so public builds never crash on the missing file.
+// The real names live in the gitignored sidecar `./internal/realNames.private.json`
+// (NEVER in git — legal release blocker). When EXPO_PUBLIC_USE_REAL_NAMES === 'true'
+// AND that sidecar exists, metro.config.js (and jest's moduleNameMapper) redirect
+// this `realNames.json` import → `realNames.private.json`, so dev/internal builds
+// load real names from disk. With the flag off (or the sidecar absent) the import
+// stays on the committed `{}` stub. Either way, real names never enter git or a
+// public bundle.
 import realNames from './internal/realNames.json';
 import fictionalNames from './public/fictionalNames.json';
 

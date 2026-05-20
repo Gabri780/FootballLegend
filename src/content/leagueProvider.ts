@@ -1,6 +1,11 @@
 // INFRA-04 — league metadata with the dual-name build flag, mirroring
-// contentProvider.ts. The internal/ (real) league file is dev-only; release
-// builds (EXPO_PUBLIC_USE_REAL_NAMES !== 'true') load the public/ mirror.
+// contentProvider.ts (stubs + sidecars). `./internal/leagues/eredivisie.real.json`
+// is a TRACKED, ID-only stub (no real league/club display names — `name` is the ID
+// `league.NL1`); it exists in git so this import resolves on a clean checkout. The
+// real-name variant lives in the gitignored sidecar `eredivisie.real.private.json`,
+// to which metro/jest redirect only when EXPO_PUBLIC_USE_REAL_NAMES === 'true' and
+// the sidecar exists. Release builds (flag off) load the public/ mirror via the
+// USE_REAL branch below, so the internal stub is never even read at runtime there.
 // Club + league display NAMES are resolved separately via contentProvider —
 // this module returns ID-only structural metadata (calendar, tiers, club IDs).
 import { z } from 'zod';
