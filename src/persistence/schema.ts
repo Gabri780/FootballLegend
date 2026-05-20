@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { subStatsZodObject } from '../domain/attributes/schema';
 
 // INFRA-01 — the schema version the current build writes and migrates UP to.
 // Bump alongside a new migration entry in src/persistence/migrations when the
@@ -26,7 +27,7 @@ export const RngStateV1 = z.object({
 });
 export type RngStateT = z.infer<typeof RngStateV1>;
 
-const PlayerV1 = z.object({
+export const PlayerV1 = z.object({
   id: z.string(),
   nameKey: z.string().nullable(),
   rawName: z.string().min(1).max(40),
@@ -40,8 +41,10 @@ const PlayerV1 = z.object({
     dribbling: z.number().int().min(1).max(99),
     defending: z.number().int().min(1).max(99),
     physical: z.number().int().min(1).max(99),
-    // Phase-1 starts permissive; 01-03a tightens to the exact 28-key shape.
-    subStats: z.record(z.string(), z.number().int().min(1).max(99)),
+    // 01-03a tightened from a permissive z.record to the strict 28-key object
+    // built from the single SUB_STATS_BY_FACE constant in the domain layer.
+    // Persistence depends on domain types (not the reverse).
+    subStats: subStatsZodObject(),
   }),
   ovr: z.number().int().min(1).max(99),
   specialty: z.enum(['Finisher', 'Playmaker', 'Speedster', 'Wall', 'Sweeper']), // D-06
