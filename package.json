@@ -29,7 +29,7 @@
     "i18next": "^26.2.0",
     "lucide-react-native": "^1.16.0",
     "prando": "^6.0.1",
-    "react": "19.2.0",
+    "react": "19.2.6",
     "react-i18next": "^17.0.8",
     "react-native": "0.83.6",
     "react-native-mmkv": "^4.3.1",
