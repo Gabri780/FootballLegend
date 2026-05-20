@@ -1,8 +1,13 @@
-name: PR Build (iOS + Android signed)
+name: PR Build (Android signed)
 
-# Per-PR EAS Cloud Build producing signed iOS .ipa + Android .apk (no Mac needed).
+# Per-PR EAS Cloud Build producing a signed Android .apk (no Mac needed).
 # INFRA-06: artifacts must EXIST per PR; store submission is a later phase (PLAT-04),
 # so there is NO `eas submit` step here.
+#
+# iOS DEFERRED (2026-05-20): a signed iOS .ipa requires Apple Developer Program
+# enrollment ($99/yr) for provisioning/signing, which the project has not done yet.
+# Re-add `--platform all` (or a separate ios job gated to release tags) once Apple
+# credentials are configured in EAS. Android-only is sufficient for Phase-1 INFRA-06.
 #
 # Auth is token-based via secrets.EXPO_TOKEN (the deprecated GitHub App trigger is
 # NOT used — RESEARCH.md L196). The token is the Owner-scope Robot user token from
@@ -35,4 +40,4 @@ jobs:
           eas-version: latest
           token: ${{ secrets.EXPO_TOKEN }}
       - run: npm ci
-      - run: eas build --profile preview --platform all --non-interactive --no-wait
+      - run: eas build --profile preview --platform android --non-interactive --no-wait
