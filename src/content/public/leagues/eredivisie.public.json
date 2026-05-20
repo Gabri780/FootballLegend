@@ -1,0 +1,27 @@
+{
+  "id": "league.NL1",
+  "name": "Eredivisie",
+  "country": "country.NL",
+  "tier": 1,
+  "calendar": { "type": "double-round-robin", "matchdays": 34 },
+  "clubs": [
+    { "id": "club.eredivisie.AJX", "tier": 1 },
+    { "id": "club.eredivisie.PSV", "tier": 1 },
+    { "id": "club.eredivisie.FEY", "tier": 1 },
+    { "id": "club.eredivisie.AZA", "tier": 2 },
+    { "id": "club.eredivisie.UTR", "tier": 2 },
+    { "id": "club.eredivisie.TWE", "tier": 2 },
+    { "id": "club.eredivisie.HEE", "tier": 3 },
+    { "id": "club.eredivisie.SPA", "tier": 3 },
+    { "id": "club.eredivisie.NEC", "tier": 3 },
+    { "id": "club.eredivisie.GAE", "tier": 3 },
+    { "id": "club.eredivisie.FOR", "tier": 4 },
+    { "id": "club.eredivisie.PEC", "tier": 4 },
+    { "id": "club.eredivisie.HER", "tier": 4 },
+    { "id": "club.eredivisie.NAC", "tier": 4 },
+    { "id": "club.eredivisie.TEL", "tier": 5 },
+    { "id": "club.eredivisie.GRO", "tier": 5 },
+    { "id": "club.eredivisie.EXC", "tier": 5 },
+    { "id": "club.eredivisie.VOL", "tier": 5 }
+  ]
+}

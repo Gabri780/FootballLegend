@@ -6,7 +6,17 @@
     },
     "position": {
       "heading": "Pick a position",
-      "body": "You'll play here every match."
+      "body": "You'll play here every match.",
+      "gk": "Goalkeeper",
+      "cb": "Centre-back",
+      "lb": "Left-back",
+      "rb": "Right-back",
+      "cdm": "Defensive midfielder",
+      "cm": "Central midfielder",
+      "cam": "Attacking midfielder",
+      "lw": "Left winger",
+      "rw": "Right winger",
+      "st": "Striker"
     },
     "specialty": {
       "heading": "Pick a specialty",
@@ -23,7 +33,51 @@
     },
     "confirm": {
       "heading": "Ready to debut?",
-      "body": "You can change your mind by tapping back."
+      "body": "You can change your mind by tapping back.",
+      "namePlaceholder": "Type your name",
+      "nameLabel": "Player name",
+      "nameError": "Use letters, numbers, spaces, and ' - . only (max 40)"
+    },
+    "preview": {
+      "ovrLabel": "OVR",
+      "faceLabels": {
+        "pac": "PAC",
+        "sho": "SHO",
+        "pas": "PAS",
+        "dri": "DRI",
+        "def": "DEF",
+        "phy": "PHY"
+      }
+    },
+    "subStats": {
+      "acceleration": "Acceleration",
+      "sprintSpeed": "Sprint speed",
+      "positioning": "Positioning",
+      "finishing": "Finishing",
+      "shotPower": "Shot power",
+      "longShots": "Long shots",
+      "volleys": "Volleys",
+      "penalties": "Penalties",
+      "vision": "Vision",
+      "crossing": "Crossing",
+      "freeKick": "Free kick",
+      "shortPassing": "Short passing",
+      "longPassing": "Long passing",
+      "curve": "Curve",
+      "agility": "Agility",
+      "balance": "Balance",
+      "reactions": "Reactions",
+      "ballControl": "Ball control",
+      "composure": "Composure",
+      "interceptions": "Interceptions",
+      "heading": "Heading",
+      "marking": "Marking",
+      "standingTackle": "Standing tackle",
+      "slidingTackle": "Sliding tackle",
+      "jumping": "Jumping",
+      "stamina": "Stamina",
+      "strength": "Strength",
+      "aggression": "Aggression"
     },
     "name": {
       "random": "Random"
