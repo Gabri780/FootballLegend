@@ -1,0 +1,37 @@
+name: PR CI
+
+# Runs on every PR and on push to main. Enforces Phase 1 Success Criterion 4:
+# lint (no-raw-strings i18n + boundaries) + typecheck + jest + real-name sweep
+# against the locally-exported bundle + harness smoke stub. Any failing step
+# blocks PR merge (enable branch protection requiring this check in GitHub
+# Settings > Branches).
+on:
+  pull_request: {}
+  push:
+    branches: ['main']
+
+permissions:
+  contents: read
+  pull-requests: write
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: 'npm'
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test -- --ci --coverage=false --maxWorkers=2
+      - run: npx expo export --platform all --output-dir dist
+      - run: npm run sweep:realnames
+      - run: npm run harness:smoke

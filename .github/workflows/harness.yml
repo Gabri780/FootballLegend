@@ -1,0 +1,37 @@
+name: Harness
+
+# Headless multi-decade balance-sim harness (Phase 1 SC4 scaffold).
+# Plan 02 ships a STUB: harness:smoke is `exit 0` and produces no CSV. Plan 05
+# replaces the harness:smoke script body with the real Node CLI
+# (tools/balance-sim/run.ts) WITHOUT changing this workflow file.
+#
+# Runs on push to main, and on PRs only when domain or balance-sim code changes
+# (path filter keeps PR cost low — the harness is irrelevant to CI-only PRs).
+on:
+  push:
+    branches: ['main']
+  pull_request:
+    paths:
+      - 'src/domain/**'
+      - 'tools/balance-sim/**'
+
+permissions:
+  contents: read
+
+jobs:
+  harness:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: 'npm'
+      - run: npm ci
+      - run: npm run harness:smoke
+      - uses: actions/upload-artifact@v4
+        with:
+          name: balance-sim-csv
+          path: 'balance-sim-*.csv'
+          if-no-files-found: ignore
