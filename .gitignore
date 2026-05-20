@@ -48,4 +48,11 @@ coverage/
 *.csv
 
 # real-name dev pack — MUST NEVER ship (legal release blocker)
-src/content/internal/**
+# Only the *.private.json sidecars carry real club/league/player names; they are
+# gitignored so real names never enter the repo. The non-private stubs at the same
+# paths (realNames.json = {}, countries.json = {}, leagues/eredivisie.real.json =
+# ID-only) ARE tracked so a clean checkout (CI) resolves every static import. The
+# Metro resolver + jest moduleNameMapper redirect internal/<x>.json → the
+# *.private.json sidecar only when EXPO_PUBLIC_USE_REAL_NAMES === 'true' AND the
+# sidecar exists; otherwise the tracked stub is used. See metro.config.js.
+src/content/internal/**/*.private.json
