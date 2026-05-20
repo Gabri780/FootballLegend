@@ -21,7 +21,7 @@ Architectural choices that cannot be retrofitted cheaply. Locking these in early
 The football universe the career lives inside. Real-shaped structure during development, fictional names before public release.
 
 - [ ] **WORLD-01**: Game ships with 5 top European leagues fully modeled (clubs, table, calendar, domestic cup) plus rest-of-world leagues represented at lower fidelity to provide transfer-market depth (FIFA-style)
-- [ ] **WORLD-02**: Football calendar models domestic seasons, transfer windows (summer + winter), and international fixture dates accurately enough to feel real
+- [x] **WORLD-02**: Football calendar models domestic seasons, transfer windows (summer + winter), and international fixture dates accurately enough to feel real
 - [ ] **WORLD-03**: National team system supports FIFA World Cup, UEFA Euros, and Copa América with realistic qualification and tournament structure
 - [ ] **WORLD-04**: Awards and rankings engine produces realistic outcomes each season: Ballon d'Or, league MVPs, Golden Boot, FIFA-style national team ranking
 - [ ] **WORLD-05**: WorldSim (hybrid) — every club has an evolving "overall" rating that ages plausibly; the ~80–150 named NPC stars (3–5 per top club + international standouts) age, transfer between tier-appropriate clubs, win awards, and retire; results must satisfy plausibility invariants from INFRA-05
@@ -30,7 +30,7 @@ The football universe the career lives inside. Real-shaped structure during deve
 
 The footballer's professional life on the pitch.
 
-- [ ] **CAR-01**: Player creates a character with origin, position, starting attributes, and starting club; sub-2-minute time-to-first-choice
+- [x] **CAR-01**: Player creates a character with origin, position, starting attributes, and starting club; sub-2-minute time-to-first-choice
 - [ ] **CAR-02**: Default time loop simulates season-by-season, producing an end-of-season summary with the player's stats, awards, transfers, and headline events
 - [ ] **CAR-03**: Match-by-match live simulation triggers for late knockout rounds of major tournaments (Champions League from R16, World Cup KO, Euros KO) — exact trigger ruleset locked during planning
 - [ ] **CAR-04**: Live matches present a persistent header (scoreline, minute, player rating) plus 8–15 dramatized key-moment "beats" in second-person around the player; spectator-only, no in-match decisions
@@ -166,11 +166,11 @@ Explicitly excluded for v1. Documented to prevent scope creep.
 | INFRA-05 | Phase 2 | Pending |
 | INFRA-06 | Phase 1 | Pending |
 | WORLD-01 | Phase 2 | Pending |
-| WORLD-02 | Phase 1 | Pending |
+| WORLD-02 | Phase 1 | Complete |
 | WORLD-03 | Phase 2 | Pending |
 | WORLD-04 | Phase 2 | Pending |
 | WORLD-05 | Phase 2 | Pending |
-| CAR-01 | Phase 1 | Pending |
+| CAR-01 | Phase 1 | Complete |
 | CAR-02 | Phase 1 | Pending |
 | CAR-03 | Phase 5 | Pending |
 | CAR-04 | Phase 5 | Pending |

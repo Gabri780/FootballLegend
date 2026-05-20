@@ -3,19 +3,19 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: executing
-last_updated: "2026-05-20T12:00:00.000Z"
+last_updated: "2026-05-20T09:27:12.475Z"
 progress:
   total_phases: 7
   completed_phases: 0
   total_plans: 8
-  completed_plans: 1
-  percent: 19
+  completed_plans: 3
+  percent: 38
 ---
 
 # STATE: FootballLegend
 
 **Initialized:** 2026-05-19
-**Last updated:** 2026-05-20 (01-01b code-complete; EAS provisioning Tasks 2-4 deferred — INFRA-06 PARTIAL)
+**Last updated:** 2026-05-20 (01-03a complete — domain attribute math + player generator + Eredivisie content; 01-01b EAS provisioning still deferred — INFRA-06 PARTIAL)
 
 ## Project Reference
 
@@ -28,13 +28,13 @@ progress:
 ## Current Position
 
 Phase: 01 (foundations-first-playable-career) — EXECUTING
-Plan: 3 of 8 (01-01a complete; 01-01b code-complete, EAS deferred; Wave 3 next)
+Plan: 4 of 8 (01-01a + 01-03a complete; 01-01b code-complete, EAS deferred; 01-03b next)
 
 - **Milestone:** v1
 - **Phase:** 1 — Foundations & First Playable Career
-- **Plan:** 8 plans created (01-01a, 01-01b, 01-02, 01-03a, 01-03b, 01-04a, 01-04b, 01-05) across 6 waves — 01-01a executed; 01-01b **code-complete** (Walking Skeleton UI green) with **EAS provisioning (Tasks 2-4) DEFERRED** pending the user's Expo account (INFRA-06 PARTIAL)
+- **Plan:** 8 plans created (01-01a, 01-01b, 01-02, 01-03a, 01-03b, 01-04a, 01-04b, 01-05) across 6 waves — 01-01a + 01-03a executed; 01-01b **code-complete** (Walking Skeleton UI green) with **EAS provisioning (Tasks 2-4) DEFERRED** pending the user's Expo account (INFRA-06 PARTIAL)
 - **Status:** Executing Phase 01
-- **Progress:** [██░░░░░░░░] 19%
+- **Progress:** [████░░░░░░] 38%
 
 ### Current Goal
 
@@ -46,9 +46,9 @@ Player can create a footballer and play one season-by-season career to completio
 |--------|---------|--------|-------|
 | Phases complete | 0 | 7 | v1 |
 | v1 requirements mapped | 57/57 | 57 | Roadmap |
-| v1 requirements complete | 4 | 57 | INFRA-01..04 (INFRA-06 PARTIAL — EAS deferred) |
+| v1 requirements complete | 6 | 57 | INFRA-01..04, CAR-01, WORLD-02 (INFRA-06 PARTIAL — EAS deferred) |
 | Phase 1 success criteria met | 0/5 | 5 | First playable career |
-| Phase 1 plans executed | 1.5/8 | 8 | 01-01a + 01-01b code (EAS deferred) |
+| Phase 1 plans executed | 2.5/8 | 8 | 01-01a + 01-03a + 01-01b code (EAS deferred) |
 
 ### Plan Execution Log
 
@@ -56,6 +56,7 @@ Player can create a footballer and play one season-by-season career to completio
 |------|----------|-------|-------|-------|--------|
 | 01-01a | ~40 min | 4 | 30+ | 19 passing | tsc 0, eslint 0 — INFRA-01..04 locked |
 | 01-01b | ~1 session | 1 of 4 (code; Tasks 2-4 EAS deferred) | 7 created + 4 modified | 19 passing | tsc 0, eslint 0 — Walking Skeleton UI green; INFRA-03/04 done, INFRA-06 PARTIAL (EAS deferred) |
+| 01-03a | ~25 min | 2 | 12 created + 4 modified | 34 passing | tsc 0, eslint 0 — CAR-01 + WORLD-02 + INFRA-04; PlayerV1 tightened to strict 28-key shape |
 
 ## Accumulated Context
 
@@ -75,11 +76,20 @@ Player can create a footballer and play one season-by-season career to completio
 3. **babel-preset-expo ~55.0.8** added as a top-level devDep (was only nested under `expo/`, unresolvable by the jest transform).
 4. **Rng resume contract LOCKED** — `snapshot(): {seed:number, baseState:number}` / `static fromSnapshot({seed,baseState})`. Numeric seed (string seeds FNV-1a hashed); `baseState` = base-stream draw count (prando exposes no public state; uses `skip()` to fast-forward). Sub-streams seeded from `base.next().toString()` (raw float collapses prando to ~0.5).
 
+### Decisions Locked During Execution (01-03a)
+
+1. **Canonical 28 sub-stat key set anchored to the golden fixture** — `SUB_STATS_BY_FACE` uses `marking` (not `defAwareness`) and has NO `dribbling` sub-stat under the dribbling face, matching the committed `golden-career-v1.json`. The PLAN's prose listed 29 keys (a doc bug); anchoring to the fixture keeps T-03a-04 (fixture validates against tightened schema) satisfied. Specialty boosts Wall/Sweeper boost `marking`.
+2. **`generatePlayer(input)` takes the Rng as a parameter** (never creates one — T-03a-03), consumes `rng.world` for ±3 jitter only. Baseline `BASE=60` + per-position deltas; tune deltas/BASE not jitter. All 50 position×specialty combos land OVR in [60,75] at age 17.
+3. **PlayerV1.attributes.subStats tightened** from `z.record` to a strict 28-key `subStatsZodObject()` built from the single `SUB_STATS_BY_FACE` constant; persistence imports from domain (allowed by boundaries config).
+4. **EXC fictional name = "RTM Red Black"** (vs FEY "RT Red White Stripes") — CD-08 red-kit disambiguation for the two red Rotterdam clubs. All 18 fictional names unique. League name "Eredivisie" kept (generic Dutch noun, not a trademark).
+
 ### Active Todos
 
 - [x] Execute Wave 2: 01-01b code scope (boot path, primitives, Origin screen, SaveUnreadable) — DONE, green
+- [x] Execute Wave 3: 01-03a (domain attribute math + player generator + Eredivisie content) — DONE, green (CAR-01 + WORLD-02 + INFRA-04)
 - [ ] **DEFERRED:** 01-01b EAS provisioning (Tasks 2-4 — `eas login`/`init`, `eas.json` triplet, first dev-client APK build, on-device Walking Skeleton verification) — pending the user's Expo account. Exact resume steps preserved in `01-01b-SUMMARY.md` → "DEFERRED — EAS provisioning" section.
-- [ ] Execute Wave 3: 01-02 (CI/EAS/real-name sweep) + 01-03a (domain math + content) — depend only on 01-01b's code, which is done.
+- [ ] Execute Wave 3 remainder: 01-02 (CI/EAS/real-name sweep) — depends only on 01-01b's code, which is done.
+- [ ] Execute 01-03b (funnel screens) — depends on 01-03a's domain + content, which is now done.
 
 ### Blockers / Deferred
 
@@ -98,7 +108,17 @@ Player can create a footballer and play one season-by-season career to completio
 
 ### Last Session
 
-- Executed **01-01a** (foundation trunk) — Tasks 3 & 4 (Task 1 scaffold + Task 2 package-legitimacy checkpoint were done previously; checkpoint approved this session).
+- Executed **01-03a** (domain attribute math + deterministic player generator + Eredivisie content).
+  - CAR-01: `generatePlayer` (28 sub-stats in [1,99], position-weighted OVR in [60,75], deterministic). TDD: RED `8307ebd` → GREEN `3e455d5`.
+  - CD-02/CD-03: `SUB_STATS_BY_FACE` + `computeOvr` + `POSITION_FACE_WEIGHTS`; D-06 `applySpecialty`.
+  - Tightened `PlayerV1.attributes.subStats` to a strict 28-key `subStatsZodObject()`; golden fixture still validates.
+  - WORLD-02/INFRA-04: full 18-club Eredivisie roster (real gitignored + fictional public, red-kit disambiguated), 35-country origin list, `leagueProvider.loadLeague()`, funnel i18n copy. Commit `d879415`.
+  - 3 commits + metadata; tsc 0, eslint 0, 34/34 tests pass (was 19, +15 new).
+  - 3 deviations (2 doc-bug fixes: 29→28 key reconciliation + EXC name disambiguation, 1 tuning: BASE 58→60) — see 01-03a-SUMMARY.
+
+### Earlier This Phase
+
+- Executed **01-01a** (foundation trunk) — Tasks 3 & 4 (Task 1 scaffold + Task 2 package-legitimacy checkpoint were done previously; checkpoint approved that session).
   - Persistence trunk (INFRA-01): Zod `SaveEnvelope` + migrations + checksum + `MmkvSaveStore` + `hydrate()` D-16 path + Zustand `careerStore`/`uiStore` over a debounced MMKV adapter.
   - RNG (INFRA-02): seeded `Rng` with named streams + LOCKED `snapshot()`/`fromSnapshot()` resume contract.
   - i18n (INFRA-03): i18next 4-namespace init + en locale files; `no-literal-string` lint active.
@@ -126,8 +146,8 @@ Player can create a footballer and play one season-by-season career to completio
 ### Next Session
 
 - **First:** decide whether to run the DEFERRED 01-01b EAS provisioning (Tasks 2-4) now that the user can provide the Expo account — resume steps are in `01-01b-SUMMARY.md`. Until done, INFRA-06 stays PARTIAL and phase verification will flag it.
-- Execute **Wave 3** — 01-02 (CI + EAS workflows + real-name sweep) and 01-03a (CAR-01 attribute generation + Eredivisie roster + origin list). Both depend only on 01-01b's code (primitives, navigation, Origin, contentProvider), which is complete.
-- Code trunk + Walking Skeleton UI in place: `src/{persistence,stores,domain/rng,i18n,content,ui}` + `App.tsx` boot path, 19 passing tests, tsc 0 / eslint 0, locked deps.
+- Execute **01-02** (CI + EAS workflows + real-name sweep) and **01-03b** (funnel screens). 01-03b consumes 01-03a's `generatePlayer`, `leagueProvider`, content dictionaries, and funnel i18n keys — all now done.
+- Domain + content + UI trunk in place: `src/{persistence,stores,domain,i18n,content,ui}` + `App.tsx` boot path, 34 passing tests, tsc 0 / eslint 0, locked deps. `generatePlayer` signature + position baseline documented in 01-03a-SUMMARY for the 01-04a NPC generator to mirror.
 
 ---
-*State last reconciled 2026-05-20 after 01-01b code-complete (Walking Skeleton UI); EAS provisioning Tasks 2-4 deferred pending the user's Expo account — INFRA-06 PARTIAL*
+*State last reconciled 2026-05-20 after 01-03a complete (domain attribute math + player generator + Eredivisie content); EAS provisioning Tasks 2-4 still deferred pending the user's Expo account — INFRA-06 PARTIAL*
