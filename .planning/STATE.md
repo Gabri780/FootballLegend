@@ -3,19 +3,19 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: executing
-last_updated: "2026-05-20T11:30:00.000Z"
+last_updated: "2026-05-20T10:09:52.745Z"
 progress:
   total_phases: 7
   completed_phases: 0
   total_plans: 8
-  completed_plans: 6
+  completed_plans: 7
   percent: 0
 ---
 
 # STATE: FootballLegend
 
 **Initialized:** 2026-05-19
-**Last updated:** 2026-05-20 (01-02 finalized: Tasks 1-3 code-complete — CI/EAS workflows + real-name sweep; Task 4 DEFERRED on user GitHub push + EXPO_TOKEN, same root cause as the 01-01b EAS deferral. CRITICAL: sweep caught a REAL leak — contentProvider.ts static-imports realNames.json into the release Hermes .hbc; **INFRA-04 NOT satisfied** — HIGH-priority repair pending (dedicated repair dispatched by orchestrator); ci.yml will be red until fixed. 01-01b EAS provisioning still deferred — INFRA-06 PARTIAL)
+**Last updated:** 2026-05-20 (01-03b code-complete: 5-screen character-creation funnel + 4 UI primitives (Card/ListRow/Pill/Bar) + createCareer command commits a Player to careerStore and routes to HubStub; RawPlayerName validated; 16 funnel component tests; tsc 0 / eslint 0 / 73 tests. Task 2 on-device SC1 stopwatch playtest DEFERRED — needs the deferred EAS dev-client build + a device/emulator. INFRA-04 leak previously repaired (commit `fbb5850`). 01-01b/01-02 EAS provisioning + GitHub-remote work still deferred — INFRA-06 PARTIAL)
 
 ## Project Reference
 
@@ -28,13 +28,13 @@ progress:
 ## Current Position
 
 Phase: 01 (foundations-first-playable-career) — EXECUTING
-Plan: 5 of 8 done; 01-04a complete (pure-domain match engine + WorldStateV1 expansion); 01-03b + 01-04b next
+Plan: 7 of 8 done; 01-03b complete (character-creation funnel — first observable user capability: create a footballer); 01-04b (real Hub + season loop) next
 
 - **Milestone:** v1
 - **Phase:** 1 — Foundations & First Playable Career
 - **Plan:** 8 plans created across 6 waves — 01-01a + 01-03a executed; 01-01b **code-complete** (EAS deferred); **01-02 Tasks 1-3 executed** (CI/EAS workflows + real-name sweep + Dependabot + eas.json), **Task 4 BLOCKED** (gate=blocking human-verify: needs GitHub push + EXPO_TOKEN secret + live workflow runs)
 - **Status:** Executing Phase 01
-- **Progress:** [██████░░░░] 63%
+- **Progress:** [████████░░] 75%
 
 ### Current Goal
 
@@ -48,7 +48,7 @@ Player can create a footballer and play one season-by-season career to completio
 | v1 requirements mapped | 57/57 | 57 | Roadmap |
 | v1 requirements complete | 6 | 57 | INFRA-01, INFRA-02, INFRA-03, INFRA-04, CAR-01, WORLD-02 — **INFRA-04 NOW SATISFIED (real-name leak repaired, commit `fbb5850`, sweep proves leak=0 on public export); INFRA-06 PARTIAL (EAS deferred)** |
 | Phase 1 success criteria met | 0/5 | 5 | SC4 (CI on every PR) built + INFRA-04 leak fixed; still NOT green until GitHub remote + EXPO_TOKEN (deferred) |
-| Phase 1 plans executed | 5/8 | 8 | 01-01a + 01-03a + 01-01b code + 01-02 (Tasks 1-3) + 01-04a + INFRA-04 leak repair |
+| Phase 1 plans executed | 7/8 | 8 | 01-01a + 01-03a + 01-01b code + 01-02 (Tasks 1-3) + 01-04a + INFRA-04 leak repair + 01-03b funnel |
 
 ### Plan Execution Log
 
@@ -59,6 +59,7 @@ Player can create a footballer and play one season-by-season career to completio
 | 01-03a | ~25 min | 2 | 12 created + 4 modified | 34 passing | tsc 0, eslint 0 — CAR-01 + WORLD-02 + INFRA-04; PlayerV1 tightened to strict 28-key shape |
 | 01-02 | ~30 min | 3 of 4 (Task 4 blocked) | 7 created + 2 modified | 34 passing | tsc 0, eslint 0 — CI/build/harness workflows + sweep + Dependabot + eas.json; sweep CAUGHT a real-name leak in the .hbc (contentProvider static import) |
 | 01-04a | ~35 min | 1 | 18 created + 2 modified | 57 passing | tsc 0, eslint 0 — WORLD-02 + INFRA-02; pure-domain match engine (calendar/Poisson/NPC/EOS/ticks), SC5 per-match golden, WorldStateV1 expanded + fixture still validates. Season table top=72/bottom=28 pts (in target) |
+| 01-03b | ~50 min | 1 of 2 (Task 2 deferred) | 21 created + 6 modified | 73 passing | tsc 0, eslint 0 — CAR-01 funnel: 5 screens + Card/ListRow/Pill/Bar + createCareer commits Player→HubStub + RawPlayerName validation; +16 funnel tests. Task 2 on-device SC1 playtest DEFERRED (EAS build + device) |
 
 ## Accumulated Context
 
@@ -107,7 +108,8 @@ Player can create a footballer and play one season-by-season career to completio
 - [x] **REPAIR DONE (high priority):** fixed `src/content/contentProvider.ts` real-name leak via Metro `resolver.resolveRequest` (new `metro.config.js` + `src/content/emptyNames.js` stub) — when `EXPO_PUBLIC_USE_REAL_NAMES !== 'true'`, imports under `src/content/internal/**` resolve to `{}`. Commit `fbb5850`. Sweep proves leak=0 with flag off, leak=17 with flag on (teeth confirmed). Also fixed a false-positive bug in the sweep tool itself (`tools/realname-sweep/sweep.ts`). INFRA-04 now genuinely satisfied.
 - [ ] **DEFERRED:** 01-02 Task 4 (push to GitHub, set EXPO_TOKEN repo secret, open smoke PR, watch ci.yml/build.yml/harness.yml run green) — same root cause as the 01-01b EAS deferral: no GitHub remote configured + no EXPO_TOKEN yet. Needs: GitHub remote + EXPO_TOKEN secret + smoke-PR validation. Tasks 1-3 (the tooling/workflow code) are built and locally validated — that is the code-scope completion. Resume steps preserved verbatim in `01-02-SUMMARY.md` → "Task 4 — DEFERRED".
 - [ ] **DEFERRED:** 01-01b EAS provisioning (Tasks 2-4 — `eas login`/`init` to populate `app.json.extra.eas.projectId`, first dev-client APK build, on-device Walking Skeleton verification) — pending the user's Expo account. NOTE: `eas.json` is now WRITTEN by 01-02 — the deferred 01-01b Task 3 must NOT re-create it; only `eas init` (projectId) remains. Resume steps in `01-01b-SUMMARY.md`.
-- [ ] Execute 01-03b (funnel screens) — depends on 01-03a's domain + content, which is now done.
+- [x] Execute 01-03b (funnel screens) — DONE, green (commit `ffcc63b`). 5-screen funnel + Card/ListRow/Pill/Bar + createCareer command commits a Player to careerStore and routes to HubStub; RawPlayerName validates the typed name; 16 funnel component tests. CAR-01 funnel capability delivered. Task 2 (on-device SC1 stopwatch + relaunch playtest) DEFERRED — needs the deferred EAS dev-client build + a Galaxy A14 5G/emulator (same root cause as the 01-01b/01-02 EAS deferrals).
+- [ ] Execute 01-04b (real career Hub replacing HubStub + season loop) — last Phase-1 plan. Consumes 01-03b's committed Player + initial world, and 01-04a's match engine. Edits navigation.tsx (HubStub→Hub), careerStore.advanceMatchday (real tick + Rng.fromSnapshot resume), createCareer's world seam (createWorld expands squads+fixtures), App.tsx Hub routing.
 
 ### Blockers / Deferred
 
@@ -128,6 +130,17 @@ Player can create a footballer and play one season-by-season career to completio
 
 ### Last Session
 
+- Executed **01-03b** (character-creation funnel — first observable user capability).
+  - CAR-01 funnel: Origin (search) → Position (10) → Specialty (5 cards w/ boost pills) → Starting Club (18 Eredivisie + tier pill) → Confirm (name TextInput + Random + summary + FIFA preview + Start career).
+  - 4 UI primitives: Card / ListRow (48pt) / Pill / Bar (value-banded fill UI-SPEC L97-105).
+  - `createCareer` command: generatePlayer(seed, draft) → `commitCareer` (atomic Player + world + rngState snapshot + draft clear) → MMKV flush → `resetTo('HubStub')`. Navigates via a new `src/platform/navigationRef.ts` so commands never import `src/ui` (boundaries).
+  - `RawPlayerName.safeParse` per keystroke gates the Start career CTA; Random button picks from a 50+50 curated fictional name pool (no active footballer names), consuming rng.world.
+  - 1 feat commit `ffcc63b` + metadata; tsc 0, eslint 0, 73/73 tests (was 57, +16 funnel). missingKeys green.
+  - 2 deviations (Rule 3: navigationRef seam for boundary-legal nav; Rule 2: atomic commitCareer action) — see 01-03b-SUMMARY.
+  - **Task 2 (on-device SC1 stopwatch + relaunch) DEFERRED** — needs the deferred EAS dev-client build + a device/emulator.
+
+### Earlier This Phase (01-04a)
+
 - Executed **01-04a** (pure-domain match engine + WorldStateV1 expansion).
   - WORLD-02: Calendar (Berger double round-robin, 306 fixtures), leagueTable aggregator, tickMatchday (Pattern 2) + tickSeason (avgAgeTopLeague in summary), createWorld + insertPlayerIntoSquad.
   - INFRA-02 / SC5: resolveMatch (CD-04 Poisson) consumes rng.match; `match.golden.test.ts` proves byte-identical per-match outcomes + committed snapshot.
@@ -136,7 +149,7 @@ Player can create a footballer and play one season-by-season career to completio
   - 1 feat commit `db9a30a` + metadata; tsc 0, eslint 0, 57/57 tests pass (was 34, +23 new). Season table top=72/bottom=28 pts.
   - 2 deviations (1 bug: resolveMatch ctx-object signature adaptation; 1 missing-critical: NPC tier-mean shift) — see 01-04a-SUMMARY.
 
-### Earlier This Phase
+### Earlier This Phase (01-03a)
 
 - Executed **01-03a** (domain attribute math + deterministic player generator + Eredivisie content).
   - CAR-01: `generatePlayer` (28 sub-stats in [1,99], position-weighted OVR in [60,75], deterministic). TDD: RED `8307ebd` → GREEN `3e455d5`.
@@ -175,9 +188,9 @@ Player can create a footballer and play one season-by-season career to completio
 
 ### Next Session
 
-- **First:** decide whether to run the DEFERRED 01-01b EAS provisioning (Tasks 2-4) now that the user can provide the Expo account — resume steps are in `01-01b-SUMMARY.md`. Until done, INFRA-06 stays PARTIAL and phase verification will flag it.
-- Execute **01-02** (CI + EAS workflows + real-name sweep) and **01-03b** (funnel screens). 01-03b consumes 01-03a's `generatePlayer`, `leagueProvider`, content dictionaries, and funnel i18n keys — all now done.
-- Domain + content + UI trunk in place: `src/{persistence,stores,domain,i18n,content,ui}` + `App.tsx` boot path, 34 passing tests, tsc 0 / eslint 0, locked deps. `generatePlayer` signature + position baseline documented in 01-03a-SUMMARY for the 01-04a NPC generator to mirror.
+- **Execute 01-04b** (the last Phase-1 plan): replace HubStub with the real career Hub + the season loop. Consumes 01-03b's committed Player + initial world (`{leagueId,clubs}`) and 01-04a's match engine. Edits: `navigation.tsx` (HubStub→Hub), `careerStore.advanceMatchday` (real tick + `Rng.fromSnapshot(rngState)` resume — the stub flush+no-op is in place), `createCareer`'s world seam (`createWorld` expands squads+fixtures), `App.tsx` Hub routing. Do NOT re-add `commitCareer` (01-03b added it).
+- **Deferred (user-account work):** run 01-01b/01-02 EAS provisioning (`eas init` projectId + EXPO_TOKEN + first dev-client build), then 01-03b's Task 2 on-device SC1 stopwatch + relaunch playtest. Until the EAS build exists, INFRA-06 stays PARTIAL and SC1 (manual funnel timing) is unmeasured — phase verification will flag both.
+- Full vertical slice now in place through character creation: `src/{persistence,stores,domain,i18n,content,ui,platform}` + `App.tsx` boot+funnel routing; 73 passing tests, tsc 0 / eslint 0, locked deps. createCareer commits a deterministic Player + rngState snapshot; relaunch routing to HubStub is wired (verified in code + tests, not yet on-device).
 
 ---
-*State last reconciled 2026-05-20 after 01-03a complete (domain attribute math + player generator + Eredivisie content); EAS provisioning Tasks 2-4 still deferred pending the user's Expo account — INFRA-06 PARTIAL*
+*State last reconciled 2026-05-20 after 01-03b complete (character-creation funnel — first observable user capability, CAR-01); Task 2 on-device playtest + EAS provisioning still deferred pending the user's Expo account/device — INFRA-06 PARTIAL, SC1 unmeasured*
