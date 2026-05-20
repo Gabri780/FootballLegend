@@ -31,7 +31,7 @@ The football universe the career lives inside. Real-shaped structure during deve
 The footballer's professional life on the pitch.
 
 - [x] **CAR-01**: Player creates a character with origin, position, starting attributes, and starting club; sub-2-minute time-to-first-choice
-- [ ] **CAR-02**: Default time loop simulates season-by-season, producing an end-of-season summary with the player's stats, awards, transfers, and headline events
+- [x] **CAR-02**: Default time loop simulates season-by-season, producing an end-of-season summary with the player's stats, awards, transfers, and headline events
 - [ ] **CAR-03**: Match-by-match live simulation triggers for late knockout rounds of major tournaments (Champions League from R16, World Cup KO, Euros KO) — exact trigger ruleset locked during planning
 - [ ] **CAR-04**: Live matches present a persistent header (scoreline, minute, player rating) plus 8–15 dramatized key-moment "beats" in second-person around the player; spectator-only, no in-match decisions
 - [ ] **CAR-05**: Penalty shootouts run as a dedicated micro-mode with their own presentation
@@ -171,7 +171,7 @@ Explicitly excluded for v1. Documented to prevent scope creep.
 | WORLD-04 | Phase 2 | Pending |
 | WORLD-05 | Phase 2 | Pending |
 | CAR-01 | Phase 1 | Complete |
-| CAR-02 | Phase 1 | Pending |
+| CAR-02 | Phase 1 | Complete |
 | CAR-03 | Phase 5 | Pending |
 | CAR-04 | Phase 5 | Pending |
 | CAR-05 | Phase 5 | Pending |
