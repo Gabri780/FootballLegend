@@ -2,7 +2,8 @@
   "characterCreation": {
     "origin": {
       "heading": "Where are you from?",
-      "body": "This sets your nationality."
+      "body": "This sets your nationality.",
+      "searchPlaceholder": "Search countries"
     },
     "position": {
       "heading": "Pick a position",
@@ -29,14 +30,19 @@
     },
     "startingClub": {
       "heading": "Pick a starting club",
-      "body": "Any club in the league. Higher tier means tougher minutes."
+      "body": "Any club in the league. Higher tier means tougher minutes.",
+      "tier": "Tier {{tier}}"
     },
     "confirm": {
       "heading": "Ready to debut?",
       "body": "You can change your mind by tapping back.",
       "namePlaceholder": "Type your name",
       "nameLabel": "Player name",
-      "nameError": "Use letters, numbers, spaces, and ' - . only (max 40)"
+      "nameError": "Use letters, numbers, spaces, and ' - . only (max 40)",
+      "summaryCountry": "Country",
+      "summaryPosition": "Position",
+      "summarySpecialty": "Specialty",
+      "summaryClub": "Club"
     },
     "preview": {
       "ovrLabel": "OVR",

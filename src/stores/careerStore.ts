@@ -34,6 +34,16 @@ interface CareerState {
   setDraftName: (name: string) => void;
   commitDraft: () => void;
 
+  // 01-03b — materialize the funnel draft into a committed career (createCareer
+  // command calls this). Writes player/world/seed/rngState, resets currentDate,
+  // and clears the draft atomically.
+  commitCareer: (payload: {
+    seed: string;
+    player: PlayerV1T;
+    world: WorldStateV1T;
+    rngState: RngStateT;
+  }) => void;
+
   // Season loop (01-04a wires; stub returns state unchanged for the skeleton).
   advanceMatchday: () => void;
 
@@ -77,6 +87,16 @@ export const useCareerStore = create<CareerState>()(
       commitDraft: () => {
         mmkvZustandStorage.flush();
       },
+
+      commitCareer: ({ seed, player, world, rngState }) =>
+        set({
+          player,
+          world,
+          currentDate: { season: 1, week: 0 },
+          rngSeed: seed,
+          rngState,
+          playerDraft: INITIAL_DRAFT,
+        }),
 
       // 01-04a wires the real season tick + Rng.fromSnapshot(rngState) resume.
       // Skeleton: no state change, but flush so any prior tick state is durable.

@@ -9,6 +9,7 @@ import { hydrateFromSave } from './src/persistence/hydrate';
 import { useCareerStore, mmkvZustandStorage } from './src/stores/careerStore';
 import { Stack } from './src/ui/navigation';
 import { SaveUnreadableScreen } from './src/ui/screens/system/save-unreadable';
+import { navigationRef } from './src/platform/navigationRef';
 
 type Hydration = 'pending' | 'ok' | 'failed';
 
@@ -57,14 +58,29 @@ export default function App() {
     );
   }
 
-  const { player } = useCareerStore.getState();
-  const initialRoute = player == null ? 'Origin' : 'HubStub';
+  const { player, playerDraft } = useCareerStore.getState();
+  // player != null → Hub; otherwise resume the funnel at the first incomplete
+  // step (Origin when the draft is empty). Each step gates on its draft field.
+  let initialRoute: 'Origin' | 'Position' | 'Attributes' | 'StartingClub' | 'Confirm' | 'HubStub';
+  if (player != null) {
+    initialRoute = 'HubStub';
+  } else if (playerDraft.countryId == null) {
+    initialRoute = 'Origin';
+  } else if (playerDraft.positionId == null) {
+    initialRoute = 'Position';
+  } else if (playerDraft.specialty == null) {
+    initialRoute = 'Attributes';
+  } else if (playerDraft.clubId == null) {
+    initialRoute = 'StartingClub';
+  } else {
+    initialRoute = 'Confirm';
+  }
 
   return (
     <I18nextProvider i18n={i18n}>
       <SafeAreaProvider>
         <StatusBar style="light" />
-        <NavigationContainer>
+        <NavigationContainer ref={navigationRef}>
           <Stack initialRouteName={initialRoute} />
         </NavigationContainer>
       </SafeAreaProvider>

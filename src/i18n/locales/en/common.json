@@ -14,5 +14,8 @@
     "startNewCareer": "Start new career",
     "tryAgain": "Try again",
     "cancel": "Cancel"
+  },
+  "a11y": {
+    "back": "Go back"
   }
 }
