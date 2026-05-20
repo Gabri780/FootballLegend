@@ -3,13 +3,13 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: executing
-last_updated: "2026-05-20T10:15:00.000Z"
+last_updated: "2026-05-20T11:30:00.000Z"
 progress:
   total_phases: 7
   completed_phases: 0
   total_plans: 8
-  completed_plans: 4
-  percent: 50
+  completed_plans: 6
+  percent: 0
 ---
 
 # STATE: FootballLegend
@@ -28,13 +28,13 @@ progress:
 ## Current Position
 
 Phase: 01 (foundations-first-playable-career) — EXECUTING
-Plan: 4 of 8 done; 01-02 Tasks 1-3 complete (Task 4 blocked); 01-03b next
+Plan: 5 of 8 done; 01-04a complete (pure-domain match engine + WorldStateV1 expansion); 01-03b + 01-04b next
 
 - **Milestone:** v1
 - **Phase:** 1 — Foundations & First Playable Career
 - **Plan:** 8 plans created across 6 waves — 01-01a + 01-03a executed; 01-01b **code-complete** (EAS deferred); **01-02 Tasks 1-3 executed** (CI/EAS workflows + real-name sweep + Dependabot + eas.json), **Task 4 BLOCKED** (gate=blocking human-verify: needs GitHub push + EXPO_TOKEN secret + live workflow runs)
 - **Status:** Executing Phase 01
-- **Progress:** [█████░░░░░] 50%
+- **Progress:** [██████░░░░] 63%
 
 ### Current Goal
 
@@ -48,7 +48,7 @@ Player can create a footballer and play one season-by-season career to completio
 | v1 requirements mapped | 57/57 | 57 | Roadmap |
 | v1 requirements complete | 6 | 57 | INFRA-01, INFRA-02, INFRA-03, INFRA-04, CAR-01, WORLD-02 — **INFRA-04 NOW SATISFIED (real-name leak repaired, commit `fbb5850`, sweep proves leak=0 on public export); INFRA-06 PARTIAL (EAS deferred)** |
 | Phase 1 success criteria met | 0/5 | 5 | SC4 (CI on every PR) built + INFRA-04 leak fixed; still NOT green until GitHub remote + EXPO_TOKEN (deferred) |
-| Phase 1 plans executed | 4/8 | 8 | 01-01a + 01-03a + 01-01b code + 01-02 (Tasks 1-3) + INFRA-04 leak repair |
+| Phase 1 plans executed | 5/8 | 8 | 01-01a + 01-03a + 01-01b code + 01-02 (Tasks 1-3) + 01-04a + INFRA-04 leak repair |
 
 ### Plan Execution Log
 
@@ -58,6 +58,7 @@ Player can create a footballer and play one season-by-season career to completio
 | 01-01b | ~1 session | 1 of 4 (code; Tasks 2-4 EAS deferred) | 7 created + 4 modified | 19 passing | tsc 0, eslint 0 — Walking Skeleton UI green; INFRA-03/04 done, INFRA-06 PARTIAL (EAS deferred) |
 | 01-03a | ~25 min | 2 | 12 created + 4 modified | 34 passing | tsc 0, eslint 0 — CAR-01 + WORLD-02 + INFRA-04; PlayerV1 tightened to strict 28-key shape |
 | 01-02 | ~30 min | 3 of 4 (Task 4 blocked) | 7 created + 2 modified | 34 passing | tsc 0, eslint 0 — CI/build/harness workflows + sweep + Dependabot + eas.json; sweep CAUGHT a real-name leak in the .hbc (contentProvider static import) |
+| 01-04a | ~35 min | 1 | 18 created + 2 modified | 57 passing | tsc 0, eslint 0 — WORLD-02 + INFRA-02; pure-domain match engine (calendar/Poisson/NPC/EOS/ticks), SC5 per-match golden, WorldStateV1 expanded + fixture still validates. Season table top=72/bottom=28 pts (in target) |
 
 ## Accumulated Context
 
@@ -83,6 +84,14 @@ Player can create a footballer and play one season-by-season career to completio
 2. **`generatePlayer(input)` takes the Rng as a parameter** (never creates one — T-03a-03), consumes `rng.world` for ±3 jitter only. Baseline `BASE=60` + per-position deltas; tune deltas/BASE not jitter. All 50 position×specialty combos land OVR in [60,75] at age 17.
 3. **PlayerV1.attributes.subStats tightened** from `z.record` to a strict 28-key `subStatsZodObject()` built from the single `SUB_STATS_BY_FACE` constant; persistence imports from domain (allowed by boundaries config).
 4. **EXC fictional name = "RTM Red Black"** (vs FEY "RT Red White Stripes") — CD-08 red-kit disambiguation for the two red Rotterdam clubs. All 18 fictional names unique. League name "Eredivisie" kept (generic Dutch noun, not a trademark).
+
+### Decisions Locked During Execution (01-04a)
+
+1. **Live WorldState vs persisted WorldStateV1 split** — the in-memory domain `WorldState.calendar` is a `Calendar` CLASS instance (with `advance()`/`fixturesThisMatchday()`); the serialized `WorldStateV1.calendar` is a plain `{season,week,fixtures}` object. 01-04b's createCareer/save path owns the (de)serialization seam; `new Calendar(clubs, season, week, fixtures)` rebuilds from the persisted shape. Keeps the tick ergonomic without methods in the save blob.
+2. **`resolveMatch(fixture, ctx:{squads,userPlayerId}, rng)` signature** (adapted from PATTERNS.md's `resolveMatch(f, clubs, rng)`) — the live world stores squads-by-club, and the player line needs a `userPlayerId`. Determinism intent preserved: consumes `rng.match` (home Poisson, away Poisson, then player-line rolls in fixed order); flavor deferred to `rng.flavor`. SC5 golden snapshot committed.
+3. **NPC tier band sampled around the tier mean OVR directly** (78/73/68/64/60, stddev 5) with 0.4x position-delta emphasis + bounded re-sample (cap 3, T-04a-04). Tier-1 lands OVR avg [75,85]; tiers strictly order t1>t5. Reusing 01-03a's BASE=60 directly gave ~63 (too low).
+4. **WorldStateV1 expanded additively + forward-only** — `squads/calendar/table/matchHistory` all `.optional()`, `tableState` RETAINED as `z.unknown().optional()`. The 01-01a `golden-career-v1.json` fixture validates with NO migration (`worldSchemaCompat.test.ts` proves it). **Phase-2 handoff:** a v1→v2 migration must deprecate `tableState` and make the new fields required (in-code comment flags this).
+5. **Match constants need no tuning for Phase 1** — starter `HOME_ADVANTAGE_GOALS=0.3 / BASELINE_XG=1.3 / DIFF_SCALE=30` produce top=72 / bottom=28 pts over a season (RESEARCH.md target 70-80 / 20-30). `tickSeason.summary.avgAgeTopLeague` added for the 01-05 harness CSV.
 
 ### Decisions Locked During Execution (01-02)
 
@@ -119,6 +128,16 @@ Player can create a footballer and play one season-by-season career to completio
 
 ### Last Session
 
+- Executed **01-04a** (pure-domain match engine + WorldStateV1 expansion).
+  - WORLD-02: Calendar (Berger double round-robin, 306 fixtures), leagueTable aggregator, tickMatchday (Pattern 2) + tickSeason (avgAgeTopLeague in summary), createWorld + insertPlayerIntoSquad.
+  - INFRA-02 / SC5: resolveMatch (CD-04 Poisson) consumes rng.match; `match.golden.test.ts` proves byte-identical per-match outcomes + committed snapshot.
+  - D-07: generateClubSquad (tier-banded deterministic 25-player NPC squads, [75,85] tier-1 band). D-08: endOfSeasonDelta (minutes + age curve, clamps [1,99]).
+  - WorldStateV1 expanded (squads/calendar/table/matchHistory .optional() + tableState retained); 01-01a golden fixture still validates (worldSchemaCompat.test.ts).
+  - 1 feat commit `db9a30a` + metadata; tsc 0, eslint 0, 57/57 tests pass (was 34, +23 new). Season table top=72/bottom=28 pts.
+  - 2 deviations (1 bug: resolveMatch ctx-object signature adaptation; 1 missing-critical: NPC tier-mean shift) — see 01-04a-SUMMARY.
+
+### Earlier This Phase
+
 - Executed **01-03a** (domain attribute math + deterministic player generator + Eredivisie content).
   - CAR-01: `generatePlayer` (28 sub-stats in [1,99], position-weighted OVR in [60,75], deterministic). TDD: RED `8307ebd` → GREEN `3e455d5`.
   - CD-02/CD-03: `SUB_STATS_BY_FACE` + `computeOvr` + `POSITION_FACE_WEIGHTS`; D-06 `applySpecialty`.
@@ -127,7 +146,7 @@ Player can create a footballer and play one season-by-season career to completio
   - 3 commits + metadata; tsc 0, eslint 0, 34/34 tests pass (was 19, +15 new).
   - 3 deviations (2 doc-bug fixes: 29→28 key reconciliation + EXC name disambiguation, 1 tuning: BASE 58→60) — see 01-03a-SUMMARY.
 
-### Earlier This Phase
+### Earlier This Phase (01-01a)
 
 - Executed **01-01a** (foundation trunk) — Tasks 3 & 4 (Task 1 scaffold + Task 2 package-legitimacy checkpoint were done previously; checkpoint approved that session).
   - Persistence trunk (INFRA-01): Zod `SaveEnvelope` + migrations + checksum + `MmkvSaveStore` + `hydrate()` D-16 path + Zustand `careerStore`/`uiStore` over a debounced MMKV adapter.
