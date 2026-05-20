@@ -40,9 +40,9 @@ Spectator-only live matches (the project's highest design risk) get a dedicated 
   3. Player can close the app, relaunch it, and resume their save at the exact same state (Zod-validated, schemaVersion present, one no-op migration registered).
   4. CI on every PR produces signed iOS + Android artifacts from the single Expo codebase, runs a no-raw-strings i18n lint, runs a real-name sweep against the public build (fails on any leak), and runs the headless multi-decade harness scaffold (even with minimal invariants — full invariants tighten in Phase 2).
   5. Two seeded careers with identical seed + identical choices produce byte-identical outcomes (golden test passes).
-**Plans:** 1/8 plans executed
+**Plans:** 2/8 plans executed
   - [x] 01-01a-PLAN.md (Wave 1) — Foundation trunk: bootstrap Expo SDK 55 project, Zod save envelope + migration framework + MMKV SaveStore + Zustand+MMKV adapter, seeded prando RNG with named streams + snapshot/fromSnapshot RESUME contract, i18next + ESLint no-raw-strings rule, dual-name contentProvider, theme tokens (INFRA-01..04)
-  - [ ] 01-01b-PLAN.md (Wave 2, depends 01-01a) — Walking Skeleton UI: four UI primitives, Origin funnel screen + SaveUnreadable screen, App.tsx boot/hydrate path, eas.json profiles, first dev-client APK (INFRA-03/04/06)
+  - [x] 01-01b-PLAN.md (Wave 2, depends 01-01a) — Walking Skeleton UI: four UI primitives, Origin funnel screen + SaveUnreadable screen, App.tsx boot/hydrate path, eas.json profiles, first dev-client APK (INFRA-03/04/06) — **CODE COMPLETE; EAS provisioning (eas.json triplet + first dev-client APK + on-device verification) DEFERRED pending the user's Expo account. INFRA-03/04 done; INFRA-06 PARTIAL — phase verification must flag it incomplete. Resume steps in 01-01b-SUMMARY.md.**
   - [ ] 01-02-PLAN.md (Wave 3, depends 01-01b) — CI + EAS + Real-Name Sweep: GitHub Actions ci.yml + build.yml + harness.yml workflows, real-name sweep CLI, Dependabot config, package.json scripts (sweep:realnames, lint:i18n, harness:smoke stub, ci)
   - [ ] 01-03a-PLAN.md (Wave 3, depends 01-01b) — Domain math + content: CAR-01 attribute generation (28 FIFA sub-stats + position weights + specialty boost + OVR), deterministic generatePlayer, tightened PlayerV1 schema, Eredivisie 18-club roster (real + fictional, red-kit disambiguation), ~35-country origin list, leagueProvider, funnel i18n copy
   - [ ] 01-03b-PLAN.md (Wave 4, depends 01-03a) — Character creation funnel screens: full 5-screen funnel (Origin / Position / Specialty / Starting Club / Confirm), 4 primitives (Card/ListRow/Pill/Bar), createCareer command, RawPlayerName regex validation, random-name pool
@@ -134,7 +134,7 @@ Spectator-only live matches (the project's highest design risk) get a dedicated 
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 1. Foundations & First Playable Career | 1/8 | In Progress|  |
+| 1. Foundations & First Playable Career | 2/8 | In Progress|  |
 | 2. Living Football World & Career Backbone | 0/0 | Not started | - |
 | 3. Four Life Systems — Thin Integrated Slice | 0/0 | Not started | - |
 | 4. Persistence Hardening & BitLife UI Shell | 0/0 | Not started | - |

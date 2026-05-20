@@ -3,19 +3,19 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: executing
-last_updated: "2026-05-20T09:04:12.496Z"
+last_updated: "2026-05-20T12:00:00.000Z"
 progress:
   total_phases: 7
   completed_phases: 0
   total_plans: 8
   completed_plans: 1
-  percent: 13
+  percent: 19
 ---
 
 # STATE: FootballLegend
 
 **Initialized:** 2026-05-19
-**Last updated:** 2026-05-20 (phase 1 fully planned — 8 plans, 6 waves)
+**Last updated:** 2026-05-20 (01-01b code-complete; EAS provisioning Tasks 2-4 deferred — INFRA-06 PARTIAL)
 
 ## Project Reference
 
@@ -28,13 +28,13 @@ progress:
 ## Current Position
 
 Phase: 01 (foundations-first-playable-career) — EXECUTING
-Plan: 2 of 8 (01-01a complete; next is 01-01b)
+Plan: 3 of 8 (01-01a complete; 01-01b code-complete, EAS deferred; Wave 3 next)
 
 - **Milestone:** v1
 - **Phase:** 1 — Foundations & First Playable Career
-- **Plan:** 8 plans created (01-01a, 01-01b, 01-02, 01-03a, 01-03b, 01-04a, 01-04b, 01-05) across 6 waves — 1/8 executed (01-01a)
+- **Plan:** 8 plans created (01-01a, 01-01b, 01-02, 01-03a, 01-03b, 01-04a, 01-04b, 01-05) across 6 waves — 01-01a executed; 01-01b **code-complete** (Walking Skeleton UI green) with **EAS provisioning (Tasks 2-4) DEFERRED** pending the user's Expo account (INFRA-06 PARTIAL)
 - **Status:** Executing Phase 01
-- **Progress:** [█░░░░░░░░░] 13%
+- **Progress:** [██░░░░░░░░] 19%
 
 ### Current Goal
 
@@ -46,15 +46,16 @@ Player can create a footballer and play one season-by-season career to completio
 |--------|---------|--------|-------|
 | Phases complete | 0 | 7 | v1 |
 | v1 requirements mapped | 57/57 | 57 | Roadmap |
-| v1 requirements complete | 4 | 57 | Implementation (INFRA-01..04) |
+| v1 requirements complete | 4 | 57 | INFRA-01..04 (INFRA-06 PARTIAL — EAS deferred) |
 | Phase 1 success criteria met | 0/5 | 5 | First playable career |
-| Phase 1 plans executed | 1/8 | 8 | 01-01a foundation trunk |
+| Phase 1 plans executed | 1.5/8 | 8 | 01-01a + 01-01b code (EAS deferred) |
 
 ### Plan Execution Log
 
 | Plan | Duration | Tasks | Files | Tests | Result |
 |------|----------|-------|-------|-------|--------|
 | 01-01a | ~40 min | 4 | 30+ | 19 passing | tsc 0, eslint 0 — INFRA-01..04 locked |
+| 01-01b | ~1 session | 1 of 4 (code; Tasks 2-4 EAS deferred) | 7 created + 4 modified | 19 passing | tsc 0, eslint 0 — Walking Skeleton UI green; INFRA-03/04 done, INFRA-06 PARTIAL (EAS deferred) |
 
 ## Accumulated Context
 
@@ -76,11 +77,14 @@ Player can create a footballer and play one season-by-season career to completio
 
 ### Active Todos
 
-- [ ] Execute Wave 2: 01-01b (boot path, primitives, Origin screen, EAS dev-client) — builds on the 01-01a trunk
+- [x] Execute Wave 2: 01-01b code scope (boot path, primitives, Origin screen, SaveUnreadable) — DONE, green
+- [ ] **DEFERRED:** 01-01b EAS provisioning (Tasks 2-4 — `eas login`/`init`, `eas.json` triplet, first dev-client APK build, on-device Walking Skeleton verification) — pending the user's Expo account. Exact resume steps preserved in `01-01b-SUMMARY.md` → "DEFERRED — EAS provisioning" section.
+- [ ] Execute Wave 3: 01-02 (CI/EAS/real-name sweep) + 01-03a (domain math + content) — depend only on 01-01b's code, which is done.
 
-### Blockers
+### Blockers / Deferred
 
-None. (Note for 01-01b: `ios/` native project not yet generated — Windows `expo prebuild` produces only `android/`; iOS scaffolds on macOS during EAS Build.)
+- **DEFERRED — EAS dev-client build (01-01b Tasks 2-4) — INFRA-06 PARTIAL.** User chose to DEFER (not abort) the EAS provisioning half of 01-01b. The code half is complete and verified (tsc 0, eslint 0, 19/19 tests). What remains, pending the user's Expo account: `eas login`/`eas init` (populates `app.json.extra.eas.projectId`, currently `NOT SET`), writing `eas.json` (the development/preview/production profile triplet — NOT yet created), generating an `EXPO_TOKEN` Robot user (Owner scope) for Plan 02's `build.yml`, provisioning the Android upload keystore, running the first `eas build --profile development --platform android`, and the on-device Walking Skeleton manual verification (boot → Origin → tap → kill → relaunch → pre-selected). **INFRA-06 is therefore only PARTIALLY satisfied** — phase verification must catch it as incomplete. CI workflows are Plan 02's job regardless. Resume steps are preserved verbatim in `01-01b-SUMMARY.md`.
+- **Note (carried from 01-01a):** `ios/` native project not yet generated — Windows `expo prebuild` produces only `android/`; iOS scaffolds on macOS during EAS Build.
 
 ### Open Questions (deferred to plan-phase)
 
@@ -121,8 +125,9 @@ None. (Note for 01-01b: `ios/` native project not yet generated — Windows `exp
 
 ### Next Session
 
-- Execute Wave 2 plan **01-01b** — boot path (i18n init wiring, navigation, hydrate → SaveUnreadable routing), UI primitives (Screen/Text/Button), Origin screen, EAS dev-client config. Builds directly on the 01-01a trunk.
-- Trunk is in place: `src/{persistence,stores,domain/rng,i18n,content,ui/theme}`, 19 passing tests, locked deps.
+- **First:** decide whether to run the DEFERRED 01-01b EAS provisioning (Tasks 2-4) now that the user can provide the Expo account — resume steps are in `01-01b-SUMMARY.md`. Until done, INFRA-06 stays PARTIAL and phase verification will flag it.
+- Execute **Wave 3** — 01-02 (CI + EAS workflows + real-name sweep) and 01-03a (CAR-01 attribute generation + Eredivisie roster + origin list). Both depend only on 01-01b's code (primitives, navigation, Origin, contentProvider), which is complete.
+- Code trunk + Walking Skeleton UI in place: `src/{persistence,stores,domain/rng,i18n,content,ui}` + `App.tsx` boot path, 19 passing tests, tsc 0 / eslint 0, locked deps.
 
 ---
-*State last reconciled 2026-05-20 after executing 01-01a (foundation trunk)*
+*State last reconciled 2026-05-20 after 01-01b code-complete (Walking Skeleton UI); EAS provisioning Tasks 2-4 deferred pending the user's Expo account — INFRA-06 PARTIAL*
