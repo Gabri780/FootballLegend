@@ -59,15 +59,18 @@ export class Rng {
     this.base = new Prando(this.numericSeed);
     // Derive the three sub-streams deterministically from the base stream.
     // These 3 draws are counted so fromSnapshot can reproduce them exactly.
+    // Sub-streams are seeded from the STRING form of each base draw: prando
+    // seeded with a raw float in [0,1) collapses to a degenerate ~0.5 stream,
+    // whereas the string form hashes to independent integer seeds.
     this.match = new Prando(this.drawBase());
     this.world = new Prando(this.drawBase());
     this.flavor = new Prando(this.drawBase());
   }
 
   /** Draw one value from the base stream and advance the resume cursor. */
-  private drawBase(): number {
+  private drawBase(): string {
     this.baseCount++;
-    return this.base.next();
+    return this.base.next().toString();
   }
 
   /** Public base draw (callers that need top-level randomness). */
