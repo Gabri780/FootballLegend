@@ -68,12 +68,104 @@ export const PlayerDraftV1 = z.object({
 });
 export type PlayerDraftV1T = z.infer<typeof PlayerDraftV1>;
 
-// 01-04a expands this. tableState stays z.unknown() so the v1 golden fixture
-// keeps validating against the expanded schema (forward-compat anchor).
+// NPC players mirror PlayerV1's 28-sub-stat shape (reuse subStatsZodObject from
+// 01-03a). NPCs carry no nameKey/specialty funnel state — they exist only to feed
+// the match resolver's attack/defense aggregates and the EOS aging curve.
+export const NpcPlayerV1 = z.object({
+  id: z.string(),
+  clubId: z.string(),
+  positionId: z.enum(['GK', 'CB', 'LB', 'RB', 'CDM', 'CM', 'CAM', 'LW', 'RW', 'ST']),
+  age: z.number().int().min(15).max(40),
+  attributes: z.object({
+    pace: z.number().int().min(1).max(99),
+    shooting: z.number().int().min(1).max(99),
+    passing: z.number().int().min(1).max(99),
+    dribbling: z.number().int().min(1).max(99),
+    defending: z.number().int().min(1).max(99),
+    physical: z.number().int().min(1).max(99),
+    subStats: subStatsZodObject(),
+  }),
+  ovr: z.number().int().min(1).max(99),
+  contract: z.object({
+    clubId: z.string(),
+    yearsRemaining: z.number().int(),
+  }),
+});
+export type NpcPlayerV1T = z.infer<typeof NpcPlayerV1>;
+
+// A single fixture in the double-round-robin calendar.
+export const FixtureV1 = z.object({
+  id: z.string(),
+  season: z.number().int(),
+  week: z.number().int(),
+  homeId: z.string(),
+  awayId: z.string(),
+});
+export type FixtureV1T = z.infer<typeof FixtureV1>;
+
+// The per-player line for a single match (null when the user-player is not in
+// either squad — most matches in the league).
+export const PlayerLineV1 = z.object({
+  playerId: z.string(),
+  clubId: z.string(),
+  minutes: z.number().int(),
+  goals: z.number().int(),
+  assists: z.number().int(),
+  rating: z.number(),
+});
+export type PlayerLineV1T = z.infer<typeof PlayerLineV1>;
+
+export const MatchResultV1 = z.object({
+  fixtureId: z.string(),
+  season: z.number().int(),
+  week: z.number().int(),
+  homeId: z.string(),
+  awayId: z.string(),
+  homeGoals: z.number().int(),
+  awayGoals: z.number().int(),
+  playerLine: PlayerLineV1.nullable(),
+});
+export type MatchResultV1T = z.infer<typeof MatchResultV1>;
+
+export const LeagueTableRowV1 = z.object({
+  clubId: z.string(),
+  played: z.number().int(),
+  won: z.number().int(),
+  drawn: z.number().int(),
+  lost: z.number().int(),
+  goalsFor: z.number().int(),
+  goalsAgainst: z.number().int(),
+  points: z.number().int(),
+});
+export type LeagueTableRowV1T = z.infer<typeof LeagueTableRowV1>;
+
+// 01-04a expands WorldStateV1 from 01-01a's `tableState: z.unknown()` stub to the
+// full season state. ALL new fields are `.optional()` AND `tableState` is RETAINED
+// as `z.unknown().optional()` so 01-01a's `golden-career-v1.json` fixture (whose
+// world carries `tableState:{}` and none of the new fields) STILL validates against
+// this expanded schema with NO migration. The change is additive + forward-only.
+//
+// Phase-2 migration handoff: a future Phase 2 v1->v2 migration will DEPRECATE
+// `tableState` and make squads/calendar/table/matchHistory REQUIRED.
+//
+// Save-size note (D-15): 18 clubs x 25 NPCs x 28 sub-stats ~= 12,600 numbers
+// ~= ~50 KB serialized — within MMKV comfort. If a full-season save exceeds
+// ~500 KB, 01-04b's SUMMARY flags it for the Phase 2 SQLite split.
 export const WorldStateV1 = z.object({
   leagueId: z.literal('NL1'),
   clubs: z.array(z.string()),
-  tableState: z.unknown(),
+  squads: z.record(z.string(), z.array(NpcPlayerV1)).optional(),
+  calendar: z
+    .object({
+      season: z.number().int(),
+      week: z.number().int(),
+      fixtures: z.array(FixtureV1),
+    })
+    .optional(),
+  table: z.object({ rows: z.array(LeagueTableRowV1) }).optional(),
+  matchHistory: z.array(MatchResultV1).optional(),
+  // RETAINED through Phase 1 for backward-compat with golden-career-v1.json.
+  tableState: z.unknown().optional(),
 });
 export type WorldStateV1T = z.infer<typeof WorldStateV1>;
 

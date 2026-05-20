@@ -1,0 +1,14 @@
+// Jest Snapshot v1, https://goo.gl/fbAQLP
+
+exports[`match resolver — INFRA-02 / SC5 determinism golden snapshot regression 1`] = `
+{
+  "awayGoals": 1,
+  "awayId": "club.eredivisie.VOL",
+  "fixtureId": "s1.w1.club.eredivisie.AJX-club.eredivisie.VOL",
+  "homeGoals": 2,
+  "homeId": "club.eredivisie.AJX",
+  "playerLine": null,
+  "season": 1,
+  "week": 1,
+}
+`;
