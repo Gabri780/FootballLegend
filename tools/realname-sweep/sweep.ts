@@ -23,6 +23,15 @@ import { readFileSync, readdirSync, statSync } from 'fs';
 import { join } from 'path';
 
 const REAL_NAMES_PATH = 'src/content/internal/realNames.json';
+// The public (release) name dictionary legitimately ships in every bundle. Some
+// of its values are intentionally identical to real names (e.g. country names
+// like "Netherlands" / "Japan" are NOT trademarked and are reused verbatim), and
+// its keys (e.g. "club.eredivisie.PSV") contain real-club abbreviations as
+// substrings by design. Those legitimately-public strings must NOT be counted as
+// leaks — otherwise the sweep can never go green even after the real names are
+// correctly excluded from the bundle. We load the public dict to build an
+// allow-list and only flag real names that are NOT explainable by public content.
+const PUBLIC_NAMES_PATH = 'src/content/public/fictionalNames.json';
 const DIRS_TO_SCAN = [
   'dist',
   'android/app/build/intermediates/assets',
@@ -37,12 +46,36 @@ interface Offender {
   name: string;
 }
 
-function loadRealNames(): Record<string, string> | null {
+function loadJson(p: string): Record<string, string> | null {
   try {
-    return JSON.parse(readFileSync(REAL_NAMES_PATH, 'utf-8')) as Record<string, string>;
+    return JSON.parse(readFileSync(p, 'utf-8')) as Record<string, string>;
   } catch {
     return null;
   }
+}
+
+/**
+ * Real names we must hunt for = real-dict VALUES that do NOT also appear as a
+ * legitimately-public string (a public-dict key or value). This subtracts:
+ *   - shared country names (identical in both dicts — legal to ship), and
+ *   - real-club abbreviations embedded in public ID keys (e.g. "PSV" inside the
+ *     public key "club.eredivisie.PSV").
+ * What remains is the set of real club/league/player display names that must
+ * NEVER reach a public bundle — the sweep keeps full teeth on exactly those.
+ */
+function leakHuntSet(
+  realNames: Record<string, string>,
+  publicNames: Record<string, string> | null,
+): string[] {
+  const publicStrings = publicNames
+    ? [...Object.keys(publicNames), ...Object.values(publicNames)]
+    : [];
+  return Object.values(realNames).filter((name) => {
+    if (typeof name !== 'string' || name.length === 0) return false;
+    // Drop any real value that is a substring of (or equal to) a legitimately
+    // public string — that occurrence in the bundle is explained by public content.
+    return !publicStrings.some((pub) => pub.includes(name));
+  });
 }
 
 function walk(dir: string, depth: number): string[] {
@@ -67,7 +100,7 @@ function walk(dir: string, depth: number): string[] {
 }
 
 function main(): void {
-  const realNames = loadRealNames();
+  const realNames = loadJson(REAL_NAMES_PATH);
 
   if (realNames === null) {
     process.stderr.write(
@@ -77,7 +110,8 @@ function main(): void {
     process.exit(0);
   }
 
-  const names = Object.values(realNames).filter((n) => typeof n === 'string' && n.length > 0);
+  const publicNames = loadJson(PUBLIC_NAMES_PATH);
+  const names = leakHuntSet(realNames, publicNames);
   const offenders: Offender[] = [];
 
   for (const dir of DIRS_TO_SCAN) {
