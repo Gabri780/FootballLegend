@@ -1,0 +1,38 @@
+name: PR Build (iOS + Android signed)
+
+# Per-PR EAS Cloud Build producing signed iOS .ipa + Android .apk (no Mac needed).
+# INFRA-06: artifacts must EXIST per PR; store submission is a later phase (PLAT-04),
+# so there is NO `eas submit` step here.
+#
+# Auth is token-based via secrets.EXPO_TOKEN (the deprecated GitHub App trigger is
+# NOT used — RESEARCH.md L196). The token is the Owner-scope Robot user token from
+# Plan 01-01b Task 2; add it as a repo secret (Settings > Secrets and variables >
+# Actions). Without it the first run fails with "Error: No EXPO_TOKEN".
+#
+# COST TRADE-OFF (RESEARCH.md L1284-1287, Open Question 2): EAS free tier allows
+# 15 builds/platform/month. `--platform all` consumes one Android + one iOS build
+# per PR. If you approach the limit during Phase 1, narrow this to
+# `--platform android` on PR and gate iOS to tagged release builds, or upgrade to
+# the EAS Starter tier ($19/mo).
+on:
+  pull_request: {}
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: 'npm'
+      - uses: expo/expo-github-action@v8
+        with:
+          eas-version: latest
+          token: ${{ secrets.EXPO_TOKEN }}
+      - run: npm ci
+      - run: eas build --profile preview --platform all --non-interactive --no-wait
