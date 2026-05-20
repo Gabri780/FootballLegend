@@ -2,13 +2,13 @@
 gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
-status: verifying
-last_updated: "2026-05-20T15:30:00.000Z"
+status: executing
+last_updated: "2026-05-20T16:32:58.859Z"
 progress:
   total_phases: 7
   completed_phases: 1
-  total_plans: 8
-  completed_plans: 8
+  total_plans: 13
+  completed_plans: 10
   percent: 14
 ---
 
@@ -33,7 +33,7 @@ Plan: 8 of 8 done; 01-05 complete (headless balance harness + SC5 golden — the
 - **Milestone:** v1
 - **Phase:** 1 — Foundations & First Playable Career
 - **Plan:** 8 plans created across 6 waves — 01-01a + 01-03a executed; 01-01b **code-complete** (EAS deferred); **01-02 Tasks 1-3 executed** (CI/EAS workflows + real-name sweep + Dependabot + eas.json), **Task 4 BLOCKED** (gate=blocking human-verify: needs GitHub push + EXPO_TOKEN secret + live workflow runs)
-- **Status:** Phase 01 code-complete (8/8 plans) — pending verification + deferred EAS/on-device/CI work
+- **Status:** Ready to execute
 - **Progress:** [██████████] 100% plans (8/8); SC5 enforced, SC4 harness real
 
 ### Current Goal
