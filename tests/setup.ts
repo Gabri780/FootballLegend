@@ -34,6 +34,9 @@ jest.mock('react-native-mmkv', () => {
     delete(key: string): void {
       this.store.delete(key);
     }
+    remove(key: string): boolean {
+      return this.store.delete(key);
+    }
     getAllKeys(): string[] {
       return Array.from(this.store.keys());
     }
@@ -42,7 +45,11 @@ jest.mock('react-native-mmkv', () => {
     }
   }
 
-  return { MMKV };
+  // react-native-mmkv v4 (Nitro) exposes the `createMMKV({id})` factory; `MMKV`
+  // is a type-only export. The mock provides the factory used by production code
+  // plus the class for any legacy reference.
+  const createMMKV = (config?: { id?: string }) => new MMKV(config);
+  return { MMKV, createMMKV };
 });
 
 // expo-crypto: deterministic synchronous-ish SHA-256-shaped mock for tests.
