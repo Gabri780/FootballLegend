@@ -3,19 +3,19 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: executing
-last_updated: "2026-05-20T09:27:12.475Z"
+last_updated: "2026-05-20T10:15:00.000Z"
 progress:
   total_phases: 7
   completed_phases: 0
   total_plans: 8
-  completed_plans: 3
-  percent: 38
+  completed_plans: 4
+  percent: 50
 ---
 
 # STATE: FootballLegend
 
 **Initialized:** 2026-05-19
-**Last updated:** 2026-05-20 (01-03a complete — domain attribute math + player generator + Eredivisie content; 01-01b EAS provisioning still deferred — INFRA-06 PARTIAL)
+**Last updated:** 2026-05-20 (01-02 Tasks 1-3 complete — CI/EAS workflows + real-name sweep; Task 4 BLOCKED on user GitHub push + EXPO_TOKEN. CRITICAL: sweep caught a REAL leak — contentProvider.ts static-imports realNames.json into the release Hermes .hbc; ci.yml will be red until fixed. 01-01b EAS provisioning still deferred — INFRA-06 PARTIAL)
 
 ## Project Reference
 
@@ -28,13 +28,13 @@ progress:
 ## Current Position
 
 Phase: 01 (foundations-first-playable-career) — EXECUTING
-Plan: 4 of 8 (01-01a + 01-03a complete; 01-01b code-complete, EAS deferred; 01-03b next)
+Plan: 4 of 8 done; 01-02 Tasks 1-3 complete (Task 4 blocked); 01-03b next
 
 - **Milestone:** v1
 - **Phase:** 1 — Foundations & First Playable Career
-- **Plan:** 8 plans created (01-01a, 01-01b, 01-02, 01-03a, 01-03b, 01-04a, 01-04b, 01-05) across 6 waves — 01-01a + 01-03a executed; 01-01b **code-complete** (Walking Skeleton UI green) with **EAS provisioning (Tasks 2-4) DEFERRED** pending the user's Expo account (INFRA-06 PARTIAL)
+- **Plan:** 8 plans created across 6 waves — 01-01a + 01-03a executed; 01-01b **code-complete** (EAS deferred); **01-02 Tasks 1-3 executed** (CI/EAS workflows + real-name sweep + Dependabot + eas.json), **Task 4 BLOCKED** (gate=blocking human-verify: needs GitHub push + EXPO_TOKEN secret + live workflow runs)
 - **Status:** Executing Phase 01
-- **Progress:** [████░░░░░░] 38%
+- **Progress:** [█████░░░░░] 50%
 
 ### Current Goal
 
@@ -47,8 +47,8 @@ Player can create a footballer and play one season-by-season career to completio
 | Phases complete | 0 | 7 | v1 |
 | v1 requirements mapped | 57/57 | 57 | Roadmap |
 | v1 requirements complete | 6 | 57 | INFRA-01..04, CAR-01, WORLD-02 (INFRA-06 PARTIAL — EAS deferred) |
-| Phase 1 success criteria met | 0/5 | 5 | First playable career |
-| Phase 1 plans executed | 2.5/8 | 8 | 01-01a + 01-03a + 01-01b code (EAS deferred) |
+| Phase 1 success criteria met | 0/5 | 5 | SC4 (CI on every PR) substantially built but NOT green — INFRA-04 leak blocks it |
+| Phase 1 plans executed | 3.5/8 | 8 | 01-01a + 01-03a + 01-01b code + 01-02 Tasks 1-3 |
 
 ### Plan Execution Log
 
@@ -57,6 +57,7 @@ Player can create a footballer and play one season-by-season career to completio
 | 01-01a | ~40 min | 4 | 30+ | 19 passing | tsc 0, eslint 0 — INFRA-01..04 locked |
 | 01-01b | ~1 session | 1 of 4 (code; Tasks 2-4 EAS deferred) | 7 created + 4 modified | 19 passing | tsc 0, eslint 0 — Walking Skeleton UI green; INFRA-03/04 done, INFRA-06 PARTIAL (EAS deferred) |
 | 01-03a | ~25 min | 2 | 12 created + 4 modified | 34 passing | tsc 0, eslint 0 — CAR-01 + WORLD-02 + INFRA-04; PlayerV1 tightened to strict 28-key shape |
+| 01-02 | ~30 min | 3 of 4 (Task 4 blocked) | 7 created + 2 modified | 34 passing | tsc 0, eslint 0 — CI/build/harness workflows + sweep + Dependabot + eas.json; sweep CAUGHT a real-name leak in the .hbc (contentProvider static import) |
 
 ## Accumulated Context
 
@@ -83,16 +84,26 @@ Player can create a footballer and play one season-by-season career to completio
 3. **PlayerV1.attributes.subStats tightened** from `z.record` to a strict 28-key `subStatsZodObject()` built from the single `SUB_STATS_BY_FACE` constant; persistence imports from domain (allowed by boundaries config).
 4. **EXC fictional name = "RTM Red Black"** (vs FEY "RT Red White Stripes") — CD-08 red-kit disambiguation for the two red Rotterdam clubs. All 18 fictional names unique. League name "Eredivisie" kept (generic Dutch noun, not a trademark).
 
+### Decisions Locked During Execution (01-02)
+
+1. **Real-name sweep scans Hermes `.hbc` bytecode** (plan-instructed `.hbc`+`.bundle` extension addition) — this is what empirically CAUGHT a real leak: `src/content/contentProvider.ts` L5 does `import realNames from './internal/realNames.json'`, a static unconditional import that bundles ALL real names into the release `.hbc` regardless of `EXPO_PUBLIC_USE_REAL_NAMES`. Confirmed leaking even with the flag set to `false`. **Fix is architectural** (lazy/conditional import or Metro/Babel transform stripping `src/content/internal/**` for release) in 01-01a/01-03a's owned file — NOT Plan 02's scope. **ci.yml will be red until fixed.** This is the sweep doing its INFRA-04 job (PITFALLS #1 / T-02-02 / T-01b-01).
+2. **eas.json CREATED by 01-02** (canonical development/preview/production triplet) because 01-01b deferred it; build.yml's `--profile preview` invocation + Task 3 acceptance both required it. preview+production `EXPO_PUBLIC_USE_REAL_NAMES: "false"`. `app.json.extra.eas.projectId` still `NOT SET` (EAS provisioning deferred).
+3. **harness:smoke is a stub** (`echo ...; exit 0`); the stable script name is the CI seam — Plan 05 rewrites the body only, ci.yml/harness.yml unchanged.
+
 ### Active Todos
 
 - [x] Execute Wave 2: 01-01b code scope (boot path, primitives, Origin screen, SaveUnreadable) — DONE, green
 - [x] Execute Wave 3: 01-03a (domain attribute math + player generator + Eredivisie content) — DONE, green (CAR-01 + WORLD-02 + INFRA-04)
-- [ ] **DEFERRED:** 01-01b EAS provisioning (Tasks 2-4 — `eas login`/`init`, `eas.json` triplet, first dev-client APK build, on-device Walking Skeleton verification) — pending the user's Expo account. Exact resume steps preserved in `01-01b-SUMMARY.md` → "DEFERRED — EAS provisioning" section.
-- [ ] Execute Wave 3 remainder: 01-02 (CI/EAS/real-name sweep) — depends only on 01-01b's code, which is done.
+- [x] Execute Wave 3 remainder: 01-02 Tasks 1-3 (CI/build/harness workflows + real-name sweep + Dependabot + eas.json) — DONE, committed. Task 4 BLOCKED (below).
+- [ ] **REPAIR NEEDED (high priority):** fix `src/content/contentProvider.ts` static import of `realNames.json` so real names are NOT bundled into release `.hbc` — the sweep caught this leak; ci.yml is red until fixed. Belongs to a repair/follow-up plan (01-01a/01-03a owned file).
+- [ ] **BLOCKED:** 01-02 Task 4 (push to GitHub, set EXPO_TOKEN repo secret, open smoke PR, watch ci.yml/build.yml/harness.yml run green) — needs the user's GitHub remote + deferred EAS provisioning.
+- [ ] **DEFERRED:** 01-01b EAS provisioning (Tasks 2-4 — `eas login`/`init` to populate `app.json.extra.eas.projectId`, first dev-client APK build, on-device Walking Skeleton verification) — pending the user's Expo account. NOTE: `eas.json` is now WRITTEN by 01-02 — the deferred 01-01b Task 3 must NOT re-create it; only `eas init` (projectId) remains. Resume steps in `01-01b-SUMMARY.md`.
 - [ ] Execute 01-03b (funnel screens) — depends on 01-03a's domain + content, which is now done.
 
 ### Blockers / Deferred
 
+- **BLOCKED — 01-02 Task 4 (gate=blocking human-verify).** Requires user-only actions: (1) push the project to a GitHub remote (none configured), (2) add `EXPO_TOKEN` as a repo secret (the Owner-scope Robot token from 01-01b Task 2 — not yet generated; EAS deferred), (3) open a smoke PR and confirm ci.yml / build.yml / harness.yml run live, (4) `app.json.extra.eas.projectId` still `NOT SET`. The workflows + sweep + eas.json are statically validated and locally exercised; only the live-PR confirmation remains. **build.yml cannot run until EXPO_TOKEN + projectId exist.**
+- **REPAIR — INFRA-04 real-name leak in the built bundle (HIGH PRIORITY).** 01-02's sweep, run against a real `expo export`, found real country names in the Hermes `.hbc` because `src/content/contentProvider.ts` static-imports `realNames.json`. Reproduces with `EXPO_PUBLIC_USE_REAL_NAMES=false`. ci.yml's `expo export` + `sweep:realnames` steps will be RED until a repair plan makes the real-names import conditional (lazy require / Metro transform). Owned file: 01-01a/01-03a, not Plan 02. Details in `01-02-SUMMARY.md` → "Critical Finding".
 - **DEFERRED — EAS dev-client build (01-01b Tasks 2-4) — INFRA-06 PARTIAL.** User chose to DEFER (not abort) the EAS provisioning half of 01-01b. The code half is complete and verified (tsc 0, eslint 0, 19/19 tests). What remains, pending the user's Expo account: `eas login`/`eas init` (populates `app.json.extra.eas.projectId`, currently `NOT SET`), writing `eas.json` (the development/preview/production profile triplet — NOT yet created), generating an `EXPO_TOKEN` Robot user (Owner scope) for Plan 02's `build.yml`, provisioning the Android upload keystore, running the first `eas build --profile development --platform android`, and the on-device Walking Skeleton manual verification (boot → Origin → tap → kill → relaunch → pre-selected). **INFRA-06 is therefore only PARTIALLY satisfied** — phase verification must catch it as incomplete. CI workflows are Plan 02's job regardless. Resume steps are preserved verbatim in `01-01b-SUMMARY.md`.
 - **Note (carried from 01-01a):** `ios/` native project not yet generated — Windows `expo prebuild` produces only `android/`; iOS scaffolds on macOS during EAS Build.
 
