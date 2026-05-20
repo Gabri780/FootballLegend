@@ -63,7 +63,15 @@ export function insertPlayerIntoSquad(
     if (m.ovr < weakest.ovr) weakest = m;
   }
 
-  const nextSquad = squad.map((m) => (m.id === weakest.id ? (player as NpcPlayer | Player) : m));
+  // Stamp the inserting club's `clubId` onto the user-player slot. The user
+  // `Player` type carries `contract.clubId` but no TOP-LEVEL `clubId`; squads are
+  // persisted as `NpcPlayerV1[]`, which REQUIRES `clubId`. Without it the
+  // serialized world fails `SaveEnvelope.parse` on load (and the SC5 golden
+  // snapshot can't validate). The match resolver reads `id`/`positionId`/
+  // `attributes` only (never the member's `clubId` — it uses the fixture's
+  // home/away ids), so this is purely additive and determinism-neutral.
+  const playerInSquad = { ...player, clubId } as NpcPlayer | Player;
+  const nextSquad = squad.map((m) => (m.id === weakest.id ? playerInSquad : m));
   return {
     ...state,
     squads: { ...state.squads, [clubId]: nextSquad as NpcPlayer[] },
