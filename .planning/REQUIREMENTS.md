@@ -9,10 +9,10 @@
 
 Architectural choices that cannot be retrofitted cheaply. Locking these in early prevents the most expensive class of rework documented in `.planning/research/PITFALLS.md`.
 
-- [ ] **INFRA-01**: All save reads validate against a Zod schema and every save file includes a `schemaVersion` field; forward-only migration framework ships in v1 with at least one no-op migration registered
-- [ ] **INFRA-02**: All randomness in domain logic uses a seeded PRNG (`prando`-equivalent); a given seed + input always produces the same outcome (verified by golden tests)
-- [ ] **INFRA-03**: All player-visible text is resolved through `t('locale.key')`; a lint/CI rule fails the build on hard-coded user-facing strings; English locale file is complete at launch but Spanish-ready
-- [ ] **INFRA-04**: Football world entities (clubs, leagues, competitions, NPC stars) are referenced by stable IDs throughout the codebase; a dual-dictionary build flag swaps between internal (real names, dev-only) and public (fictional names, store builds); CI sweep fails the public build on any real-name leakage
+- [x] **INFRA-01**: All save reads validate against a Zod schema and every save file includes a `schemaVersion` field; forward-only migration framework ships in v1 with at least one no-op migration registered
+- [x] **INFRA-02**: All randomness in domain logic uses a seeded PRNG (`prando`-equivalent); a given seed + input always produces the same outcome (verified by golden tests)
+- [x] **INFRA-03**: All player-visible text is resolved through `t('locale.key')`; a lint/CI rule fails the build on hard-coded user-facing strings; English locale file is complete at launch but Spanish-ready
+- [x] **INFRA-04**: Football world entities (clubs, leagues, competitions, NPC stars) are referenced by stable IDs throughout the codebase; a dual-dictionary build flag swaps between internal (real names, dev-only) and public (fictional names, store builds); CI sweep fails the public build on any real-name leakage
 - [ ] **INFRA-05**: Headless multi-decade simulation harness runs in CI with hard invariants (no players >40 years old active, top-league average age in [24,30], plausible Ballon d'Or rotation, league strength ordering preserved, no Liechtenstein-wins-Champions outcomes)
 - [ ] **INFRA-06**: Cross-platform build pipeline (Expo dev-client) produces signed artifacts for both iOS and Android from a single codebase; runs on every PR
 
@@ -159,10 +159,10 @@ Explicitly excluded for v1. Documented to prevent scope creep.
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| INFRA-01 | Phase 1 | Pending |
-| INFRA-02 | Phase 1 | Pending |
-| INFRA-03 | Phase 1 | Pending |
-| INFRA-04 | Phase 1 | Pending |
+| INFRA-01 | Phase 1 | Complete |
+| INFRA-02 | Phase 1 | Complete |
+| INFRA-03 | Phase 1 | Complete |
+| INFRA-04 | Phase 1 | Complete |
 | INFRA-05 | Phase 2 | Pending |
 | INFRA-06 | Phase 1 | Pending |
 | WORLD-01 | Phase 2 | Pending |
