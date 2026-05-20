@@ -83,7 +83,9 @@ Ran the `npm run ci` chain locally on this Windows runner:
 
 The sweep's leak/clean/missing-file behavior was also unit-smoke-tested (inject `dist/test-leak.js` "hello Ajax" -> exit 1; remove realNames.json -> exit 0 + warning).
 
-## CRITICAL FINDING — INFRA-04 real-name leak in the built bundle (sweep working as designed)
+## CRITICAL FINDING — INFRA-04 real-name leak in the built bundle (sweep working as designed) — HIGH-PRIORITY OPEN REPAIR
+
+**INFRA-04 is NOT actually satisfied yet.** The sweep CLI (the tooling that *guards* INFRA-04) is built and working, but it caught a genuine real-name leak in the release bundle — which means the requirement it protects is not met until the leak is fixed. INFRA-04 is therefore marked PARTIAL (see frontmatter `requirements-partial`), and this leak is a HIGH-priority open repair tracked in STATE.md. **A dedicated repair is being dispatched separately by the orchestrator — Plan 02 does NOT fix it (Rule 4: another plan's owned src/ file).**
 
 Running the sweep against an actual `npx expo export --platform android` bundle detected real country names (`Japan`, `South Korea`, `Australia`, `Saudi Arabia`, `Iran`, `Ghana`, ...) embedded in the Hermes `.hbc` bytecode. **This reproduces with `EXPO_PUBLIC_USE_REAL_NAMES=false` set** — the runtime flag does NOT remove the names from the bundle.
 
@@ -92,15 +94,24 @@ Running the sweep against an actual `npx expo export --platform android` bundle 
 - **Impact on CI:** As written, ci.yml's `expo export` + `sweep:realnames` steps will **fail (red) on the first real run** until the contentProvider static-import defect is fixed. This is the intended INFRA-04 safety behavior (PITFALLS #1 / threat T-01b-01 / T-02-02) — CI is now empirically catching a real leak that would otherwise have shipped. **A repair/follow-up plan must fix contentProvider.ts's static import before ci.yml can pass green.**
 - **Recommended fix (for the owning plan):** gate the `internal/realNames.json` import behind `EXPO_PUBLIC_USE_REAL_NAMES` so release bundles never statically include it — e.g. a conditional dynamic `require` in dev only, or a Babel/Metro transform that resolves `./internal/realNames.json` to an empty object when the flag is not `'true'`. Then re-run `expo export` + sweep to confirm exit 0.
 
-## Task 4 — BLOCKED (gate="blocking" human-verify checkpoint)
+## Task 4 — DEFERRED (gate="blocking" human-verify checkpoint)
 
-Task 4 requires actions only the user can perform, and which depend on the still-deferred EAS provisioning:
-1. Push the project to a GitHub remote (no remote configured; cannot push from this environment).
-2. Set `EXPO_TOKEN` as a repo secret (the Owner-scope Robot token from 01-01b Task 2 — not yet generated; EAS provisioning deferred).
-3. Open a smoke PR and watch ci.yml / build.yml / harness.yml run live (cannot trigger GitHub Actions from here).
-4. Confirm `app.json.extra.eas.projectId` (still `NOT SET` — EAS deferred).
+**Status: DEFERRED — same root cause as the 01-01b EAS deferral.** Task 4 cannot run because no GitHub remote is configured and no `EXPO_TOKEN` exists yet (the token depends on the deferred EAS provisioning). The tooling/workflow deliverable (Tasks 1-3) is built and locally validated — that is the code-scope completion. Task 4 is the human/live-verification half and is deferred pending the user's GitHub remote + Expo account.
 
-Per the checkpoint protocol (`gate="blocking"`), execution STOPS here for human action. The workflows + sweep + eas.json are all statically validated and locally exercised; the live-PR confirmation is the user's step.
+**Needs (to un-defer Task 4):** GitHub remote + `EXPO_TOKEN` repo secret + smoke-PR validation.
+
+**Exact resume steps (preserved verbatim from the PLAN's Task 4 checkpoint):**
+1. Push the project to a GitHub remote (no remote configured; cannot push from this environment): `git remote add origin git@github.com:<user>/FootballLegend.git` then push the current branch.
+2. Set `EXPO_TOKEN` as a repo secret (GitHub repo > Settings > Secrets and variables > Actions > New repository secret. Name: `EXPO_TOKEN`. Value: the Owner-scope Robot token from 01-01b Task 2 — not yet generated; EAS provisioning deferred).
+3. Open a smoke PR and watch ci.yml / build.yml / harness.yml run live: `git checkout -b ci-smoke-test && echo "" >> README.md && git add README.md && git commit -m "ci: smoke test workflows" && git push -u origin ci-smoke-test`, then `gh pr create --fill --draft`.
+4. Confirm the three workflows: `PR CI` (ci.yml) passes all steps; `PR Build` (build.yml) queues `eas build --profile preview --platform all` (visible at https://expo.dev/accounts/[account]/projects/footballlegend/builds); `Harness` (harness.yml) is SKIPPED (README-only change does not match the `src/domain/**` / `tools/balance-sim/**` path filter).
+5. Confirm `app.json.extra.eas.projectId` is populated (still `NOT SET` — EAS deferred; `eas init` provides it).
+6. If all green: close the PR without merging, delete the branch.
+7. Resume signal: type "ci-green" if all workflows pass; "ci-failed-<workflow>-<step>" + the error lines if any fail.
+
+**IMPORTANT — known blocker for the live run:** until the `contentProvider.ts` real-name leak (below) is repaired, ci.yml's `expo export` + `sweep:realnames` steps will be RED on the first live run. The leak repair must land before Task 4 can go green.
+
+Per the checkpoint protocol (`gate="blocking"`), the workflows + sweep + eas.json are all statically validated and locally exercised; the live-PR confirmation is the user's step and is DEFERRED.
 
 ## Status of plan outputs (from `<output>`)
 - **CI smoke-PR URL + status checks:** NOT AVAILABLE — no PR opened (Task 4 deferred).
