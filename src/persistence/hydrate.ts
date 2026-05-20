@@ -1,4 +1,5 @@
 import { runMigrations } from './migrations';
+import { MmkvSaveStore } from './mmkvSaveStore';
 import { CURRENT_SCHEMA_VERSION, SaveEnvelope, type SaveEnvelopeT } from './schema';
 import type { SaveStore } from './saveStore';
 
@@ -55,3 +56,21 @@ export async function hydrate(store: SaveStore): Promise<HydrateResult> {
     return { fresh: false, payload: validateAndMigrate(backup) };
   }
 }
+
+// Module-level singleton so every boot/retry path shares one MMKV instance.
+const defaultSaveStore: SaveStore = new MmkvSaveStore();
+
+/**
+ * Boot-path convenience wrapper (01-01b App.tsx + SaveUnreadable retry).
+ * Resolves with a HydrateResult on success; REJECTS when both the active save
+ * and its backup are unreadable so App.tsx's `.catch` can route to the
+ * SaveUnreadable screen (D-16). The default MmkvSaveStore is used unless a
+ * store is injected (tests). Phase 7's CloudSyncSaveStore decorator slots in
+ * here without touching callers.
+ */
+export async function hydrateFromSave(store: SaveStore = defaultSaveStore): Promise<HydrateResult> {
+  return hydrate(store);
+}
+
+/** The shared boot save store (also used by SaveUnreadable's "Start new career" wipe). */
+export { defaultSaveStore };

@@ -48,6 +48,9 @@
       "toast": "Something went wrong. We saved your progress to the backup."
     }
   },
+  "hub": {
+    "stubBody": "Hub coming soon"
+  },
   "confirm": {
     "startNewCareer": {
       "heading": "Start a new career?",

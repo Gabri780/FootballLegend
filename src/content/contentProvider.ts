@@ -15,3 +15,14 @@ const dict: Record<string, string> = USE_REAL
 export function displayName(id: string): string {
   return dict[id] ?? id;
 }
+
+/**
+ * All country IDs present in the active name dictionary (dev real-names or
+ * release fictional-names), sorted by display name. The Origin funnel screen
+ * (01-01b) lists these; 01-03a fills the full ~30-40 country baseline.
+ */
+export function countryIds(): string[] {
+  return Object.keys(dict)
+    .filter((id) => id.startsWith('country.'))
+    .sort((a, b) => displayName(a).localeCompare(displayName(b)));
+}
