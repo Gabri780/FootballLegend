@@ -529,22 +529,25 @@ Express transfers in €M, wages in €/wk (D-37). These seed the Phase-3 econom
 
 **These need user/planner confirmation before becoming locked decisions** — especially CD-01..CD-07 numeric choices, which the user explicitly delegated as discretion items.
 
-## Open Questions
+## Open Questions (RESOLVED)
 
 1. **Mid-season resume for transfer/award sub-streams.**
    - What we know: base-derived streams resume via `baseState`; name-derived streams don't.
    - What's unclear: whether any Phase-2 subsystem must resume *mid-season* at an exact draw (vs. only firing at season boundaries).
    - Recommendation: run transfers/awards/regen/club-eval strictly at window/season-boundary milestones (matches D-26's batching philosophy); if a mid-season resume is ever needed, persist that stream's draw count as an additive v2 field. Decide during planning.
+   - RESOLVED: name-derived sub-streams run strictly at window/season-boundary milestones (no mid-season resume needed); if a mid-window resume is ever required the open offer batch is persisted in the save — implemented in 02-01 (sub-streams) + 02-02 (command-driven season-boundary offers).
 
 2. **Exact even-club rosters for the 5 new leagues.**
    - What we know: `Calendar` needs even N; D-11 wants "real ~18–20".
    - What's unclear: whether to use real counts (some odd) or normalize to even.
    - Recommendation: since the world is fictionalized anyway, normalize each modeled league to an even count (18 or 20) for v1; revisit byes only if a specific count is desired.
+   - RESOLVED: each modeled league is normalized to an even roster (18 or 20) for v1; the Calendar even-N guard is preserved — implemented in 02-01 Task 2 (calendar matchdaysFor) + Task 3 (league content).
 
 3. **Continental qualification mapping across 6 leagues + ROW.**
    - What we know: qualification by league finish (D-15).
    - What's unclear: how many slots per league feed the 32-team continental cup, and whether ROW clubs participate.
    - Recommendation: allocate slots by league `overall`-derived strength (stronger leagues get more slots), keep ROW out of the continental cup for v1 (ROW is transfer-depth only, D-14). Confirm during planning.
+   - RESOLVED: continental slots allocated by league `overall`-derived strength (stronger leagues get more slots), ROW excluded from the continental cup (transfer-depth only, D-14) — implemented in 02-03 Task 1 (resolveContinental).
 
 ## Environment Availability
 
