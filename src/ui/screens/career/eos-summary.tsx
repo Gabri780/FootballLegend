@@ -8,7 +8,7 @@ import { Card } from '@/ui/primitives/Card';
 import { spacing, colors } from '@/ui/theme/tokens';
 import { useCareerStore } from '@/stores/careerStore';
 import { displayName } from '@/content/contentProvider';
-import { dismissEos } from '@/stores/commands/advanceMatchday';
+import { dismissEosToGala } from '@/stores/commands/advanceMatchday';
 
 /**
  * End-of-season summary (UI-SPEC Surface #11). Display headline (trophy), the
@@ -117,7 +117,7 @@ export function EosSummaryScreen() {
         <Button
           label={t('common:cta.continueNextSeason')}
           variant="accent"
-          onPress={() => dismissEos()}
+          onPress={() => dismissEosToGala()}
         />
       </View>
     </Screen>

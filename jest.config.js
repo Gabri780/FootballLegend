@@ -32,6 +32,8 @@ if (USE_REAL) {
     [path.join('leagues', 'ger.real.json'), path.join('leagues', 'ger.real.private.json')],
     [path.join('leagues', 'fra.real.json'), path.join('leagues', 'fra.real.private.json')],
     ['rowClubs.real.json', 'rowClubs.real.private.json'],
+    // 02-04 — the named-star real-name stub follows the same stub/sidecar redirect.
+    ['namedStars.real.json', 'namedStars.real.private.json'],
   ];
   const internalDir = path.resolve(__dirname, 'src', 'content', 'internal');
   for (const [stub, sidecar] of stubs) {

@@ -26,6 +26,7 @@ export type RootRouteName =
   | 'TransferInbox'
   | 'CallUp'
   | 'TournamentSummary'
+  | 'SeasonGala'
   | 'Settings';
 
 export const navigationRef = createNavigationContainerRef();

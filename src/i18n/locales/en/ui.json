@@ -242,6 +242,21 @@
         "euros": "Euros",
         "copa": "Copa América"
       }
+    },
+    "gala": {
+      "title": "Season {{season}} gala",
+      "playerWon": "You won an award this season!",
+      "ballonDor": "Ballon d'Or",
+      "goldenBoot": "Golden Boot",
+      "goals": "{{count}} goals",
+      "leagueMvps": "League MVPs",
+      "nationalRanking": "Top-ranked nation",
+      "domesticCups": "Domestic cup champions",
+      "headlines": "Around the world",
+      "headline": {
+        "ballonDor": "{{name}} wins the Ballon d'Or",
+        "retirement": "{{name}} hangs up the boots"
+      }
     }
   },
   "settings": {

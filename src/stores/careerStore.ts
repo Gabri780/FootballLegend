@@ -68,6 +68,28 @@ export interface TournamentSummaryView {
   domesticCupLeagueId: string | null;
 }
 
+/**
+ * 02-04 (WORLD-04 / D-27/D-28/D-30) — the end-of-season gala card render data: the
+ * four award winners, the per-league domestic-cup champions (D-13 palmarès), a flag
+ * for whether the PLAYER won anything (highlight), and the D-30 NPC-move headlines.
+ * Runtime-only render data, not part of the durable save (recomputable from world).
+ */
+export interface GalaAward {
+  kind: 'ballonDor' | 'leagueMvp' | 'goldenBoot' | 'nationalRanking';
+  winnerId: string;
+  leagueId?: string;
+  value?: number;
+}
+export interface GalaView {
+  season: number;
+  awards: GalaAward[];
+  domesticCupChampions: Record<string, string>;
+  /** True when the user-player won at least one award this season (highlight, D-27). */
+  playerWon: boolean;
+  /** D-30 headline keys (`headline.<kind>:<id>`) — the screen resolves them via t(). */
+  headlines: string[];
+}
+
 interface CareerState {
   // In-funnel draft (pre-commit). Persists directly via Zustand+MMKV, NOT
   // through the SaveEnvelope path.
@@ -102,6 +124,10 @@ interface CareerState {
   // screen renders (the player's run + the bracket result + the domestic-cup
   // champion line, D-13). Runtime-only render data, not part of the durable save.
   lastTournamentSummary: TournamentSummaryView | null;
+
+  // 02-04 (WORLD-04 / D-27) — the most recent end-of-season gala card the gala
+  // screen renders. Runtime-only render data, not part of the durable save.
+  lastGala: GalaView | null;
 
   // Funnel actions (01-03b expands semantics).
   setDraftCountry: (id: string) => void;
@@ -161,6 +187,8 @@ interface CareerState {
   setPendingCallup: (c: PendingCallup | null) => void;
   /** Store the most recent international/tournament summary for the summary screen. */
   setTournamentSummary: (s: TournamentSummaryView | null) => void;
+  /** 02-04 — store (or clear) the most recent end-of-season gala card (D-27). */
+  setGala: (g: GalaView | null) => void;
 
   // 01-04b — reset the per-season individual stats at the season boundary.
   resetSeasonStats: () => void;
@@ -241,6 +269,7 @@ export const useCareerStore = create<CareerState>()(
       requestedTransfer: false,
       pendingCallup: null,
       lastTournamentSummary: null,
+      lastGala: null,
 
       setDraftCountry: (id) => set((s) => ({ playerDraft: { ...s.playerDraft, countryId: id } })),
       setDraftPosition: (id) =>
@@ -270,6 +299,7 @@ export const useCareerStore = create<CareerState>()(
           requestedTransfer: false,
           pendingCallup: null,
           lastTournamentSummary: null,
+          lastGala: null,
         }),
 
       setWorldPersisted: (world) => set({ world }),
@@ -346,6 +376,7 @@ export const useCareerStore = create<CareerState>()(
       setPendingCallup: (c) => set({ pendingCallup: c }),
 
       setTournamentSummary: (s) => set({ lastTournamentSummary: s }),
+      setGala: (g) => set({ lastGala: g }),
 
       // 02-02 (CAR-06/CAR-07) — accept an offer: write ALL contract slots from
       // the offer and move the player to the destination club. The persisted
@@ -415,6 +446,7 @@ export const useCareerStore = create<CareerState>()(
           requestedTransfer: false,
           pendingCallup: null,
           lastTournamentSummary: null,
+          lastGala: null,
         }),
     }),
     {
