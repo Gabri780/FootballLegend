@@ -24,6 +24,8 @@ export type RootRouteName =
   | 'EosSummary'
   | 'ContractRenewal'
   | 'TransferInbox'
+  | 'CallUp'
+  | 'TournamentSummary'
   | 'Settings';
 
 export const navigationRef = createNavigationContainerRef();

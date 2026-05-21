@@ -39,6 +39,35 @@ const EMPTY_SEASON_STATS: PlayerSeasonStats = {
   ratings: [],
 };
 
+/**
+ * 02-03 (CAR-09 / D-20) — a pending national-team call-up decision the UI turns
+ * into an accept/decline interrupt. `reasonKey` is the i18n key explaining the
+ * manager's call; `tournaments` lists any summer tournament this window feeds.
+ */
+export interface PendingCallup {
+  nationId: string;
+  reasonKey: string;
+  /** The form signal that drove the call (for the decision-screen context). */
+  form: number;
+  /** Summer tournaments scheduled this window (worldClock), [] if a quiet summer. */
+  tournaments: ('worldCup' | 'euros' | 'copa')[];
+}
+
+/**
+ * 02-03 — the player-facing summary of an accepted international run: the
+ * qualifier group + stat line, the tournament champion (if a tournament fired),
+ * and the player's own league's domestic-cup champion (D-13). Runtime render data.
+ */
+export interface TournamentSummaryView {
+  nationId: string;
+  qualifier: { appearances: number; goals: number; assists: number; avgRating: number } | null;
+  tournament: { kind: string; champion: string } | null;
+  continentalChampion: string | null;
+  /** The player's-league domestic-cup champion (D-13 — surfaced as a title line). */
+  domesticCupChampion: string | null;
+  domesticCupLeagueId: string | null;
+}
+
 interface CareerState {
   // In-funnel draft (pre-commit). Persists directly via Zustand+MMKV, NOT
   // through the SaveEnvelope path.
@@ -64,6 +93,15 @@ interface CareerState {
   // 02-02 (D-03) — set by requestTransfer; consumed by the NEXT openTransferWindow
   // to boost offer odds/volume, then cleared. The image-cost hook is Phase 3.
   requestedTransfer: boolean;
+
+  // 02-03 (CAR-09 / D-20) — the international window's pending call-up decision.
+  // Null when no call-up is on the table; set when evaluateCallup returns called.
+  // The UI turns it into an accept/decline interrupt; cleared on resolve.
+  pendingCallup: PendingCallup | null;
+  // 02-03 — the most recent tournament/qualifier summary the tournament-summary
+  // screen renders (the player's run + the bracket result + the domestic-cup
+  // champion line, D-13). Runtime-only render data, not part of the durable save.
+  lastTournamentSummary: TournamentSummaryView | null;
 
   // Funnel actions (01-03b expands semantics).
   setDraftCountry: (id: string) => void;
@@ -115,6 +153,14 @@ interface CareerState {
   acceptTransferOffer: (offer: TransferOfferV2T) => void;
   /** D-03 — flag a transfer request consumed by the next window. */
   setRequestedTransfer: (v: boolean) => void;
+
+  // 02-03 (CAR-09) — call-up + tournament-summary mutators. The command layer
+  // (commands/intlWindow.ts) computes the call-up from rng.callup and the run
+  // from rng.intl/rng.cont, then calls these; the UI dispatches accept/decline.
+  /** Set (or clear) the pending call-up decision (D-20). */
+  setPendingCallup: (c: PendingCallup | null) => void;
+  /** Store the most recent international/tournament summary for the summary screen. */
+  setTournamentSummary: (s: TournamentSummaryView | null) => void;
 
   // 01-04b — reset the per-season individual stats at the season boundary.
   resetSeasonStats: () => void;
@@ -193,6 +239,8 @@ export const useCareerStore = create<CareerState>()(
       lastEosFaceDeltas: null,
       transferInbox: [],
       requestedTransfer: false,
+      pendingCallup: null,
+      lastTournamentSummary: null,
 
       setDraftCountry: (id) => set((s) => ({ playerDraft: { ...s.playerDraft, countryId: id } })),
       setDraftPosition: (id) =>
@@ -220,6 +268,8 @@ export const useCareerStore = create<CareerState>()(
           playerDraft: INITIAL_DRAFT,
           transferInbox: [],
           requestedTransfer: false,
+          pendingCallup: null,
+          lastTournamentSummary: null,
         }),
 
       setWorldPersisted: (world) => set({ world }),
@@ -293,6 +343,10 @@ export const useCareerStore = create<CareerState>()(
 
       setRequestedTransfer: (v) => set({ requestedTransfer: v }),
 
+      setPendingCallup: (c) => set({ pendingCallup: c }),
+
+      setTournamentSummary: (s) => set({ lastTournamentSummary: s }),
+
       // 02-02 (CAR-06/CAR-07) — accept an offer: write ALL contract slots from
       // the offer and move the player to the destination club. The persisted
       // world's squad membership is the live world's concern (advanceMatchday
@@ -359,6 +413,8 @@ export const useCareerStore = create<CareerState>()(
           lastEosFaceDeltas: null,
           transferInbox: [],
           requestedTransfer: false,
+          pendingCallup: null,
+          lastTournamentSummary: null,
         }),
     }),
     {

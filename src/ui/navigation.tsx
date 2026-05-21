@@ -14,6 +14,8 @@ import { MatchdayScreen } from './screens/career/matchday';
 import { EosSummaryScreen } from './screens/career/eos-summary';
 import { ContractRenewalScreen } from './screens/career/contract-renewal';
 import { TransferInboxScreen } from './screens/career/transfer-inbox';
+import { CallUpScreen } from './screens/career/call-up';
+import { TournamentSummaryScreen } from './screens/career/tournament-summary';
 
 const S = createNativeStackNavigator();
 
@@ -41,6 +43,8 @@ type RootRoute =
   | 'EosSummary'
   | 'ContractRenewal'
   | 'TransferInbox'
+  | 'CallUp'
+  | 'TournamentSummary'
   | 'Settings';
 
 export const Stack = ({ initialRouteName = 'Origin' }: { initialRouteName?: RootRoute }) => (
@@ -58,6 +62,8 @@ export const Stack = ({ initialRouteName = 'Origin' }: { initialRouteName?: Root
     <S.Screen name="Matchday" component={MatchdayScreen} />
     <S.Screen name="EosSummary" component={EosSummaryScreen} />
     <S.Screen name="TransferInbox" component={TransferInboxScreen} />
+    <S.Screen name="CallUp" component={CallUpScreen} />
+    <S.Screen name="TournamentSummary" component={TournamentSummaryScreen} />
     <S.Screen name="Settings" component={SettingsScreen} />
     <S.Group screenOptions={{ presentation: 'transparentModal' }}>
       <S.Screen name="ContractRenewal" component={ContractRenewalScreen} />

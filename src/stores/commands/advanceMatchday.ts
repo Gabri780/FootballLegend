@@ -10,6 +10,8 @@ import type { Player, WorldState } from '@/domain/entities';
 import type { MatchResultV1T, PlayerLineV1T } from '@/persistence/schema';
 import { navigateTo, resetTo } from '@/platform/navigationRef';
 import { openTransferWindow } from '@/stores/commands/transferWindow';
+import { evaluateIntlWindow } from '@/stores/commands/intlWindow';
+import { tournamentForSeason } from '@/domain/competitions/worldClock';
 
 /**
  * The flavor outcome class is derived from the user-player's line for the match.
@@ -216,12 +218,31 @@ export function dismissEos(): void {
 }
 
 /**
- * After the transfer window resolves (inbox dismissed or no offers), route to
- * ContractRenewal when the contract has expired, else back to the Hub. Re-read
- * the player because an accepted offer may have just renewed the contract.
+ * After the transfer window resolves (inbox dismissed or no offers), evaluate the
+ * international window (D-24/D-26 — batched at the season boundary). The summer
+ * after the just-finished season may host a tournament (worldClock). If the
+ * player is called up, evaluateIntlWindow raises a CallUp decision interrupt and
+ * returns true — we STOP routing (the call-up flow routes onward via
+ * routeAfterIntl). Otherwise fall through to ContractRenewal / Hub.
  */
 export function routeAfterWindow(): void {
   useCareerStore.getState().clearTransferInbox();
+
+  // The summer after the just-finished season: currentDate already rolled to the
+  // NEW season at EOS, so the finished season is currentDate.season - 1.
+  const season = Math.max(1, useCareerStore.getState().currentDate.season - 1);
+  const tournaments = tournamentForSeason(season);
+  const raised = evaluateIntlWindow(tournaments);
+  if (raised) return; // CallUp interrupt shown — the call-up flow routes onward.
+
+  routeAfterIntl();
+}
+
+/**
+ * Route after the international window resolves (call-up declined, run finished,
+ * or no call-up): ContractRenewal when the contract expired, else the Hub.
+ */
+export function routeAfterIntl(): void {
   const player = useCareerStore.getState().player;
   if (player && player.contract.yearsRemaining === 0) {
     navigateTo('ContractRenewal', undefined);

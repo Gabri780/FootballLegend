@@ -203,6 +203,45 @@
       "requestTransfer": "Request a transfer",
       "requested": "Transfer requested",
       "done": "Done"
+    },
+    "callup": {
+      "title": "International call-up",
+      "body": "{{nation}} have called you up. Will you answer your country?",
+      "nation": "Nation",
+      "managersCall": "Manager's call",
+      "qualifiersOnly": "Qualifiers only this window — no major tournament.",
+      "accept": "Accept call-up",
+      "decline": "Decline",
+      "reason": {
+        "formStrong": "In red-hot form",
+        "managerFaith": "The manager keeps faith",
+        "lowMinutes": "Short on minutes",
+        "squadDepth": "Squad competition is fierce",
+        "windowShut": "No international window open"
+      },
+      "competition": {
+        "worldCup": "World Cup",
+        "euros": "Euros",
+        "copa": "Copa América"
+      }
+    },
+    "tournament": {
+      "title": "International summary",
+      "nation": "Representing {{nation}}",
+      "qualifiersTitle": "Qualifiers",
+      "statApps": "Apps",
+      "statGoals": "Goals",
+      "statAssists": "Assists",
+      "statRating": "Rating",
+      "champion": "Champion",
+      "continentalTitle": "Continental cup",
+      "domesticCupTitle": "Domestic cup",
+      "continue": "Continue",
+      "kind": {
+        "worldCup": "World Cup",
+        "euros": "Euros",
+        "copa": "Copa América"
+      }
     }
   },
   "settings": {

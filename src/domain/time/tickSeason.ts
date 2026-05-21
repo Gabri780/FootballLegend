@@ -6,6 +6,7 @@ import { endOfSeasonDelta } from '../progression/endOfSeasonDelta';
 import { computeSquadRole, minutesForRole, type SquadRole } from '../career/squadRole';
 import { leagueOfClub } from '../world/leagues';
 import { resolveDomesticCup } from '../competitions/domesticCup';
+import { tournamentForSeason } from '../competitions/worldClock';
 import { deriveClubOveralls } from '../world/clubStrength';
 import type { TournamentTeam } from '../competitions/tournament';
 import type { TournamentV2T } from '../../persistence/schema';
@@ -31,7 +32,15 @@ export interface PlayerSeasonStats {
  */
 export type SeasonEvent =
   | { kind: 'transfer-window-open'; window: 'summer' }
-  | { kind: 'contract-expiry' };
+  | { kind: 'contract-expiry' }
+  // 02-03 (D-25/D-26) — the summer between seasons hosts an international
+  // tournament when the world clock says so. Batched at this milestone, NOT
+  // interleaved as per-match FIFA breaks (D-26). The command layer reacts by
+  // evaluating a call-up + running qualifiers + the tournament.
+  | { kind: 'summer-tournament'; tournaments: ('worldCup' | 'euros' | 'copa')[] }
+  // 02-03 — every summer is an international WINDOW the call-up flow consults
+  // (qualifiers run even in an off-tournament summer, D-24).
+  | { kind: 'intl-window' };
 
 export interface SeasonSummary {
   topScorerGoals: number;
@@ -231,7 +240,10 @@ export function tickSeason(
   const cupOveralls = deriveClubOveralls(nextState);
   const domesticCupChampions: Record<string, string> = {};
   const domesticCups: Record<string, TournamentV2T> = {};
-  const cupSeason = winnerTable ? Object.values(nextLeagues)[0]?.calendar.season ?? 1 : 1;
+  // The season that JUST finished — read from the INITIAL leagues (the next
+  // leagues already rolled their calendar to season+1). The summer/world-clock
+  // event keys off this finished season.
+  const cupSeason = Object.values(initialState.leagues)[0]?.calendar.season ?? 1;
   for (const lid of Object.keys(nextLeagues).sort()) {
     const league = nextLeagues[lid];
     const entrants: TournamentTeam[] = league.clubs.map((clubId) => ({
@@ -250,6 +262,15 @@ export function tickSeason(
   const events: SeasonEvent[] = [{ kind: 'transfer-window-open', window: 'summer' }];
   if (newPlayer.contract.yearsRemaining <= 0) {
     events.push({ kind: 'contract-expiry' });
+  }
+  // 02-03 (D-25/D-26) — the summer after this season is always an international
+  // window (qualifiers, D-24); when the world clock schedules a tournament for
+  // this season's summer, also emit the summer-tournament event. Batched here at
+  // the season boundary, NOT interleaved per matchday.
+  events.push({ kind: 'intl-window' });
+  const summerTournaments = tournamentForSeason(cupSeason);
+  if (summerTournaments.length > 0) {
+    events.push({ kind: 'summer-tournament', tournaments: summerTournaments });
   }
 
   const summary: SeasonSummary = {
