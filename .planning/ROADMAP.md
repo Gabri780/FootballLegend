@@ -20,7 +20,7 @@ Spectator-only live matches (the project's highest design risk) get a dedicated 
 ## Phases
 
 - [x] **Phase 1: Foundations & First Playable Career** - Player creates a footballer and lives one full season-by-season career on hardened infrastructure (save schema, seeded RNG, i18n, ID-only content + dual-name CI sweep, headless harness scaffold). (completed 2026-05-20)
-- [ ] **Phase 2: Living Football World & Career Backbone** - Career deepens with a breathing world: transfers, contracts, agents, awards, national teams, all 5 top leagues, WorldSim invariants enforced in CI.
+- [x] **Phase 2: Living Football World & Career Backbone** - Career deepens with a breathing world: transfers, contracts, agents, awards, national teams, all 5 top leagues, WorldSim invariants enforced in CI. (completed 2026-05-21)
 - [ ] **Phase 3: Four Life Systems — Thin Integrated Slice** - Career stops being only about football. Relationships, money, image, and health launch together at ~20% depth, driven by a data-driven event pipeline with condition DSL.
 - [ ] **Phase 4: Persistence Hardening & BitLife UI Shell** - Game becomes shippable shape: multiple save slots survive updates, virtualized career history, full menu-driven UI, accessibility, low-end Android validated.
 - [ ] **Phase 5: Spectator Drama — Live Match Engine** - Late-knockout matches transform from one-line results into 8–15 dramatized beats with persistent header, penalty shootout micro-mode, and pre/post-match agency hooks.
@@ -62,12 +62,12 @@ Spectator-only live matches (the project's highest design risk) get a dedicated 
   3. End-of-season produces realistic award outcomes (Ballon d'Or, league MVPs, Golden Boot) that rotate across NPC stars over time — no single NPC monopolizes Ballon d'Or for >3 consecutive seasons in a 20-year sim.
   4. The headless harness fast-forwards 30 in-game years with no player input and the CI invariants all pass: top-league average age in [24,30], no players >40 active (except rare named exceptions), Ballon d'Or rotation plausible, league strength ordering preserved, no implausible-minnow continental wins.
   5. Game ships with 5 top European leagues fully modeled (clubs, table, calendar, domestic cup) plus rest-of-world leagues at lower fidelity providing transfer-market depth.
-**Plans:** 4/5 plans executed
+**Plans:** 5/5 plans complete
   - [x] 02-01-PLAN.md (Wave 1) — Foundational: v1→v2 multi-league save migration, 8 name-derived RNG sub-streams, N-league createWorld/tickSeason, 5 Big-5 leagues + ROW pool (dual-name) (INFRA-05 migration, WORLD-01, INFRA-02 resume)
   - [x] 02-02-PLAN.md (Wave 2, depends 02-01) — Transfer window slice: offer inbox, market value, agent, single-counter negotiation, release clause, extended contract schema, creation league→club step (CAR-06, CAR-07, CAR-08, WORLD-05 value)
   - [x] 02-03-PLAN.md (Wave 3, depends 02-02) — National teams slice: world clock, tournaments + continental cup (bracket trees for Phase 5), call-ups + qualifiers (WORLD-03, CAR-09)
   - [x] 02-04-PLAN.md (Wave 4, depends 02-03) — Living world slice: per-position aging, ~120 named stars + newgens, awards engine with rotation, hybrid club-overall, EOS gala card (WORLD-04, WORLD-05)
-  - [ ] 02-05-PLAN.md (Wave 5, depends 02-04) — Persistence split (MMKV↔SQLite HistoryStore) + tightened full 7-invariant INFRA-05 30y harness + multi-league golden (INFRA-05, D-35/D-36)
+  - [x] 02-05-PLAN.md (Wave 5, depends 02-04) — Persistence split (MMKV↔SQLite HistoryStore) + tightened full 7-invariant INFRA-05 30y harness + multi-league golden (INFRA-05, D-35/D-36)
 
 ### Phase 3: Four Life Systems — Thin Integrated Slice
 **Goal:** The career stops being only about football. Relationships, money, public image, and health all exist as integrated systems at ~20% depth, sharing one EventEngine and one condition DSL, with content authored as data not code.
@@ -140,7 +140,7 @@ Spectator-only live matches (the project's highest design risk) get a dedicated 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 1. Foundations & First Playable Career | 8/8 | Complete   | 2026-05-20 |
-| 2. Living Football World & Career Backbone | 4/5 | In Progress|  |
+| 2. Living Football World & Career Backbone | 5/5 | Complete   | 2026-05-21 |
 | 3. Four Life Systems — Thin Integrated Slice | 0/0 | Not started | - |
 | 4. Persistence Hardening & BitLife UI Shell | 0/0 | Not started | - |
 | 5. Spectator Drama — Live Match Engine | 0/0 | Not started | - |
