@@ -1,1 +1,1321 @@
-{}
+{
+  "relationships": {
+    "affair_temptation": {
+      "1": "Someone catches your eye at the players’ lounge. A look held a beat too long.",
+      "2": "After the win, the celebration spills into the small hours. A new face lingers close.",
+      "3": "A familiar number lights up your phone late at night. You know where this could go.",
+      "choice": {
+        "1": "Walk away",
+        "2": "Cross the line"
+      },
+      "narrate": {
+        "1": "You keep your head clear and your house in order."
+      }
+    },
+    "affair_discreet": {
+      "1": "You keep the arrangement quiet — careful with phones, careful with places.",
+      "2": "A discreet evening, far from the cameras. For now, no one knows.",
+      "choice": {
+        "1": "Stay careful"
+      }
+    },
+    "affair_exposure_check": {
+      "1": "A tabloid photographer has been asking questions. The walls feel thinner tonight.",
+      "2": "A grainy photo surfaces online. It could be nothing. It could be everything.",
+      "choice": {
+        "1": "End it quietly",
+        "2": "Risk it"
+      },
+      "narrate": {
+        "1": "Guilt lingers, but the risk is gone.",
+        "2": "Sponsors flee a scandal."
+      }
+    },
+    "affair_aftermath": {
+      "1": "The headlines fade, but the trust does not come back so easily.",
+      "2": "You read the comments once, then never again.",
+      "choice": {
+        "1": "Rebuild"
+      }
+    },
+    "divorce_papers": {
+      "1": "The conversation you have been avoiding finally arrives. Lawyers are mentioned.",
+      "2": "A thick envelope from a family-law firm sits unopened on the counter.",
+      "choice": {
+        "1": "Negotiate a fair split",
+        "2": "Fight it in court"
+      },
+      "narrate": {
+        "1": "The settlement is heavy but clean.",
+        "2": "The proceedings play out in public."
+      }
+    },
+    "divorce_settled": {
+      "1": "The paperwork is signed. The house feels larger and emptier at once.",
+      "2": "You return the ring to its box and close a chapter.",
+      "choice": {
+        "1": "Move forward"
+      }
+    },
+    "family_parents_visit": {
+      "1": "Your parents come to watch you play. They still get nervous in the stands.",
+      "2": "A quiet family dinner back home. For an evening, you are just their kid again.",
+      "3": "Your mother frames another newspaper clipping. The hallway is running out of space.",
+      "choice": {
+        "1": "Treasure it"
+      },
+      "narrate": {
+        "1": "Home keeps you grounded."
+      }
+    },
+    "family_sibling_milestone": {
+      "1": "Your younger sibling graduates. You sit proudly in the back row, cap pulled low.",
+      "2": "Your brother asks you to be best man. You say yes before he finishes the sentence.",
+      "choice": {
+        "1": "Be there"
+      }
+    },
+    "family_milestone_gift": {
+      "1": "You buy your parents the house they always pointed at on the drive home.",
+      "2": "You quietly clear a family member’s debt. No fuss, no headlines.",
+      "choice": {
+        "1": "Give generously"
+      },
+      "narrate": {
+        "1": "Money well spent."
+      }
+    },
+    "family_holiday": {
+      "1": "The off-season brings a rare full week with family. No alarms, no training.",
+      "2": "A summer back home. The old five-a-side pitch hasn’t changed a bit.",
+      "choice": {
+        "1": "Switch off"
+      }
+    },
+    "children_conversation": {
+      "1": "Over dinner, your partner brings up starting a family. The room goes warm and quiet.",
+      "2": "A friend’s newborn changes the conversation on the drive home.",
+      "choice": {
+        "1": "Start a family",
+        "2": "Not yet"
+      },
+      "narrate": {
+        "1": "A new kind of pressure, and a new kind of joy."
+      }
+    },
+    "children_firstday": {
+      "1": "First night home with the baby. You learn that sleep is now a luxury good.",
+      "2": "You score, then mime rocking a cradle at the camera. The bench loves it.",
+      "choice": {
+        "1": "Embrace it"
+      }
+    },
+    "children_school": {
+      "1": "First day of school. You drive them yourself, cap and hood up at the gate.",
+      "2": "A parents’ evening you actually make. The teacher pretends not to recognise you.",
+      "choice": {
+        "1": "Show up"
+      },
+      "narrate": {
+        "1": "Being present matters more than any trophy."
+      }
+    },
+    "family_beat_1": {
+      "1": "A cousin asks for tickets again. You sort it without a word.",
+      "choice": {
+        "1": "Stay close"
+      }
+    },
+    "family_beat_2": {
+      "1": "A family group chat lights up after every goal.",
+      "choice": {
+        "1": "Stay close"
+      }
+    },
+    "family_beat_3": {
+      "1": "You video-call home from the team hotel. Same questions, same comfort.",
+      "choice": {
+        "1": "Stay close"
+      }
+    },
+    "family_beat_4": {
+      "1": "An old coach from your boyhood club sends his congratulations.",
+      "choice": {
+        "1": "Stay close"
+      }
+    },
+    "family_beat_5": {
+      "1": "You sponsor the local kids’ team back home. No press, just kit.",
+      "choice": {
+        "1": "Stay close"
+      }
+    },
+    "family_beat_6": {
+      "1": "A nephew wants to be just like you. No pressure there.",
+      "choice": {
+        "1": "Stay close"
+      }
+    },
+    "family_beat_7": {
+      "1": "Sunday roast back home. The phone stays in the other room.",
+      "choice": {
+        "1": "Stay close"
+      }
+    },
+    "family_beat_8": {
+      "1": "Your old neighbours still wave from the same window.",
+      "choice": {
+        "1": "Stay close"
+      }
+    },
+    "family_beat_9": {
+      "1": "A family wedding pulls everyone together for a weekend.",
+      "choice": {
+        "1": "Stay close"
+      }
+    },
+    "family_beat_10": {
+      "1": "You quietly fund the local pitch’s new floodlights.",
+      "choice": {
+        "1": "Stay close"
+      }
+    },
+    "family_beat_11": {
+      "1": "A cousin asks for tickets again. You sort it without a word. (season 2)",
+      "choice": {
+        "1": "Stay close"
+      }
+    },
+    "family_beat_12": {
+      "1": "A family group chat lights up after every goal. (season 2)",
+      "choice": {
+        "1": "Stay close"
+      }
+    },
+    "family_beat_13": {
+      "1": "You video-call home from the team hotel. Same questions, same comfort. (season 2)",
+      "choice": {
+        "1": "Stay close"
+      }
+    },
+    "family_beat_14": {
+      "1": "An old coach from your boyhood club sends his congratulations. (season 2)",
+      "choice": {
+        "1": "Stay close"
+      }
+    },
+    "family_beat_15": {
+      "1": "You sponsor the local kids’ team back home. No press, just kit. (season 2)",
+      "choice": {
+        "1": "Stay close"
+      }
+    },
+    "family_beat_16": {
+      "1": "A nephew wants to be just like you. No pressure there. (season 2)",
+      "choice": {
+        "1": "Stay close"
+      }
+    },
+    "family_beat_17": {
+      "1": "Sunday roast back home. The phone stays in the other room. (season 2)",
+      "choice": {
+        "1": "Stay close"
+      }
+    },
+    "family_beat_18": {
+      "1": "Your old neighbours still wave from the same window. (season 2)",
+      "choice": {
+        "1": "Stay close"
+      }
+    },
+    "family_beat_19": {
+      "1": "A family wedding pulls everyone together for a weekend. (season 2)",
+      "choice": {
+        "1": "Stay close"
+      }
+    },
+    "family_beat_20": {
+      "1": "You quietly fund the local pitch’s new floodlights. (season 2)",
+      "choice": {
+        "1": "Stay close"
+      }
+    },
+    "family_beat_21": {
+      "1": "A cousin asks for tickets again. You sort it without a word. (season 3)",
+      "choice": {
+        "1": "Stay close"
+      }
+    },
+    "family_beat_22": {
+      "1": "A family group chat lights up after every goal. (season 3)",
+      "choice": {
+        "1": "Stay close"
+      }
+    },
+    "family_beat_23": {
+      "1": "You video-call home from the team hotel. Same questions, same comfort. (season 3)",
+      "choice": {
+        "1": "Stay close"
+      }
+    },
+    "family_beat_24": {
+      "1": "An old coach from your boyhood club sends his congratulations. (season 3)",
+      "choice": {
+        "1": "Stay close"
+      }
+    },
+    "family_beat_25": {
+      "1": "You sponsor the local kids’ team back home. No press, just kit. (season 3)",
+      "choice": {
+        "1": "Stay close"
+      }
+    },
+    "family_beat_26": {
+      "1": "A nephew wants to be just like you. No pressure there. (season 3)",
+      "choice": {
+        "1": "Stay close"
+      }
+    },
+    "family_beat_27": {
+      "1": "Sunday roast back home. The phone stays in the other room. (season 3)",
+      "choice": {
+        "1": "Stay close"
+      }
+    },
+    "family_beat_28": {
+      "1": "Your old neighbours still wave from the same window. (season 3)",
+      "choice": {
+        "1": "Stay close"
+      }
+    },
+    "family_beat_29": {
+      "1": "A family wedding pulls everyone together for a weekend. (season 3)",
+      "choice": {
+        "1": "Stay close"
+      }
+    },
+    "family_beat_30": {
+      "1": "You quietly fund the local pitch’s new floodlights. (season 3)",
+      "choice": {
+        "1": "Stay close"
+      }
+    }
+  },
+  "money": {
+    "sponsor_boot_deal": {
+      "1": "A bootmaker slides a multi-year offer across the table. The zeros are generous.",
+      "2": "Your agent calls: a kit supplier wants you as the face of next season’s launch.",
+      "choice": {
+        "1": "Sign the deal",
+        "2": "Hold out for more"
+      },
+      "narrate": {
+        "1": "Signing bonus banked."
+      }
+    },
+    "sponsor_renewal": {
+      "1": "A current sponsor wants to extend. Steady money, no surprises.",
+      "2": "Your image rights come up for renewal. The terms have improved.",
+      "choice": {
+        "1": "Renew"
+      },
+      "narrate": {
+        "1": "Renewal fee in the account."
+      }
+    },
+    "sponsor_termination": {
+      "1": "A sponsor invokes the morality clause. The relationship ends overnight.",
+      "2": "A brand quietly pulls your billboards from the city centre.",
+      "choice": {
+        "1": "Accept it"
+      },
+      "narrate": {
+        "1": "A reputation slide costs you the deals."
+      }
+    },
+    "sponsor_appearance": {
+      "1": "A sponsor flies you out for a launch event. A long day of handshakes and lights.",
+      "2": "A photoshoot runs over schedule, but the cheque clears the same week.",
+      "choice": {
+        "1": "Show up"
+      },
+      "narrate": {
+        "1": "Appearance fee."
+      }
+    },
+    "investment_pitch": {
+      "1": "A teammate swears by a startup. The deck is glossy; the upside is unproven.",
+      "2": "A wealth manager pitches a \"can’t-miss\" property fund over lunch.",
+      "choice": {
+        "1": "Invest",
+        "2": "Pass"
+      },
+      "narrate": {
+        "1": "Capital committed."
+      }
+    },
+    "investment_payoff": {
+      "1": "The investment matures well above the entry price. A rare clean win.",
+      "2": "A dividend lands. Patience, for once, pays.",
+      "choice": {
+        "1": "Cash out"
+      },
+      "narrate": {
+        "1": "Profit realised."
+      }
+    },
+    "investment_loss": {
+      "1": "The startup folds. The polished deck is worth less than the paper it was printed on.",
+      "2": "The fund freezes withdrawals. Your money is locked, then gone.",
+      "choice": {
+        "1": "Swallow the loss"
+      },
+      "narrate": {
+        "1": "A hard lesson in due diligence."
+      }
+    },
+    "investment_scam": {
+      "1": "A \"guaranteed\" crypto play promises double your money in a month. The clock is ticking.",
+      "choice": {
+        "1": "Stay disciplined",
+        "2": "Go all in"
+      },
+      "narrate": {
+        "2": "It was a scam. The wallet is empty."
+      }
+    },
+    "asset_house": {
+      "1": "An agent shows you a hillside property. Floor-to-ceiling glass and a price to match.",
+      "2": "The penthouse you toured last month is back on the market.",
+      "choice": {
+        "1": "Buy it",
+        "2": "Keep renting"
+      },
+      "narrate": {
+        "1": "Keys in hand; upkeep begins."
+      }
+    },
+    "asset_car": {
+      "1": "The dealership offers you first refusal on a limited-run coupe.",
+      "2": "A teammate pulls up in something absurd. You feel the itch.",
+      "choice": {
+        "1": "Treat yourself",
+        "2": "Resist"
+      },
+      "narrate": {
+        "1": "A beautiful, depreciating asset."
+      }
+    },
+    "asset_upkeep": {
+      "1": "The bills for the property arrive in a stack. Pools and staff are not free.",
+      "2": "A maintenance call: the second home needs a new roof before winter.",
+      "choice": {
+        "1": "Pay it"
+      },
+      "narrate": {
+        "1": "The cost of living large."
+      }
+    },
+    "asset_sale": {
+      "1": "With the accounts in the red, you list the second home. It sells under value.",
+      "2": "You sell the car collection to steady the ship. It stings.",
+      "choice": {
+        "1": "Sell to survive"
+      },
+      "narrate": {
+        "1": "A fire sale, but it buys breathing room."
+      }
+    },
+    "money_beat_1": {
+      "1": "Your accountant sends the quarterly statement. Mostly good news.",
+      "choice": {
+        "1": "Manage it"
+      },
+      "narrate": {
+        "1": "Small gains add up."
+      }
+    },
+    "money_beat_2": {
+      "1": "A watch you bought on a whim has, improbably, appreciated.",
+      "choice": {
+        "1": "Manage it"
+      },
+      "narrate": {
+        "1": "Small gains add up."
+      }
+    },
+    "money_beat_3": {
+      "1": "You set up a college fund and tell no one.",
+      "choice": {
+        "1": "Manage it"
+      },
+      "narrate": {
+        "1": "Small gains add up."
+      }
+    },
+    "money_beat_4": {
+      "1": "A tax bill arrives. Larger than hoped, smaller than feared.",
+      "choice": {
+        "1": "Manage it"
+      },
+      "narrate": {
+        "1": "Small gains add up."
+      }
+    },
+    "money_beat_5": {
+      "1": "You move some savings into something boring and safe. Adult of you.",
+      "choice": {
+        "1": "Manage it"
+      },
+      "narrate": {
+        "1": "Small gains add up."
+      }
+    },
+    "money_beat_6": {
+      "1": "A vintage car auction tempts you. You window-shop only.",
+      "choice": {
+        "1": "Manage it"
+      },
+      "narrate": {
+        "1": "Small gains add up."
+      }
+    },
+    "money_beat_7": {
+      "1": "Your agent renegotiates an image-rights clause in your favour.",
+      "choice": {
+        "1": "Manage it"
+      },
+      "narrate": {
+        "1": "Small gains add up."
+      }
+    },
+    "money_beat_8": {
+      "1": "A small business you backed sends its first profit share.",
+      "choice": {
+        "1": "Manage it"
+      },
+      "narrate": {
+        "1": "Small gains add up."
+      }
+    },
+    "money_beat_9": {
+      "1": "You finally read the fine print on the mortgage. It checks out.",
+      "choice": {
+        "1": "Manage it"
+      },
+      "narrate": {
+        "1": "Small gains add up."
+      }
+    },
+    "money_beat_10": {
+      "1": "A charity gala costs a fortune in tickets but does real good.",
+      "choice": {
+        "1": "Manage it"
+      },
+      "narrate": {
+        "1": "Small gains add up."
+      }
+    },
+    "money_beat_11": {
+      "1": "Your accountant sends the quarterly statement. Mostly good news. (season 2)",
+      "choice": {
+        "1": "Manage it"
+      },
+      "narrate": {
+        "1": "Small gains add up."
+      }
+    },
+    "money_beat_12": {
+      "1": "A watch you bought on a whim has, improbably, appreciated. (season 2)",
+      "choice": {
+        "1": "Manage it"
+      },
+      "narrate": {
+        "1": "Small gains add up."
+      }
+    },
+    "money_beat_13": {
+      "1": "You set up a college fund and tell no one. (season 2)",
+      "choice": {
+        "1": "Manage it"
+      },
+      "narrate": {
+        "1": "Small gains add up."
+      }
+    },
+    "money_beat_14": {
+      "1": "A tax bill arrives. Larger than hoped, smaller than feared. (season 2)",
+      "choice": {
+        "1": "Manage it"
+      },
+      "narrate": {
+        "1": "Small gains add up."
+      }
+    },
+    "money_beat_15": {
+      "1": "You move some savings into something boring and safe. Adult of you. (season 2)",
+      "choice": {
+        "1": "Manage it"
+      },
+      "narrate": {
+        "1": "Small gains add up."
+      }
+    },
+    "money_beat_16": {
+      "1": "A vintage car auction tempts you. You window-shop only. (season 2)",
+      "choice": {
+        "1": "Manage it"
+      },
+      "narrate": {
+        "1": "Small gains add up."
+      }
+    },
+    "money_beat_17": {
+      "1": "Your agent renegotiates an image-rights clause in your favour. (season 2)",
+      "choice": {
+        "1": "Manage it"
+      },
+      "narrate": {
+        "1": "Small gains add up."
+      }
+    },
+    "money_beat_18": {
+      "1": "A small business you backed sends its first profit share. (season 2)",
+      "choice": {
+        "1": "Manage it"
+      },
+      "narrate": {
+        "1": "Small gains add up."
+      }
+    },
+    "money_beat_19": {
+      "1": "You finally read the fine print on the mortgage. It checks out. (season 2)",
+      "choice": {
+        "1": "Manage it"
+      },
+      "narrate": {
+        "1": "Small gains add up."
+      }
+    },
+    "money_beat_20": {
+      "1": "A charity gala costs a fortune in tickets but does real good. (season 2)",
+      "choice": {
+        "1": "Manage it"
+      },
+      "narrate": {
+        "1": "Small gains add up."
+      }
+    },
+    "money_beat_21": {
+      "1": "Your accountant sends the quarterly statement. Mostly good news. (season 3)",
+      "choice": {
+        "1": "Manage it"
+      },
+      "narrate": {
+        "1": "Small gains add up."
+      }
+    },
+    "money_beat_22": {
+      "1": "A watch you bought on a whim has, improbably, appreciated. (season 3)",
+      "choice": {
+        "1": "Manage it"
+      },
+      "narrate": {
+        "1": "Small gains add up."
+      }
+    },
+    "money_beat_23": {
+      "1": "You set up a college fund and tell no one. (season 3)",
+      "choice": {
+        "1": "Manage it"
+      },
+      "narrate": {
+        "1": "Small gains add up."
+      }
+    },
+    "money_beat_24": {
+      "1": "A tax bill arrives. Larger than hoped, smaller than feared. (season 3)",
+      "choice": {
+        "1": "Manage it"
+      },
+      "narrate": {
+        "1": "Small gains add up."
+      }
+    },
+    "money_beat_25": {
+      "1": "You move some savings into something boring and safe. Adult of you. (season 3)",
+      "choice": {
+        "1": "Manage it"
+      },
+      "narrate": {
+        "1": "Small gains add up."
+      }
+    },
+    "money_beat_26": {
+      "1": "A vintage car auction tempts you. You window-shop only. (season 3)",
+      "choice": {
+        "1": "Manage it"
+      },
+      "narrate": {
+        "1": "Small gains add up."
+      }
+    },
+    "money_beat_27": {
+      "1": "Your agent renegotiates an image-rights clause in your favour. (season 3)",
+      "choice": {
+        "1": "Manage it"
+      },
+      "narrate": {
+        "1": "Small gains add up."
+      }
+    },
+    "money_beat_28": {
+      "1": "A small business you backed sends its first profit share. (season 3)",
+      "choice": {
+        "1": "Manage it"
+      },
+      "narrate": {
+        "1": "Small gains add up."
+      }
+    },
+    "money_beat_29": {
+      "1": "You finally read the fine print on the mortgage. It checks out. (season 3)",
+      "choice": {
+        "1": "Manage it"
+      },
+      "narrate": {
+        "1": "Small gains add up."
+      }
+    },
+    "money_beat_30": {
+      "1": "A charity gala costs a fortune in tickets but does real good. (season 3)",
+      "choice": {
+        "1": "Manage it"
+      },
+      "narrate": {
+        "1": "Small gains add up."
+      }
+    }
+  },
+  "image": {
+    "scandal_nightclub": {
+      "1": "A video from a nightclub goes viral overnight. The angle is not flattering.",
+      "2": "Paparazzi catch you leaving a venue at 4am the night before a match.",
+      "choice": {
+        "1": "Apologise publicly",
+        "2": "Ignore it"
+      },
+      "narrate": {
+        "1": "A measured apology limits the damage.",
+        "2": "Silence reads as arrogance. It snowballs."
+      }
+    },
+    "scandal_comment": {
+      "1": "An old, ill-judged post resurfaces. The screenshots are already everywhere.",
+      "2": "A hot-mic moment after the match is doing the rounds.",
+      "choice": {
+        "1": "Issue a statement",
+        "2": "Double down"
+      },
+      "narrate": {
+        "1": "You own it early and move on.",
+        "2": "The pile-on intensifies."
+      }
+    },
+    "scandal_charity_save": {
+      "1": "Your foundation’s hospital wing opens to warm local coverage.",
+      "2": "A surprise visit to a children’s ward earns a rare positive headline.",
+      "choice": {
+        "1": "Let the work speak"
+      },
+      "narrate": {
+        "1": "Goodwill, quietly earned."
+      }
+    },
+    "beef_start": {
+      "1": "A rival takes a jab at you in a post-match interview. The clip is everywhere by midnight.",
+      "2": "An opposing player questions your bottle on a popular podcast.",
+      "choice": {
+        "1": "Rise above it",
+        "2": "Fire back"
+      },
+      "narrate": {
+        "1": "Class over noise."
+      }
+    },
+    "beef_escalate": {
+      "1": "The back-and-forth escalates. Pundits are picking sides.",
+      "2": "A cryptic post adds fuel. The rivalry now has its own hashtag.",
+      "choice": {
+        "1": "Keep it on the pitch",
+        "2": "Escalate again"
+      },
+      "narrate": {
+        "2": "It is getting personal and people are tiring of it."
+      }
+    },
+    "beef_cool": {
+      "1": "You let the rivalry settle, answering with goals instead of words.",
+      "2": "A handshake at the next fixture quietly ends the feud.",
+      "choice": {
+        "1": "Cool it down"
+      },
+      "narrate": {
+        "1": "Maturity wins back the room."
+      }
+    },
+    "press_interview": {
+      "1": "A sit-down interview goes well. You come across as grounded and sharp.",
+      "2": "A relaxed press day. The quotes are clean and the cameras are kind.",
+      "3": "You handle a tricky question with a smile. The clip ages well.",
+      "choice": {
+        "1": "Be yourself"
+      },
+      "narrate": {
+        "1": "A likeable showing."
+      }
+    },
+    "press_headline": {
+      "1": "A flattering long-read paints you as the face of the league.",
+      "2": "You make the cover of a major sports magazine.",
+      "choice": {
+        "1": "Enjoy the moment"
+      }
+    },
+    "press_gaffe": {
+      "1": "A misjudged joke in a presser doesn’t land. Mild, but it follows you for a week.",
+      "2": "You name the wrong city in an interview. Harmless, but the memes are merciless.",
+      "choice": {
+        "1": "Laugh it off"
+      }
+    },
+    "image_beat_1": {
+      "1": "A fan account hits a million followers, all of them yours.",
+      "choice": {
+        "1": "Carry yourself well"
+      },
+      "narrate": {
+        "1": "Reputation, compounded."
+      }
+    },
+    "image_beat_2": {
+      "1": "You trend for the right reasons after a man-of-the-match display.",
+      "choice": {
+        "1": "Carry yourself well"
+      },
+      "narrate": {
+        "1": "Reputation, compounded."
+      }
+    },
+    "image_beat_3": {
+      "1": "A respectful gesture to the opposition keeper earns quiet praise.",
+      "choice": {
+        "1": "Carry yourself well"
+      },
+      "narrate": {
+        "1": "Reputation, compounded."
+      }
+    },
+    "image_beat_4": {
+      "1": "You sign every shirt at the training-ground fence. The clip warms hearts.",
+      "choice": {
+        "1": "Carry yourself well"
+      },
+      "narrate": {
+        "1": "Reputation, compounded."
+      }
+    },
+    "image_beat_5": {
+      "1": "A pundit calls you the most professional in the league.",
+      "choice": {
+        "1": "Carry yourself well"
+      },
+      "narrate": {
+        "1": "Reputation, compounded."
+      }
+    },
+    "image_beat_6": {
+      "1": "Your post supporting a teammate gets widely shared.",
+      "choice": {
+        "1": "Carry yourself well"
+      },
+      "narrate": {
+        "1": "Reputation, compounded."
+      }
+    },
+    "image_beat_7": {
+      "1": "A documentary crew shadows you for a day. You come off well.",
+      "choice": {
+        "1": "Carry yourself well"
+      },
+      "narrate": {
+        "1": "Reputation, compounded."
+      }
+    },
+    "image_beat_8": {
+      "1": "You handle a hostile away crowd with a wave and a smile.",
+      "choice": {
+        "1": "Carry yourself well"
+      },
+      "narrate": {
+        "1": "Reputation, compounded."
+      }
+    },
+    "image_beat_9": {
+      "1": "A young reporter’s first big interview is with you. You make it easy.",
+      "choice": {
+        "1": "Carry yourself well"
+      },
+      "narrate": {
+        "1": "Reputation, compounded."
+      }
+    },
+    "image_beat_10": {
+      "1": "You quietly fund a community centre; the local paper finds out anyway.",
+      "choice": {
+        "1": "Carry yourself well"
+      },
+      "narrate": {
+        "1": "Reputation, compounded."
+      }
+    },
+    "image_beat_11": {
+      "1": "A fan account hits a million followers, all of them yours. (season 2)",
+      "choice": {
+        "1": "Carry yourself well"
+      },
+      "narrate": {
+        "1": "Reputation, compounded."
+      }
+    },
+    "image_beat_12": {
+      "1": "You trend for the right reasons after a man-of-the-match display. (season 2)",
+      "choice": {
+        "1": "Carry yourself well"
+      },
+      "narrate": {
+        "1": "Reputation, compounded."
+      }
+    },
+    "image_beat_13": {
+      "1": "A respectful gesture to the opposition keeper earns quiet praise. (season 2)",
+      "choice": {
+        "1": "Carry yourself well"
+      },
+      "narrate": {
+        "1": "Reputation, compounded."
+      }
+    },
+    "image_beat_14": {
+      "1": "You sign every shirt at the training-ground fence. The clip warms hearts. (season 2)",
+      "choice": {
+        "1": "Carry yourself well"
+      },
+      "narrate": {
+        "1": "Reputation, compounded."
+      }
+    },
+    "image_beat_15": {
+      "1": "A pundit calls you the most professional in the league. (season 2)",
+      "choice": {
+        "1": "Carry yourself well"
+      },
+      "narrate": {
+        "1": "Reputation, compounded."
+      }
+    },
+    "image_beat_16": {
+      "1": "Your post supporting a teammate gets widely shared. (season 2)",
+      "choice": {
+        "1": "Carry yourself well"
+      },
+      "narrate": {
+        "1": "Reputation, compounded."
+      }
+    },
+    "image_beat_17": {
+      "1": "A documentary crew shadows you for a day. You come off well. (season 2)",
+      "choice": {
+        "1": "Carry yourself well"
+      },
+      "narrate": {
+        "1": "Reputation, compounded."
+      }
+    },
+    "image_beat_18": {
+      "1": "You handle a hostile away crowd with a wave and a smile. (season 2)",
+      "choice": {
+        "1": "Carry yourself well"
+      },
+      "narrate": {
+        "1": "Reputation, compounded."
+      }
+    },
+    "image_beat_19": {
+      "1": "A young reporter’s first big interview is with you. You make it easy. (season 2)",
+      "choice": {
+        "1": "Carry yourself well"
+      },
+      "narrate": {
+        "1": "Reputation, compounded."
+      }
+    },
+    "image_beat_20": {
+      "1": "You quietly fund a community centre; the local paper finds out anyway. (season 2)",
+      "choice": {
+        "1": "Carry yourself well"
+      },
+      "narrate": {
+        "1": "Reputation, compounded."
+      }
+    },
+    "image_beat_21": {
+      "1": "A fan account hits a million followers, all of them yours. (season 3)",
+      "choice": {
+        "1": "Carry yourself well"
+      },
+      "narrate": {
+        "1": "Reputation, compounded."
+      }
+    },
+    "image_beat_22": {
+      "1": "You trend for the right reasons after a man-of-the-match display. (season 3)",
+      "choice": {
+        "1": "Carry yourself well"
+      },
+      "narrate": {
+        "1": "Reputation, compounded."
+      }
+    },
+    "image_beat_23": {
+      "1": "A respectful gesture to the opposition keeper earns quiet praise. (season 3)",
+      "choice": {
+        "1": "Carry yourself well"
+      },
+      "narrate": {
+        "1": "Reputation, compounded."
+      }
+    },
+    "image_beat_24": {
+      "1": "You sign every shirt at the training-ground fence. The clip warms hearts. (season 3)",
+      "choice": {
+        "1": "Carry yourself well"
+      },
+      "narrate": {
+        "1": "Reputation, compounded."
+      }
+    },
+    "image_beat_25": {
+      "1": "A pundit calls you the most professional in the league. (season 3)",
+      "choice": {
+        "1": "Carry yourself well"
+      },
+      "narrate": {
+        "1": "Reputation, compounded."
+      }
+    },
+    "image_beat_26": {
+      "1": "Your post supporting a teammate gets widely shared. (season 3)",
+      "choice": {
+        "1": "Carry yourself well"
+      },
+      "narrate": {
+        "1": "Reputation, compounded."
+      }
+    },
+    "image_beat_27": {
+      "1": "A documentary crew shadows you for a day. You come off well. (season 3)",
+      "choice": {
+        "1": "Carry yourself well"
+      },
+      "narrate": {
+        "1": "Reputation, compounded."
+      }
+    },
+    "image_beat_28": {
+      "1": "You handle a hostile away crowd with a wave and a smile. (season 3)",
+      "choice": {
+        "1": "Carry yourself well"
+      },
+      "narrate": {
+        "1": "Reputation, compounded."
+      }
+    },
+    "image_beat_29": {
+      "1": "A young reporter’s first big interview is with you. You make it easy. (season 3)",
+      "choice": {
+        "1": "Carry yourself well"
+      },
+      "narrate": {
+        "1": "Reputation, compounded."
+      }
+    },
+    "image_beat_30": {
+      "1": "You quietly fund a community centre; the local paper finds out anyway. (season 3)",
+      "choice": {
+        "1": "Carry yourself well"
+      },
+      "narrate": {
+        "1": "Reputation, compounded."
+      }
+    }
+  },
+  "health": {
+    "injury_training": {
+      "1": "A awkward landing in training. The medical staff don’t like the look of your ankle.",
+      "2": "You feel something tweak in a sprint drill. The session stops around you.",
+      "choice": {
+        "1": "Rest properly",
+        "2": "Push through"
+      },
+      "narrate": {
+        "1": "Frustrating, but the right call."
+      }
+    },
+    "injury_match": {
+      "1": "A heavy challenge leaves you down. The stretcher comes on; the stadium hushes.",
+      "2": "You go up for a header and land badly. The replay is hard to watch.",
+      "choice": {
+        "1": "Take the full recovery"
+      }
+    },
+    "injury_recovery": {
+      "1": "Another week in the gym. The road back is lonely but you tick off small wins.",
+      "2": "You jog on grass for the first time in weeks. It feels like flying.",
+      "choice": {
+        "1": "Stay the course"
+      }
+    },
+    "surgery_decision": {
+      "1": "The specialist lays out two paths: operate now, or manage it conservatively and hope.",
+      "2": "Scans confirm the worst. The surgeon is confident; the rehab will be long.",
+      "choice": {
+        "1": "Have the surgery",
+        "2": "Treat it conservatively"
+      },
+      "narrate": {
+        "1": "A long road, but the cleanest fix."
+      }
+    },
+    "surgery_recovery": {
+      "1": "Post-op rehab is brutal but the surgeon is pleased with the progress.",
+      "2": "The brace comes off. The first steps are tentative, then surer.",
+      "choice": {
+        "1": "Trust the process"
+      }
+    },
+    "lifestyle_party": {
+      "1": "The team’s night out runs late. Good for morale, less so for tomorrow’s recovery.",
+      "2": "A celebrity party invite lands. Cameras everywhere, temptation everywhere.",
+      "3": "A quiet one turns into a long one. The city never seems to sleep when you don’t.",
+      "choice": {
+        "1": "One drink, then home",
+        "2": "Live a little"
+      }
+    },
+    "lifestyle_diet": {
+      "1": "A nutritionist overhauls your kitchen. The cheat days get rarer.",
+      "2": "You commit to a stricter diet ahead of the run-in.",
+      "choice": {
+        "1": "Commit to it"
+      }
+    },
+    "lifestyle_sleep": {
+      "1": "You start tracking your sleep. The numbers are worse than you thought.",
+      "2": "A new routine — phone out of the bedroom, lights out early.",
+      "choice": {
+        "1": "Prioritise rest"
+      },
+      "narrate": {
+        "1": "Recovery starts in bed."
+      }
+    },
+    "lifestyle_paparazzi": {
+      "1": "Photographers stake out your morning coffee run. Fame has a long lens.",
+      "2": "A drone hovers over the villa. Privacy is getting expensive.",
+      "choice": {
+        "1": "Keep your cool"
+      }
+    },
+    "health_beat_1": {
+      "1": "A new recovery routine — ice baths and cold mornings.",
+      "choice": {
+        "1": "Look after yourself"
+      }
+    },
+    "health_beat_2": {
+      "1": "You add yoga to the week. The hamstrings thank you.",
+      "choice": {
+        "1": "Look after yourself"
+      }
+    },
+    "health_beat_3": {
+      "1": "A sports scientist tweaks your warm-up. Small gains, real ones.",
+      "choice": {
+        "1": "Look after yourself"
+      }
+    },
+    "health_beat_4": {
+      "1": "You cut caffeine after noon. Sleep improves within days.",
+      "choice": {
+        "1": "Look after yourself"
+      }
+    },
+    "health_beat_5": {
+      "1": "A mobility specialist finds an imbalance and fixes it early.",
+      "choice": {
+        "1": "Look after yourself"
+      }
+    },
+    "health_beat_6": {
+      "1": "You swap the late gaming sessions for earlier nights.",
+      "choice": {
+        "1": "Look after yourself"
+      }
+    },
+    "health_beat_7": {
+      "1": "A meditation app sticks, surprisingly. The noise quiets.",
+      "choice": {
+        "1": "Look after yourself"
+      }
+    },
+    "health_beat_8": {
+      "1": "You commit to physio twice a week, no excuses.",
+      "choice": {
+        "1": "Look after yourself"
+      }
+    },
+    "health_beat_9": {
+      "1": "A blood panel comes back clean. The discipline is paying off.",
+      "choice": {
+        "1": "Look after yourself"
+      }
+    },
+    "health_beat_10": {
+      "1": "You rehab a niggle before it becomes a problem.",
+      "choice": {
+        "1": "Look after yourself"
+      }
+    },
+    "health_beat_11": {
+      "1": "A new recovery routine — ice baths and cold mornings. (season 2)",
+      "choice": {
+        "1": "Look after yourself"
+      }
+    },
+    "health_beat_12": {
+      "1": "You add yoga to the week. The hamstrings thank you. (season 2)",
+      "choice": {
+        "1": "Look after yourself"
+      }
+    },
+    "health_beat_13": {
+      "1": "A sports scientist tweaks your warm-up. Small gains, real ones. (season 2)",
+      "choice": {
+        "1": "Look after yourself"
+      }
+    },
+    "health_beat_14": {
+      "1": "You cut caffeine after noon. Sleep improves within days. (season 2)",
+      "choice": {
+        "1": "Look after yourself"
+      }
+    },
+    "health_beat_15": {
+      "1": "A mobility specialist finds an imbalance and fixes it early. (season 2)",
+      "choice": {
+        "1": "Look after yourself"
+      }
+    },
+    "health_beat_16": {
+      "1": "You swap the late gaming sessions for earlier nights. (season 2)",
+      "choice": {
+        "1": "Look after yourself"
+      }
+    },
+    "health_beat_17": {
+      "1": "A meditation app sticks, surprisingly. The noise quiets. (season 2)",
+      "choice": {
+        "1": "Look after yourself"
+      }
+    },
+    "health_beat_18": {
+      "1": "You commit to physio twice a week, no excuses. (season 2)",
+      "choice": {
+        "1": "Look after yourself"
+      }
+    },
+    "health_beat_19": {
+      "1": "A blood panel comes back clean. The discipline is paying off. (season 2)",
+      "choice": {
+        "1": "Look after yourself"
+      }
+    },
+    "health_beat_20": {
+      "1": "You rehab a niggle before it becomes a problem. (season 2)",
+      "choice": {
+        "1": "Look after yourself"
+      }
+    },
+    "health_beat_21": {
+      "1": "A new recovery routine — ice baths and cold mornings. (season 3)",
+      "choice": {
+        "1": "Look after yourself"
+      }
+    },
+    "health_beat_22": {
+      "1": "You add yoga to the week. The hamstrings thank you. (season 3)",
+      "choice": {
+        "1": "Look after yourself"
+      }
+    },
+    "health_beat_23": {
+      "1": "A sports scientist tweaks your warm-up. Small gains, real ones. (season 3)",
+      "choice": {
+        "1": "Look after yourself"
+      }
+    },
+    "health_beat_24": {
+      "1": "You cut caffeine after noon. Sleep improves within days. (season 3)",
+      "choice": {
+        "1": "Look after yourself"
+      }
+    },
+    "health_beat_25": {
+      "1": "A mobility specialist finds an imbalance and fixes it early. (season 3)",
+      "choice": {
+        "1": "Look after yourself"
+      }
+    },
+    "health_beat_26": {
+      "1": "You swap the late gaming sessions for earlier nights. (season 3)",
+      "choice": {
+        "1": "Look after yourself"
+      }
+    },
+    "health_beat_27": {
+      "1": "A meditation app sticks, surprisingly. The noise quiets. (season 3)",
+      "choice": {
+        "1": "Look after yourself"
+      }
+    },
+    "health_beat_28": {
+      "1": "You commit to physio twice a week, no excuses. (season 3)",
+      "choice": {
+        "1": "Look after yourself"
+      }
+    },
+    "health_beat_29": {
+      "1": "A blood panel comes back clean. The discipline is paying off. (season 3)",
+      "choice": {
+        "1": "Look after yourself"
+      }
+    },
+    "health_beat_30": {
+      "1": "You rehab a niggle before it becomes a problem. (season 3)",
+      "choice": {
+        "1": "Look after yourself"
+      }
+    }
+  }
+}

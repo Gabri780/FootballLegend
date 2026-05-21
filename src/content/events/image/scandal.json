@@ -1,0 +1,119 @@
+[
+  {
+    "id": "evt.image.scandal_nightclub",
+    "systemId": "image",
+    "severity": "major",
+    "when": [
+      {
+        "op": "flag_set",
+        "flag": "partied_recently"
+      }
+    ],
+    "weight": 3,
+    "variantCount": 2,
+    "bodyKey": "events:image.scandal_nightclub",
+    "choices": [
+      {
+        "labelKey": "events:image.scandal_nightclub.choice.1",
+        "effects": [
+          {
+            "op": "modify",
+            "stat": "reputation",
+            "delta": -6,
+            "narrateKey": "events:image.scandal_nightclub.narrate.1"
+          },
+          {
+            "op": "clear_flag",
+            "flag": "partied_recently"
+          }
+        ]
+      },
+      {
+        "labelKey": "events:image.scandal_nightclub.choice.2",
+        "effects": [
+          {
+            "op": "modify",
+            "stat": "reputation",
+            "delta": -14,
+            "narrateKey": "events:image.scandal_nightclub.narrate.2"
+          },
+          {
+            "op": "clear_flag",
+            "flag": "partied_recently"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "evt.image.scandal_comment",
+    "systemId": "image",
+    "severity": "major",
+    "when": [
+      {
+        "op": "reputation_tier_gte",
+        "tier": 2
+      }
+    ],
+    "weight": 2,
+    "variantCount": 2,
+    "bodyKey": "events:image.scandal_comment",
+    "choices": [
+      {
+        "labelKey": "events:image.scandal_comment.choice.1",
+        "effects": [
+          {
+            "op": "modify",
+            "stat": "reputation",
+            "delta": -5,
+            "narrateKey": "events:image.scandal_comment.narrate.1"
+          }
+        ]
+      },
+      {
+        "labelKey": "events:image.scandal_comment.choice.2",
+        "effects": [
+          {
+            "op": "modify",
+            "stat": "reputation",
+            "delta": -12,
+            "narrateKey": "events:image.scandal_comment.narrate.2"
+          },
+          {
+            "op": "modify",
+            "stat": "mental",
+            "delta": -4
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "evt.image.scandal_charity_save",
+    "systemId": "image",
+    "severity": "minor",
+    "when": [
+      {
+        "op": "stat_lt",
+        "stat": "reputation",
+        "value": 45
+      }
+    ],
+    "weight": 2,
+    "variantCount": 2,
+    "bodyKey": "events:image.scandal_charity_save",
+    "choices": [
+      {
+        "labelKey": "events:image.scandal_charity_save.choice.1",
+        "effects": [
+          {
+            "op": "modify",
+            "stat": "reputation",
+            "delta": 6,
+            "narrateKey": "events:image.scandal_charity_save.narrate.1"
+          }
+        ]
+      }
+    ]
+  }
+]

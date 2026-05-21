@@ -1,0 +1,82 @@
+[
+  {
+    "id": "evt.relationships.divorce_papers",
+    "systemId": "relationships",
+    "severity": "major",
+    "when": [
+      {
+        "op": "is_married"
+      },
+      {
+        "op": "partner_attr_gte",
+        "attr": "jealousy",
+        "value": 60
+      }
+    ],
+    "weight": 2,
+    "variantCount": 2,
+    "bodyKey": "events:relationships.divorce_papers",
+    "choices": [
+      {
+        "labelKey": "events:relationships.divorce_papers.choice.1",
+        "effects": [
+          {
+            "op": "apply_divorce_settlement"
+          },
+          {
+            "op": "modify",
+            "stat": "netWorth",
+            "delta": -2000000,
+            "narrateKey": "events:relationships.divorce_papers.narrate.1"
+          }
+        ]
+      },
+      {
+        "labelKey": "events:relationships.divorce_papers.choice.2",
+        "effects": [
+          {
+            "op": "apply_divorce_settlement"
+          },
+          {
+            "op": "modify",
+            "stat": "netWorth",
+            "delta": -4500000,
+            "narrateKey": "events:relationships.divorce_papers.narrate.2"
+          },
+          {
+            "op": "modify",
+            "stat": "reputation",
+            "delta": -8,
+            "narrateKey": "events:relationships.divorce_papers.narrate.2"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "evt.relationships.divorce_settled",
+    "systemId": "relationships",
+    "severity": "minor",
+    "when": [
+      {
+        "op": "flag_set",
+        "flag": "divorced"
+      }
+    ],
+    "weight": 1,
+    "variantCount": 2,
+    "bodyKey": "events:relationships.divorce_settled",
+    "choices": [
+      {
+        "labelKey": "events:relationships.divorce_settled.choice.1",
+        "effects": [
+          {
+            "op": "modify",
+            "stat": "mental",
+            "delta": -3
+          }
+        ]
+      }
+    ]
+  }
+]

@@ -1,0 +1,156 @@
+[
+  {
+    "id": "evt.relationships.affair_temptation",
+    "systemId": "relationships",
+    "severity": "major",
+    "when": [
+      {
+        "op": "has_partner"
+      },
+      {
+        "op": "flag_unset",
+        "flag": "affair_active"
+      }
+    ],
+    "weight": 2,
+    "variantCount": 3,
+    "bodyKey": "events:relationships.affair_temptation",
+    "choices": [
+      {
+        "labelKey": "events:relationships.affair_temptation.choice.1",
+        "effects": [
+          {
+            "op": "modify",
+            "stat": "mental",
+            "delta": 3,
+            "narrateKey": "events:relationships.affair_temptation.narrate.1"
+          }
+        ]
+      },
+      {
+        "labelKey": "events:relationships.affair_temptation.choice.2",
+        "effects": [
+          {
+            "op": "start_arc",
+            "arc": "affair"
+          },
+          {
+            "op": "set_flag",
+            "flag": "affair_active",
+            "value": true
+          },
+          {
+            "op": "schedule_event",
+            "eventId": "evt.relationships.affair_discreet",
+            "inBeats": 2
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "evt.relationships.affair_discreet",
+    "systemId": "relationships",
+    "severity": "minor",
+    "when": [
+      {
+        "op": "arc_active",
+        "arc": "affair"
+      }
+    ],
+    "weight": 3,
+    "variantCount": 2,
+    "bodyKey": "events:relationships.affair_discreet",
+    "choices": [
+      {
+        "labelKey": "events:relationships.affair_discreet.choice.1",
+        "effects": [
+          {
+            "op": "schedule_event",
+            "eventId": "evt.relationships.affair_exposure_check",
+            "inBeats": 2
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "evt.relationships.affair_exposure_check",
+    "systemId": "relationships",
+    "severity": "major",
+    "when": [
+      {
+        "op": "arc_active",
+        "arc": "affair"
+      }
+    ],
+    "weight": 4,
+    "variantCount": 2,
+    "bodyKey": "events:relationships.affair_exposure_check",
+    "choices": [
+      {
+        "labelKey": "events:relationships.affair_exposure_check.choice.1",
+        "effects": [
+          {
+            "op": "end_arc",
+            "arc": "affair"
+          },
+          {
+            "op": "clear_flag",
+            "flag": "affair_active"
+          },
+          {
+            "op": "modify",
+            "stat": "mental",
+            "delta": -4,
+            "narrateKey": "events:relationships.affair_exposure_check.narrate.1"
+          }
+        ]
+      },
+      {
+        "labelKey": "events:relationships.affair_exposure_check.choice.2",
+        "effects": [
+          {
+            "op": "resolve_affair_discovery"
+          },
+          {
+            "op": "modify",
+            "stat": "reputation",
+            "delta": -25,
+            "narrateKey": "events:relationships.affair_exposure_check.narrate.2"
+          },
+          {
+            "op": "terminate_sponsors",
+            "narrateKey": "events:relationships.affair_exposure_check.narrate.2"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "evt.relationships.affair_aftermath",
+    "systemId": "relationships",
+    "severity": "minor",
+    "when": [
+      {
+        "op": "flag_set",
+        "flag": "affair_discovered"
+      }
+    ],
+    "weight": 2,
+    "variantCount": 2,
+    "bodyKey": "events:relationships.affair_aftermath",
+    "choices": [
+      {
+        "labelKey": "events:relationships.affair_aftermath.choice.1",
+        "effects": [
+          {
+            "op": "modify",
+            "stat": "mental",
+            "delta": 2
+          }
+        ]
+      }
+    ]
+  }
+]
