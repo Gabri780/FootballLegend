@@ -1,0 +1,891 @@
+[
+  {
+    "id": "evt.image.press_interview",
+    "systemId": "image",
+    "severity": "minor",
+    "when": [
+      {
+        "op": "reputation_tier_gte",
+        "tier": 1
+      }
+    ],
+    "weight": 3,
+    "variantCount": 3,
+    "bodyKey": "events:image.press_interview",
+    "choices": [
+      {
+        "labelKey": "events:image.press_interview.choice.1",
+        "effects": [
+          {
+            "op": "modify",
+            "stat": "reputation",
+            "delta": 3,
+            "narrateKey": "events:image.press_interview.narrate.1"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "evt.image.press_headline",
+    "systemId": "image",
+    "severity": "minor",
+    "when": [
+      {
+        "op": "reputation_tier_gte",
+        "tier": 3
+      }
+    ],
+    "weight": 2,
+    "variantCount": 2,
+    "bodyKey": "events:image.press_headline",
+    "choices": [
+      {
+        "labelKey": "events:image.press_headline.choice.1",
+        "effects": [
+          {
+            "op": "modify",
+            "stat": "reputation",
+            "delta": 4
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "evt.image.press_gaffe",
+    "systemId": "image",
+    "severity": "minor",
+    "when": [
+      {
+        "op": "reputation_tier_gte",
+        "tier": 1
+      }
+    ],
+    "weight": 2,
+    "variantCount": 2,
+    "bodyKey": "events:image.press_gaffe",
+    "choices": [
+      {
+        "labelKey": "events:image.press_gaffe.choice.1",
+        "effects": [
+          {
+            "op": "modify",
+            "stat": "reputation",
+            "delta": -2
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "evt.image.image_beat_1",
+    "systemId": "image",
+    "severity": "minor",
+    "when": [
+      {
+        "op": "reputation_tier_gte",
+        "tier": 1
+      }
+    ],
+    "weight": 1,
+    "variantCount": 1,
+    "bodyKey": "events:image.image_beat_1",
+    "choices": [
+      {
+        "labelKey": "events:image.image_beat_1.choice.1",
+        "effects": [
+          {
+            "op": "modify",
+            "stat": "reputation",
+            "delta": 2,
+            "narrateKey": "events:image.image_beat_1.narrate.1"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "evt.image.image_beat_2",
+    "systemId": "image",
+    "severity": "minor",
+    "when": [
+      {
+        "op": "reputation_tier_gte",
+        "tier": 1
+      }
+    ],
+    "weight": 1,
+    "variantCount": 1,
+    "bodyKey": "events:image.image_beat_2",
+    "choices": [
+      {
+        "labelKey": "events:image.image_beat_2.choice.1",
+        "effects": [
+          {
+            "op": "modify",
+            "stat": "reputation",
+            "delta": 2,
+            "narrateKey": "events:image.image_beat_2.narrate.1"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "evt.image.image_beat_3",
+    "systemId": "image",
+    "severity": "minor",
+    "when": [
+      {
+        "op": "reputation_tier_gte",
+        "tier": 1
+      }
+    ],
+    "weight": 1,
+    "variantCount": 1,
+    "bodyKey": "events:image.image_beat_3",
+    "choices": [
+      {
+        "labelKey": "events:image.image_beat_3.choice.1",
+        "effects": [
+          {
+            "op": "modify",
+            "stat": "reputation",
+            "delta": 2,
+            "narrateKey": "events:image.image_beat_3.narrate.1"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "evt.image.image_beat_4",
+    "systemId": "image",
+    "severity": "minor",
+    "when": [
+      {
+        "op": "reputation_tier_gte",
+        "tier": 1
+      }
+    ],
+    "weight": 1,
+    "variantCount": 1,
+    "bodyKey": "events:image.image_beat_4",
+    "choices": [
+      {
+        "labelKey": "events:image.image_beat_4.choice.1",
+        "effects": [
+          {
+            "op": "modify",
+            "stat": "reputation",
+            "delta": 2,
+            "narrateKey": "events:image.image_beat_4.narrate.1"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "evt.image.image_beat_5",
+    "systemId": "image",
+    "severity": "minor",
+    "when": [
+      {
+        "op": "reputation_tier_gte",
+        "tier": 1
+      }
+    ],
+    "weight": 1,
+    "variantCount": 1,
+    "bodyKey": "events:image.image_beat_5",
+    "choices": [
+      {
+        "labelKey": "events:image.image_beat_5.choice.1",
+        "effects": [
+          {
+            "op": "modify",
+            "stat": "reputation",
+            "delta": 2,
+            "narrateKey": "events:image.image_beat_5.narrate.1"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "evt.image.image_beat_6",
+    "systemId": "image",
+    "severity": "minor",
+    "when": [
+      {
+        "op": "reputation_tier_gte",
+        "tier": 1
+      }
+    ],
+    "weight": 1,
+    "variantCount": 1,
+    "bodyKey": "events:image.image_beat_6",
+    "choices": [
+      {
+        "labelKey": "events:image.image_beat_6.choice.1",
+        "effects": [
+          {
+            "op": "modify",
+            "stat": "reputation",
+            "delta": 2,
+            "narrateKey": "events:image.image_beat_6.narrate.1"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "evt.image.image_beat_7",
+    "systemId": "image",
+    "severity": "minor",
+    "when": [
+      {
+        "op": "reputation_tier_gte",
+        "tier": 1
+      }
+    ],
+    "weight": 1,
+    "variantCount": 1,
+    "bodyKey": "events:image.image_beat_7",
+    "choices": [
+      {
+        "labelKey": "events:image.image_beat_7.choice.1",
+        "effects": [
+          {
+            "op": "modify",
+            "stat": "reputation",
+            "delta": 2,
+            "narrateKey": "events:image.image_beat_7.narrate.1"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "evt.image.image_beat_8",
+    "systemId": "image",
+    "severity": "minor",
+    "when": [
+      {
+        "op": "reputation_tier_gte",
+        "tier": 1
+      }
+    ],
+    "weight": 1,
+    "variantCount": 1,
+    "bodyKey": "events:image.image_beat_8",
+    "choices": [
+      {
+        "labelKey": "events:image.image_beat_8.choice.1",
+        "effects": [
+          {
+            "op": "modify",
+            "stat": "reputation",
+            "delta": 2,
+            "narrateKey": "events:image.image_beat_8.narrate.1"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "evt.image.image_beat_9",
+    "systemId": "image",
+    "severity": "minor",
+    "when": [
+      {
+        "op": "reputation_tier_gte",
+        "tier": 1
+      }
+    ],
+    "weight": 1,
+    "variantCount": 1,
+    "bodyKey": "events:image.image_beat_9",
+    "choices": [
+      {
+        "labelKey": "events:image.image_beat_9.choice.1",
+        "effects": [
+          {
+            "op": "modify",
+            "stat": "reputation",
+            "delta": 2,
+            "narrateKey": "events:image.image_beat_9.narrate.1"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "evt.image.image_beat_10",
+    "systemId": "image",
+    "severity": "minor",
+    "when": [
+      {
+        "op": "reputation_tier_gte",
+        "tier": 1
+      }
+    ],
+    "weight": 1,
+    "variantCount": 1,
+    "bodyKey": "events:image.image_beat_10",
+    "choices": [
+      {
+        "labelKey": "events:image.image_beat_10.choice.1",
+        "effects": [
+          {
+            "op": "modify",
+            "stat": "reputation",
+            "delta": 2,
+            "narrateKey": "events:image.image_beat_10.narrate.1"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "evt.image.image_beat_11",
+    "systemId": "image",
+    "severity": "minor",
+    "when": [
+      {
+        "op": "reputation_tier_gte",
+        "tier": 1
+      }
+    ],
+    "weight": 1,
+    "variantCount": 1,
+    "bodyKey": "events:image.image_beat_11",
+    "choices": [
+      {
+        "labelKey": "events:image.image_beat_11.choice.1",
+        "effects": [
+          {
+            "op": "modify",
+            "stat": "reputation",
+            "delta": 2,
+            "narrateKey": "events:image.image_beat_11.narrate.1"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "evt.image.image_beat_12",
+    "systemId": "image",
+    "severity": "minor",
+    "when": [
+      {
+        "op": "reputation_tier_gte",
+        "tier": 1
+      }
+    ],
+    "weight": 1,
+    "variantCount": 1,
+    "bodyKey": "events:image.image_beat_12",
+    "choices": [
+      {
+        "labelKey": "events:image.image_beat_12.choice.1",
+        "effects": [
+          {
+            "op": "modify",
+            "stat": "reputation",
+            "delta": 2,
+            "narrateKey": "events:image.image_beat_12.narrate.1"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "evt.image.image_beat_13",
+    "systemId": "image",
+    "severity": "minor",
+    "when": [
+      {
+        "op": "reputation_tier_gte",
+        "tier": 1
+      }
+    ],
+    "weight": 1,
+    "variantCount": 1,
+    "bodyKey": "events:image.image_beat_13",
+    "choices": [
+      {
+        "labelKey": "events:image.image_beat_13.choice.1",
+        "effects": [
+          {
+            "op": "modify",
+            "stat": "reputation",
+            "delta": 2,
+            "narrateKey": "events:image.image_beat_13.narrate.1"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "evt.image.image_beat_14",
+    "systemId": "image",
+    "severity": "minor",
+    "when": [
+      {
+        "op": "reputation_tier_gte",
+        "tier": 1
+      }
+    ],
+    "weight": 1,
+    "variantCount": 1,
+    "bodyKey": "events:image.image_beat_14",
+    "choices": [
+      {
+        "labelKey": "events:image.image_beat_14.choice.1",
+        "effects": [
+          {
+            "op": "modify",
+            "stat": "reputation",
+            "delta": 2,
+            "narrateKey": "events:image.image_beat_14.narrate.1"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "evt.image.image_beat_15",
+    "systemId": "image",
+    "severity": "minor",
+    "when": [
+      {
+        "op": "reputation_tier_gte",
+        "tier": 1
+      }
+    ],
+    "weight": 1,
+    "variantCount": 1,
+    "bodyKey": "events:image.image_beat_15",
+    "choices": [
+      {
+        "labelKey": "events:image.image_beat_15.choice.1",
+        "effects": [
+          {
+            "op": "modify",
+            "stat": "reputation",
+            "delta": 2,
+            "narrateKey": "events:image.image_beat_15.narrate.1"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "evt.image.image_beat_16",
+    "systemId": "image",
+    "severity": "minor",
+    "when": [
+      {
+        "op": "reputation_tier_gte",
+        "tier": 1
+      }
+    ],
+    "weight": 1,
+    "variantCount": 1,
+    "bodyKey": "events:image.image_beat_16",
+    "choices": [
+      {
+        "labelKey": "events:image.image_beat_16.choice.1",
+        "effects": [
+          {
+            "op": "modify",
+            "stat": "reputation",
+            "delta": 2,
+            "narrateKey": "events:image.image_beat_16.narrate.1"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "evt.image.image_beat_17",
+    "systemId": "image",
+    "severity": "minor",
+    "when": [
+      {
+        "op": "reputation_tier_gte",
+        "tier": 1
+      }
+    ],
+    "weight": 1,
+    "variantCount": 1,
+    "bodyKey": "events:image.image_beat_17",
+    "choices": [
+      {
+        "labelKey": "events:image.image_beat_17.choice.1",
+        "effects": [
+          {
+            "op": "modify",
+            "stat": "reputation",
+            "delta": 2,
+            "narrateKey": "events:image.image_beat_17.narrate.1"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "evt.image.image_beat_18",
+    "systemId": "image",
+    "severity": "minor",
+    "when": [
+      {
+        "op": "reputation_tier_gte",
+        "tier": 1
+      }
+    ],
+    "weight": 1,
+    "variantCount": 1,
+    "bodyKey": "events:image.image_beat_18",
+    "choices": [
+      {
+        "labelKey": "events:image.image_beat_18.choice.1",
+        "effects": [
+          {
+            "op": "modify",
+            "stat": "reputation",
+            "delta": 2,
+            "narrateKey": "events:image.image_beat_18.narrate.1"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "evt.image.image_beat_19",
+    "systemId": "image",
+    "severity": "minor",
+    "when": [
+      {
+        "op": "reputation_tier_gte",
+        "tier": 1
+      }
+    ],
+    "weight": 1,
+    "variantCount": 1,
+    "bodyKey": "events:image.image_beat_19",
+    "choices": [
+      {
+        "labelKey": "events:image.image_beat_19.choice.1",
+        "effects": [
+          {
+            "op": "modify",
+            "stat": "reputation",
+            "delta": 2,
+            "narrateKey": "events:image.image_beat_19.narrate.1"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "evt.image.image_beat_20",
+    "systemId": "image",
+    "severity": "minor",
+    "when": [
+      {
+        "op": "reputation_tier_gte",
+        "tier": 1
+      }
+    ],
+    "weight": 1,
+    "variantCount": 1,
+    "bodyKey": "events:image.image_beat_20",
+    "choices": [
+      {
+        "labelKey": "events:image.image_beat_20.choice.1",
+        "effects": [
+          {
+            "op": "modify",
+            "stat": "reputation",
+            "delta": 2,
+            "narrateKey": "events:image.image_beat_20.narrate.1"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "evt.image.image_beat_21",
+    "systemId": "image",
+    "severity": "minor",
+    "when": [
+      {
+        "op": "reputation_tier_gte",
+        "tier": 1
+      }
+    ],
+    "weight": 1,
+    "variantCount": 1,
+    "bodyKey": "events:image.image_beat_21",
+    "choices": [
+      {
+        "labelKey": "events:image.image_beat_21.choice.1",
+        "effects": [
+          {
+            "op": "modify",
+            "stat": "reputation",
+            "delta": 2,
+            "narrateKey": "events:image.image_beat_21.narrate.1"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "evt.image.image_beat_22",
+    "systemId": "image",
+    "severity": "minor",
+    "when": [
+      {
+        "op": "reputation_tier_gte",
+        "tier": 1
+      }
+    ],
+    "weight": 1,
+    "variantCount": 1,
+    "bodyKey": "events:image.image_beat_22",
+    "choices": [
+      {
+        "labelKey": "events:image.image_beat_22.choice.1",
+        "effects": [
+          {
+            "op": "modify",
+            "stat": "reputation",
+            "delta": 2,
+            "narrateKey": "events:image.image_beat_22.narrate.1"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "evt.image.image_beat_23",
+    "systemId": "image",
+    "severity": "minor",
+    "when": [
+      {
+        "op": "reputation_tier_gte",
+        "tier": 1
+      }
+    ],
+    "weight": 1,
+    "variantCount": 1,
+    "bodyKey": "events:image.image_beat_23",
+    "choices": [
+      {
+        "labelKey": "events:image.image_beat_23.choice.1",
+        "effects": [
+          {
+            "op": "modify",
+            "stat": "reputation",
+            "delta": 2,
+            "narrateKey": "events:image.image_beat_23.narrate.1"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "evt.image.image_beat_24",
+    "systemId": "image",
+    "severity": "minor",
+    "when": [
+      {
+        "op": "reputation_tier_gte",
+        "tier": 1
+      }
+    ],
+    "weight": 1,
+    "variantCount": 1,
+    "bodyKey": "events:image.image_beat_24",
+    "choices": [
+      {
+        "labelKey": "events:image.image_beat_24.choice.1",
+        "effects": [
+          {
+            "op": "modify",
+            "stat": "reputation",
+            "delta": 2,
+            "narrateKey": "events:image.image_beat_24.narrate.1"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "evt.image.image_beat_25",
+    "systemId": "image",
+    "severity": "minor",
+    "when": [
+      {
+        "op": "reputation_tier_gte",
+        "tier": 1
+      }
+    ],
+    "weight": 1,
+    "variantCount": 1,
+    "bodyKey": "events:image.image_beat_25",
+    "choices": [
+      {
+        "labelKey": "events:image.image_beat_25.choice.1",
+        "effects": [
+          {
+            "op": "modify",
+            "stat": "reputation",
+            "delta": 2,
+            "narrateKey": "events:image.image_beat_25.narrate.1"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "evt.image.image_beat_26",
+    "systemId": "image",
+    "severity": "minor",
+    "when": [
+      {
+        "op": "reputation_tier_gte",
+        "tier": 1
+      }
+    ],
+    "weight": 1,
+    "variantCount": 1,
+    "bodyKey": "events:image.image_beat_26",
+    "choices": [
+      {
+        "labelKey": "events:image.image_beat_26.choice.1",
+        "effects": [
+          {
+            "op": "modify",
+            "stat": "reputation",
+            "delta": 2,
+            "narrateKey": "events:image.image_beat_26.narrate.1"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "evt.image.image_beat_27",
+    "systemId": "image",
+    "severity": "minor",
+    "when": [
+      {
+        "op": "reputation_tier_gte",
+        "tier": 1
+      }
+    ],
+    "weight": 1,
+    "variantCount": 1,
+    "bodyKey": "events:image.image_beat_27",
+    "choices": [
+      {
+        "labelKey": "events:image.image_beat_27.choice.1",
+        "effects": [
+          {
+            "op": "modify",
+            "stat": "reputation",
+            "delta": 2,
+            "narrateKey": "events:image.image_beat_27.narrate.1"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "evt.image.image_beat_28",
+    "systemId": "image",
+    "severity": "minor",
+    "when": [
+      {
+        "op": "reputation_tier_gte",
+        "tier": 1
+      }
+    ],
+    "weight": 1,
+    "variantCount": 1,
+    "bodyKey": "events:image.image_beat_28",
+    "choices": [
+      {
+        "labelKey": "events:image.image_beat_28.choice.1",
+        "effects": [
+          {
+            "op": "modify",
+            "stat": "reputation",
+            "delta": 2,
+            "narrateKey": "events:image.image_beat_28.narrate.1"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "evt.image.image_beat_29",
+    "systemId": "image",
+    "severity": "minor",
+    "when": [
+      {
+        "op": "reputation_tier_gte",
+        "tier": 1
+      }
+    ],
+    "weight": 1,
+    "variantCount": 1,
+    "bodyKey": "events:image.image_beat_29",
+    "choices": [
+      {
+        "labelKey": "events:image.image_beat_29.choice.1",
+        "effects": [
+          {
+            "op": "modify",
+            "stat": "reputation",
+            "delta": 2,
+            "narrateKey": "events:image.image_beat_29.narrate.1"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "evt.image.image_beat_30",
+    "systemId": "image",
+    "severity": "minor",
+    "when": [
+      {
+        "op": "reputation_tier_gte",
+        "tier": 1
+      }
+    ],
+    "weight": 1,
+    "variantCount": 1,
+    "bodyKey": "events:image.image_beat_30",
+    "choices": [
+      {
+        "labelKey": "events:image.image_beat_30.choice.1",
+        "effects": [
+          {
+            "op": "modify",
+            "stat": "reputation",
+            "delta": 2,
+            "narrateKey": "events:image.image_beat_30.narrate.1"
+          }
+        ]
+      }
+    ]
+  }
+]

@@ -1,0 +1,1071 @@
+[
+  {
+    "id": "evt.health.lifestyle_party",
+    "systemId": "health",
+    "severity": "minor",
+    "when": [
+      {
+        "op": "age_between",
+        "min": 18,
+        "max": 35
+      }
+    ],
+    "weight": 3,
+    "variantCount": 3,
+    "bodyKey": "events:health.lifestyle_party",
+    "choices": [
+      {
+        "labelKey": "events:health.lifestyle_party.choice.1",
+        "effects": [
+          {
+            "op": "modify",
+            "stat": "mental",
+            "delta": 2
+          }
+        ]
+      },
+      {
+        "labelKey": "events:health.lifestyle_party.choice.2",
+        "effects": [
+          {
+            "op": "set_flag",
+            "flag": "partied_recently",
+            "value": true
+          },
+          {
+            "op": "adjust_proneness",
+            "delta": 0.02
+          },
+          {
+            "op": "modify",
+            "stat": "mental",
+            "delta": 3
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "evt.health.lifestyle_diet",
+    "systemId": "health",
+    "severity": "minor",
+    "when": [
+      {
+        "op": "age_between",
+        "min": 17,
+        "max": 40
+      }
+    ],
+    "weight": 2,
+    "variantCount": 2,
+    "bodyKey": "events:health.lifestyle_diet",
+    "choices": [
+      {
+        "labelKey": "events:health.lifestyle_diet.choice.1",
+        "effects": [
+          {
+            "op": "adjust_proneness",
+            "delta": -0.03
+          },
+          {
+            "op": "modify",
+            "stat": "mental",
+            "delta": 1
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "evt.health.lifestyle_sleep",
+    "systemId": "health",
+    "severity": "minor",
+    "when": [
+      {
+        "op": "age_between",
+        "min": 17,
+        "max": 40
+      }
+    ],
+    "weight": 2,
+    "variantCount": 2,
+    "bodyKey": "events:health.lifestyle_sleep",
+    "choices": [
+      {
+        "labelKey": "events:health.lifestyle_sleep.choice.1",
+        "effects": [
+          {
+            "op": "adjust_proneness",
+            "delta": -0.02
+          },
+          {
+            "op": "modify",
+            "stat": "mental",
+            "delta": 3,
+            "narrateKey": "events:health.lifestyle_sleep.narrate.1"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "evt.health.lifestyle_paparazzi",
+    "systemId": "health",
+    "severity": "minor",
+    "when": [
+      {
+        "op": "flag_set",
+        "flag": "partied_recently"
+      },
+      {
+        "op": "reputation_tier_gte",
+        "tier": 2
+      }
+    ],
+    "weight": 3,
+    "variantCount": 2,
+    "bodyKey": "events:health.lifestyle_paparazzi",
+    "choices": [
+      {
+        "labelKey": "events:health.lifestyle_paparazzi.choice.1",
+        "effects": [
+          {
+            "op": "modify",
+            "stat": "mental",
+            "delta": -2
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "evt.health.health_beat_1",
+    "systemId": "health",
+    "severity": "minor",
+    "when": [
+      {
+        "op": "age_between",
+        "min": 17,
+        "max": 42
+      }
+    ],
+    "weight": 1,
+    "variantCount": 1,
+    "bodyKey": "events:health.health_beat_1",
+    "choices": [
+      {
+        "labelKey": "events:health.health_beat_1.choice.1",
+        "effects": [
+          {
+            "op": "adjust_proneness",
+            "delta": -0.01
+          },
+          {
+            "op": "modify",
+            "stat": "mental",
+            "delta": 1
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "evt.health.health_beat_2",
+    "systemId": "health",
+    "severity": "minor",
+    "when": [
+      {
+        "op": "age_between",
+        "min": 17,
+        "max": 42
+      }
+    ],
+    "weight": 1,
+    "variantCount": 1,
+    "bodyKey": "events:health.health_beat_2",
+    "choices": [
+      {
+        "labelKey": "events:health.health_beat_2.choice.1",
+        "effects": [
+          {
+            "op": "adjust_proneness",
+            "delta": -0.01
+          },
+          {
+            "op": "modify",
+            "stat": "mental",
+            "delta": 1
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "evt.health.health_beat_3",
+    "systemId": "health",
+    "severity": "minor",
+    "when": [
+      {
+        "op": "age_between",
+        "min": 17,
+        "max": 42
+      }
+    ],
+    "weight": 1,
+    "variantCount": 1,
+    "bodyKey": "events:health.health_beat_3",
+    "choices": [
+      {
+        "labelKey": "events:health.health_beat_3.choice.1",
+        "effects": [
+          {
+            "op": "adjust_proneness",
+            "delta": -0.01
+          },
+          {
+            "op": "modify",
+            "stat": "mental",
+            "delta": 1
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "evt.health.health_beat_4",
+    "systemId": "health",
+    "severity": "minor",
+    "when": [
+      {
+        "op": "age_between",
+        "min": 17,
+        "max": 42
+      }
+    ],
+    "weight": 1,
+    "variantCount": 1,
+    "bodyKey": "events:health.health_beat_4",
+    "choices": [
+      {
+        "labelKey": "events:health.health_beat_4.choice.1",
+        "effects": [
+          {
+            "op": "adjust_proneness",
+            "delta": -0.01
+          },
+          {
+            "op": "modify",
+            "stat": "mental",
+            "delta": 1
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "evt.health.health_beat_5",
+    "systemId": "health",
+    "severity": "minor",
+    "when": [
+      {
+        "op": "age_between",
+        "min": 17,
+        "max": 42
+      }
+    ],
+    "weight": 1,
+    "variantCount": 1,
+    "bodyKey": "events:health.health_beat_5",
+    "choices": [
+      {
+        "labelKey": "events:health.health_beat_5.choice.1",
+        "effects": [
+          {
+            "op": "adjust_proneness",
+            "delta": -0.01
+          },
+          {
+            "op": "modify",
+            "stat": "mental",
+            "delta": 1
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "evt.health.health_beat_6",
+    "systemId": "health",
+    "severity": "minor",
+    "when": [
+      {
+        "op": "age_between",
+        "min": 17,
+        "max": 42
+      }
+    ],
+    "weight": 1,
+    "variantCount": 1,
+    "bodyKey": "events:health.health_beat_6",
+    "choices": [
+      {
+        "labelKey": "events:health.health_beat_6.choice.1",
+        "effects": [
+          {
+            "op": "adjust_proneness",
+            "delta": -0.01
+          },
+          {
+            "op": "modify",
+            "stat": "mental",
+            "delta": 1
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "evt.health.health_beat_7",
+    "systemId": "health",
+    "severity": "minor",
+    "when": [
+      {
+        "op": "age_between",
+        "min": 17,
+        "max": 42
+      }
+    ],
+    "weight": 1,
+    "variantCount": 1,
+    "bodyKey": "events:health.health_beat_7",
+    "choices": [
+      {
+        "labelKey": "events:health.health_beat_7.choice.1",
+        "effects": [
+          {
+            "op": "adjust_proneness",
+            "delta": -0.01
+          },
+          {
+            "op": "modify",
+            "stat": "mental",
+            "delta": 1
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "evt.health.health_beat_8",
+    "systemId": "health",
+    "severity": "minor",
+    "when": [
+      {
+        "op": "age_between",
+        "min": 17,
+        "max": 42
+      }
+    ],
+    "weight": 1,
+    "variantCount": 1,
+    "bodyKey": "events:health.health_beat_8",
+    "choices": [
+      {
+        "labelKey": "events:health.health_beat_8.choice.1",
+        "effects": [
+          {
+            "op": "adjust_proneness",
+            "delta": -0.01
+          },
+          {
+            "op": "modify",
+            "stat": "mental",
+            "delta": 1
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "evt.health.health_beat_9",
+    "systemId": "health",
+    "severity": "minor",
+    "when": [
+      {
+        "op": "age_between",
+        "min": 17,
+        "max": 42
+      }
+    ],
+    "weight": 1,
+    "variantCount": 1,
+    "bodyKey": "events:health.health_beat_9",
+    "choices": [
+      {
+        "labelKey": "events:health.health_beat_9.choice.1",
+        "effects": [
+          {
+            "op": "adjust_proneness",
+            "delta": -0.01
+          },
+          {
+            "op": "modify",
+            "stat": "mental",
+            "delta": 1
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "evt.health.health_beat_10",
+    "systemId": "health",
+    "severity": "minor",
+    "when": [
+      {
+        "op": "age_between",
+        "min": 17,
+        "max": 42
+      }
+    ],
+    "weight": 1,
+    "variantCount": 1,
+    "bodyKey": "events:health.health_beat_10",
+    "choices": [
+      {
+        "labelKey": "events:health.health_beat_10.choice.1",
+        "effects": [
+          {
+            "op": "adjust_proneness",
+            "delta": -0.01
+          },
+          {
+            "op": "modify",
+            "stat": "mental",
+            "delta": 1
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "evt.health.health_beat_11",
+    "systemId": "health",
+    "severity": "minor",
+    "when": [
+      {
+        "op": "age_between",
+        "min": 17,
+        "max": 42
+      }
+    ],
+    "weight": 1,
+    "variantCount": 1,
+    "bodyKey": "events:health.health_beat_11",
+    "choices": [
+      {
+        "labelKey": "events:health.health_beat_11.choice.1",
+        "effects": [
+          {
+            "op": "adjust_proneness",
+            "delta": -0.01
+          },
+          {
+            "op": "modify",
+            "stat": "mental",
+            "delta": 1
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "evt.health.health_beat_12",
+    "systemId": "health",
+    "severity": "minor",
+    "when": [
+      {
+        "op": "age_between",
+        "min": 17,
+        "max": 42
+      }
+    ],
+    "weight": 1,
+    "variantCount": 1,
+    "bodyKey": "events:health.health_beat_12",
+    "choices": [
+      {
+        "labelKey": "events:health.health_beat_12.choice.1",
+        "effects": [
+          {
+            "op": "adjust_proneness",
+            "delta": -0.01
+          },
+          {
+            "op": "modify",
+            "stat": "mental",
+            "delta": 1
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "evt.health.health_beat_13",
+    "systemId": "health",
+    "severity": "minor",
+    "when": [
+      {
+        "op": "age_between",
+        "min": 17,
+        "max": 42
+      }
+    ],
+    "weight": 1,
+    "variantCount": 1,
+    "bodyKey": "events:health.health_beat_13",
+    "choices": [
+      {
+        "labelKey": "events:health.health_beat_13.choice.1",
+        "effects": [
+          {
+            "op": "adjust_proneness",
+            "delta": -0.01
+          },
+          {
+            "op": "modify",
+            "stat": "mental",
+            "delta": 1
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "evt.health.health_beat_14",
+    "systemId": "health",
+    "severity": "minor",
+    "when": [
+      {
+        "op": "age_between",
+        "min": 17,
+        "max": 42
+      }
+    ],
+    "weight": 1,
+    "variantCount": 1,
+    "bodyKey": "events:health.health_beat_14",
+    "choices": [
+      {
+        "labelKey": "events:health.health_beat_14.choice.1",
+        "effects": [
+          {
+            "op": "adjust_proneness",
+            "delta": -0.01
+          },
+          {
+            "op": "modify",
+            "stat": "mental",
+            "delta": 1
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "evt.health.health_beat_15",
+    "systemId": "health",
+    "severity": "minor",
+    "when": [
+      {
+        "op": "age_between",
+        "min": 17,
+        "max": 42
+      }
+    ],
+    "weight": 1,
+    "variantCount": 1,
+    "bodyKey": "events:health.health_beat_15",
+    "choices": [
+      {
+        "labelKey": "events:health.health_beat_15.choice.1",
+        "effects": [
+          {
+            "op": "adjust_proneness",
+            "delta": -0.01
+          },
+          {
+            "op": "modify",
+            "stat": "mental",
+            "delta": 1
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "evt.health.health_beat_16",
+    "systemId": "health",
+    "severity": "minor",
+    "when": [
+      {
+        "op": "age_between",
+        "min": 17,
+        "max": 42
+      }
+    ],
+    "weight": 1,
+    "variantCount": 1,
+    "bodyKey": "events:health.health_beat_16",
+    "choices": [
+      {
+        "labelKey": "events:health.health_beat_16.choice.1",
+        "effects": [
+          {
+            "op": "adjust_proneness",
+            "delta": -0.01
+          },
+          {
+            "op": "modify",
+            "stat": "mental",
+            "delta": 1
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "evt.health.health_beat_17",
+    "systemId": "health",
+    "severity": "minor",
+    "when": [
+      {
+        "op": "age_between",
+        "min": 17,
+        "max": 42
+      }
+    ],
+    "weight": 1,
+    "variantCount": 1,
+    "bodyKey": "events:health.health_beat_17",
+    "choices": [
+      {
+        "labelKey": "events:health.health_beat_17.choice.1",
+        "effects": [
+          {
+            "op": "adjust_proneness",
+            "delta": -0.01
+          },
+          {
+            "op": "modify",
+            "stat": "mental",
+            "delta": 1
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "evt.health.health_beat_18",
+    "systemId": "health",
+    "severity": "minor",
+    "when": [
+      {
+        "op": "age_between",
+        "min": 17,
+        "max": 42
+      }
+    ],
+    "weight": 1,
+    "variantCount": 1,
+    "bodyKey": "events:health.health_beat_18",
+    "choices": [
+      {
+        "labelKey": "events:health.health_beat_18.choice.1",
+        "effects": [
+          {
+            "op": "adjust_proneness",
+            "delta": -0.01
+          },
+          {
+            "op": "modify",
+            "stat": "mental",
+            "delta": 1
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "evt.health.health_beat_19",
+    "systemId": "health",
+    "severity": "minor",
+    "when": [
+      {
+        "op": "age_between",
+        "min": 17,
+        "max": 42
+      }
+    ],
+    "weight": 1,
+    "variantCount": 1,
+    "bodyKey": "events:health.health_beat_19",
+    "choices": [
+      {
+        "labelKey": "events:health.health_beat_19.choice.1",
+        "effects": [
+          {
+            "op": "adjust_proneness",
+            "delta": -0.01
+          },
+          {
+            "op": "modify",
+            "stat": "mental",
+            "delta": 1
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "evt.health.health_beat_20",
+    "systemId": "health",
+    "severity": "minor",
+    "when": [
+      {
+        "op": "age_between",
+        "min": 17,
+        "max": 42
+      }
+    ],
+    "weight": 1,
+    "variantCount": 1,
+    "bodyKey": "events:health.health_beat_20",
+    "choices": [
+      {
+        "labelKey": "events:health.health_beat_20.choice.1",
+        "effects": [
+          {
+            "op": "adjust_proneness",
+            "delta": -0.01
+          },
+          {
+            "op": "modify",
+            "stat": "mental",
+            "delta": 1
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "evt.health.health_beat_21",
+    "systemId": "health",
+    "severity": "minor",
+    "when": [
+      {
+        "op": "age_between",
+        "min": 17,
+        "max": 42
+      }
+    ],
+    "weight": 1,
+    "variantCount": 1,
+    "bodyKey": "events:health.health_beat_21",
+    "choices": [
+      {
+        "labelKey": "events:health.health_beat_21.choice.1",
+        "effects": [
+          {
+            "op": "adjust_proneness",
+            "delta": -0.01
+          },
+          {
+            "op": "modify",
+            "stat": "mental",
+            "delta": 1
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "evt.health.health_beat_22",
+    "systemId": "health",
+    "severity": "minor",
+    "when": [
+      {
+        "op": "age_between",
+        "min": 17,
+        "max": 42
+      }
+    ],
+    "weight": 1,
+    "variantCount": 1,
+    "bodyKey": "events:health.health_beat_22",
+    "choices": [
+      {
+        "labelKey": "events:health.health_beat_22.choice.1",
+        "effects": [
+          {
+            "op": "adjust_proneness",
+            "delta": -0.01
+          },
+          {
+            "op": "modify",
+            "stat": "mental",
+            "delta": 1
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "evt.health.health_beat_23",
+    "systemId": "health",
+    "severity": "minor",
+    "when": [
+      {
+        "op": "age_between",
+        "min": 17,
+        "max": 42
+      }
+    ],
+    "weight": 1,
+    "variantCount": 1,
+    "bodyKey": "events:health.health_beat_23",
+    "choices": [
+      {
+        "labelKey": "events:health.health_beat_23.choice.1",
+        "effects": [
+          {
+            "op": "adjust_proneness",
+            "delta": -0.01
+          },
+          {
+            "op": "modify",
+            "stat": "mental",
+            "delta": 1
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "evt.health.health_beat_24",
+    "systemId": "health",
+    "severity": "minor",
+    "when": [
+      {
+        "op": "age_between",
+        "min": 17,
+        "max": 42
+      }
+    ],
+    "weight": 1,
+    "variantCount": 1,
+    "bodyKey": "events:health.health_beat_24",
+    "choices": [
+      {
+        "labelKey": "events:health.health_beat_24.choice.1",
+        "effects": [
+          {
+            "op": "adjust_proneness",
+            "delta": -0.01
+          },
+          {
+            "op": "modify",
+            "stat": "mental",
+            "delta": 1
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "evt.health.health_beat_25",
+    "systemId": "health",
+    "severity": "minor",
+    "when": [
+      {
+        "op": "age_between",
+        "min": 17,
+        "max": 42
+      }
+    ],
+    "weight": 1,
+    "variantCount": 1,
+    "bodyKey": "events:health.health_beat_25",
+    "choices": [
+      {
+        "labelKey": "events:health.health_beat_25.choice.1",
+        "effects": [
+          {
+            "op": "adjust_proneness",
+            "delta": -0.01
+          },
+          {
+            "op": "modify",
+            "stat": "mental",
+            "delta": 1
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "evt.health.health_beat_26",
+    "systemId": "health",
+    "severity": "minor",
+    "when": [
+      {
+        "op": "age_between",
+        "min": 17,
+        "max": 42
+      }
+    ],
+    "weight": 1,
+    "variantCount": 1,
+    "bodyKey": "events:health.health_beat_26",
+    "choices": [
+      {
+        "labelKey": "events:health.health_beat_26.choice.1",
+        "effects": [
+          {
+            "op": "adjust_proneness",
+            "delta": -0.01
+          },
+          {
+            "op": "modify",
+            "stat": "mental",
+            "delta": 1
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "evt.health.health_beat_27",
+    "systemId": "health",
+    "severity": "minor",
+    "when": [
+      {
+        "op": "age_between",
+        "min": 17,
+        "max": 42
+      }
+    ],
+    "weight": 1,
+    "variantCount": 1,
+    "bodyKey": "events:health.health_beat_27",
+    "choices": [
+      {
+        "labelKey": "events:health.health_beat_27.choice.1",
+        "effects": [
+          {
+            "op": "adjust_proneness",
+            "delta": -0.01
+          },
+          {
+            "op": "modify",
+            "stat": "mental",
+            "delta": 1
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "evt.health.health_beat_28",
+    "systemId": "health",
+    "severity": "minor",
+    "when": [
+      {
+        "op": "age_between",
+        "min": 17,
+        "max": 42
+      }
+    ],
+    "weight": 1,
+    "variantCount": 1,
+    "bodyKey": "events:health.health_beat_28",
+    "choices": [
+      {
+        "labelKey": "events:health.health_beat_28.choice.1",
+        "effects": [
+          {
+            "op": "adjust_proneness",
+            "delta": -0.01
+          },
+          {
+            "op": "modify",
+            "stat": "mental",
+            "delta": 1
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "evt.health.health_beat_29",
+    "systemId": "health",
+    "severity": "minor",
+    "when": [
+      {
+        "op": "age_between",
+        "min": 17,
+        "max": 42
+      }
+    ],
+    "weight": 1,
+    "variantCount": 1,
+    "bodyKey": "events:health.health_beat_29",
+    "choices": [
+      {
+        "labelKey": "events:health.health_beat_29.choice.1",
+        "effects": [
+          {
+            "op": "adjust_proneness",
+            "delta": -0.01
+          },
+          {
+            "op": "modify",
+            "stat": "mental",
+            "delta": 1
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "evt.health.health_beat_30",
+    "systemId": "health",
+    "severity": "minor",
+    "when": [
+      {
+        "op": "age_between",
+        "min": 17,
+        "max": 42
+      }
+    ],
+    "weight": 1,
+    "variantCount": 1,
+    "bodyKey": "events:health.health_beat_30",
+    "choices": [
+      {
+        "labelKey": "events:health.health_beat_30.choice.1",
+        "effects": [
+          {
+            "op": "adjust_proneness",
+            "delta": -0.01
+          },
+          {
+            "op": "modify",
+            "stat": "mental",
+            "delta": 1
+          }
+        ]
+      }
+    ]
+  }
+]

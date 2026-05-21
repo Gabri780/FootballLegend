@@ -131,3 +131,35 @@ Do NOT widen the invariant tolerance to hide a real imbalance — the Phase-1
 smoke set deliberately does NOT assert on point totals (that is Phase-2
 INFRA-05's job), so a single-seed off-by-one is observed in the CSV, not
 enforced, until Phase 2.
+
+## Phase-3 life sweep (CD-06 — SC2 ruin reachability + SC4 injury sanity)
+
+After the football season sweep, `run.ts` runs a **multi-seed life sweep**: for
+16 deterministic seeds it drives `runLifeBeat` over `--years` seasons (~10 monthly
+life beats per season, the D-01 MONTHLY clock), threading the shipped event corpus
++ the monthly ledger (`settleMonth`), and asserts three LIFE invariants:
+
+- **L1 — ruin REACHABLE-but-not-ubiquitous (SC2 / Pitfall 3).** At least one seed
+  must reach `netWorth <= 0` (ruin is a real risk via the lavish-burn / divorce /
+  investment chains) AND the ruined-seed fraction must stay below
+  `RUIN_MAX_FRACTION` (most careers stay solvent). The sweep splits seeds into a
+  RECKLESS quarter (modest wage + lavish lifestyle + high-jealousy partner + the
+  riskier major-event choice) and a PRUDENT majority (top wage + normal lifestyle +
+  the safe choice). Tune the **03-03 constants** (`LIFESTYLE_BURN`,
+  `TAX_RATE_BY_COUNTRY`, the divorce/investment magnitudes in the event corpus),
+  never the algorithm, until both bounds hold.
+- **L2 — no NaN / OOB meters.** Every beat asserts reputation ∈ [0,100],
+  mental ∈ [0,100], proneness ∈ [0,1], and a finite netWorth (which CAN be
+  negative — ruin).
+- **L3 — plausible injury rate (SC4).** A bounded fraction of player-seasons carry
+  an injury (the harness models recovery as ~4 matchdays elapsed per life beat, so
+  an injury is a bounded absence, not a permanent state). Outside
+  `[INJURY_RATE_MIN, INJURY_RATE_MAX]` throws.
+
+Observed (2026-05): `harness:long` (30y) ruin 31% / injury 24%; `harness:smoke`
+(5y) ruin 44% / injury 56% — both within bounds (the shorter smoke sweep gives
+injuries less time to heal across the fewer seasons, so its rate sits higher).
+
+The life sweep imports `src/domain/` + the pure `tools/content-validate/loadEvents`
+helper ONLY — never stores/ui/persistence-runtime (the same headless boundary the
+football sweep preserves).

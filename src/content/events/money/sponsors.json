@@ -1,0 +1,127 @@
+[
+  {
+    "id": "evt.money.sponsor_boot_deal",
+    "systemId": "money",
+    "severity": "major",
+    "when": [
+      {
+        "op": "reputation_tier_gte",
+        "tier": 2
+      }
+    ],
+    "weight": 3,
+    "variantCount": 2,
+    "bodyKey": "events:money.sponsor_boot_deal",
+    "choices": [
+      {
+        "labelKey": "events:money.sponsor_boot_deal.choice.1",
+        "effects": [
+          {
+            "op": "grant_entity",
+            "kind": "sponsor"
+          },
+          {
+            "op": "modify",
+            "stat": "netWorth",
+            "delta": 800000,
+            "narrateKey": "events:money.sponsor_boot_deal.narrate.1"
+          }
+        ]
+      },
+      {
+        "labelKey": "events:money.sponsor_boot_deal.choice.2",
+        "effects": [
+          {
+            "op": "modify",
+            "stat": "reputation",
+            "delta": 1
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "evt.money.sponsor_renewal",
+    "systemId": "money",
+    "severity": "minor",
+    "when": [
+      {
+        "op": "has_sponsor_tier",
+        "tier": 1
+      }
+    ],
+    "weight": 2,
+    "variantCount": 2,
+    "bodyKey": "events:money.sponsor_renewal",
+    "choices": [
+      {
+        "labelKey": "events:money.sponsor_renewal.choice.1",
+        "effects": [
+          {
+            "op": "modify",
+            "stat": "netWorth",
+            "delta": 200000,
+            "narrateKey": "events:money.sponsor_renewal.narrate.1"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "evt.money.sponsor_termination",
+    "systemId": "money",
+    "severity": "major",
+    "when": [
+      {
+        "op": "has_sponsor_tier",
+        "tier": 1
+      },
+      {
+        "op": "stat_lt",
+        "stat": "reputation",
+        "value": 35
+      }
+    ],
+    "weight": 3,
+    "variantCount": 2,
+    "bodyKey": "events:money.sponsor_termination",
+    "choices": [
+      {
+        "labelKey": "events:money.sponsor_termination.choice.1",
+        "effects": [
+          {
+            "op": "terminate_sponsors",
+            "narrateKey": "events:money.sponsor_termination.narrate.1"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "evt.money.sponsor_appearance",
+    "systemId": "money",
+    "severity": "minor",
+    "when": [
+      {
+        "op": "has_sponsor_tier",
+        "tier": 2
+      }
+    ],
+    "weight": 2,
+    "variantCount": 2,
+    "bodyKey": "events:money.sponsor_appearance",
+    "choices": [
+      {
+        "labelKey": "events:money.sponsor_appearance.choice.1",
+        "effects": [
+          {
+            "op": "modify",
+            "stat": "netWorth",
+            "delta": 80000,
+            "narrateKey": "events:money.sponsor_appearance.narrate.1"
+          }
+        ]
+      }
+    ]
+  }
+]

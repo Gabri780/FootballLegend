@@ -1,0 +1,149 @@
+[
+  {
+    "id": "evt.money.investment_pitch",
+    "systemId": "money",
+    "severity": "major",
+    "when": [
+      {
+        "op": "stat_gte",
+        "stat": "netWorth",
+        "value": 1000000
+      }
+    ],
+    "weight": 3,
+    "variantCount": 2,
+    "bodyKey": "events:money.investment_pitch",
+    "choices": [
+      {
+        "labelKey": "events:money.investment_pitch.choice.1",
+        "effects": [
+          {
+            "op": "grant_entity",
+            "kind": "investment"
+          },
+          {
+            "op": "modify",
+            "stat": "netWorth",
+            "delta": -500000,
+            "narrateKey": "events:money.investment_pitch.narrate.1"
+          }
+        ]
+      },
+      {
+        "labelKey": "events:money.investment_pitch.choice.2",
+        "effects": [
+          {
+            "op": "modify",
+            "stat": "mental",
+            "delta": 1
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "evt.money.investment_payoff",
+    "systemId": "money",
+    "severity": "minor",
+    "when": [
+      {
+        "op": "flag_set",
+        "flag": "granted_investment"
+      }
+    ],
+    "weight": 2,
+    "variantCount": 2,
+    "bodyKey": "events:money.investment_payoff",
+    "choices": [
+      {
+        "labelKey": "events:money.investment_payoff.choice.1",
+        "effects": [
+          {
+            "op": "modify",
+            "stat": "netWorth",
+            "delta": 900000,
+            "narrateKey": "events:money.investment_payoff.narrate.1"
+          },
+          {
+            "op": "clear_flag",
+            "flag": "granted_investment"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "evt.money.investment_loss",
+    "systemId": "money",
+    "severity": "major",
+    "when": [
+      {
+        "op": "flag_set",
+        "flag": "granted_investment"
+      }
+    ],
+    "weight": 2,
+    "variantCount": 2,
+    "bodyKey": "events:money.investment_loss",
+    "choices": [
+      {
+        "labelKey": "events:money.investment_loss.choice.1",
+        "effects": [
+          {
+            "op": "modify",
+            "stat": "netWorth",
+            "delta": -700000,
+            "narrateKey": "events:money.investment_loss.narrate.1"
+          },
+          {
+            "op": "clear_flag",
+            "flag": "granted_investment"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "evt.money.investment_scam",
+    "systemId": "money",
+    "severity": "major",
+    "when": [
+      {
+        "op": "stat_gte",
+        "stat": "netWorth",
+        "value": 3000000
+      }
+    ],
+    "weight": 1,
+    "variantCount": 1,
+    "bodyKey": "events:money.investment_scam",
+    "choices": [
+      {
+        "labelKey": "events:money.investment_scam.choice.1",
+        "effects": [
+          {
+            "op": "modify",
+            "stat": "mental",
+            "delta": 2
+          }
+        ]
+      },
+      {
+        "labelKey": "events:money.investment_scam.choice.2",
+        "effects": [
+          {
+            "op": "modify",
+            "stat": "netWorth",
+            "delta": -2500000,
+            "narrateKey": "events:money.investment_scam.narrate.2"
+          },
+          {
+            "op": "modify",
+            "stat": "mental",
+            "delta": -8
+          }
+        ]
+      }
+    ]
+  }
+]

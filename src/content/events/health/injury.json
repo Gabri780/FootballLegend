@@ -1,0 +1,131 @@
+[
+  {
+    "id": "evt.health.injury_training",
+    "systemId": "health",
+    "severity": "major",
+    "when": [
+      {
+        "op": "age_between",
+        "min": 17,
+        "max": 40
+      },
+      {
+        "op": "flag_unset",
+        "flag": "currently_injured"
+      }
+    ],
+    "weight": 2,
+    "variantCount": 2,
+    "bodyKey": "events:health.injury_training",
+    "choices": [
+      {
+        "labelKey": "events:health.injury_training.choice.1",
+        "effects": [
+          {
+            "op": "apply_injury",
+            "severity": "minor"
+          },
+          {
+            "op": "set_flag",
+            "flag": "currently_injured",
+            "value": true
+          },
+          {
+            "op": "modify",
+            "stat": "mental",
+            "delta": -3,
+            "narrateKey": "events:health.injury_training.narrate.1"
+          }
+        ]
+      },
+      {
+        "labelKey": "events:health.injury_training.choice.2",
+        "effects": [
+          {
+            "op": "apply_injury",
+            "severity": "moderate"
+          },
+          {
+            "op": "set_flag",
+            "flag": "currently_injured",
+            "value": true
+          },
+          {
+            "op": "adjust_proneness",
+            "delta": 0.05
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "evt.health.injury_match",
+    "systemId": "health",
+    "severity": "major",
+    "when": [
+      {
+        "op": "age_between",
+        "min": 17,
+        "max": 40
+      },
+      {
+        "op": "flag_unset",
+        "flag": "currently_injured"
+      }
+    ],
+    "weight": 2,
+    "variantCount": 2,
+    "bodyKey": "events:health.injury_match",
+    "choices": [
+      {
+        "labelKey": "events:health.injury_match.choice.1",
+        "effects": [
+          {
+            "op": "apply_injury",
+            "severity": "serious"
+          },
+          {
+            "op": "set_flag",
+            "flag": "currently_injured",
+            "value": true
+          },
+          {
+            "op": "modify",
+            "stat": "mental",
+            "delta": -6
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "evt.health.injury_recovery",
+    "systemId": "health",
+    "severity": "minor",
+    "when": [
+      {
+        "op": "flag_set",
+        "flag": "currently_injured"
+      }
+    ],
+    "weight": 3,
+    "variantCount": 2,
+    "bodyKey": "events:health.injury_recovery",
+    "choices": [
+      {
+        "labelKey": "events:health.injury_recovery.choice.1",
+        "effects": [
+          {
+            "op": "modify",
+            "stat": "mental",
+            "delta": 2
+          },
+          {
+            "op": "clear_flag",
+            "flag": "currently_injured"
+          }
+        ]
+      }
+    ]
+  }
+]

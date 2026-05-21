@@ -1,0 +1,122 @@
+[
+  {
+    "id": "evt.image.beef_start",
+    "systemId": "image",
+    "severity": "major",
+    "when": [
+      {
+        "op": "reputation_tier_gte",
+        "tier": 2
+      },
+      {
+        "op": "flag_unset",
+        "flag": "beef_active"
+      }
+    ],
+    "weight": 2,
+    "variantCount": 2,
+    "bodyKey": "events:image.beef_start",
+    "choices": [
+      {
+        "labelKey": "events:image.beef_start.choice.1",
+        "effects": [
+          {
+            "op": "modify",
+            "stat": "reputation",
+            "delta": 2,
+            "narrateKey": "events:image.beef_start.narrate.1"
+          }
+        ]
+      },
+      {
+        "labelKey": "events:image.beef_start.choice.2",
+        "effects": [
+          {
+            "op": "start_arc",
+            "arc": "beef"
+          },
+          {
+            "op": "set_flag",
+            "flag": "beef_active",
+            "value": true
+          },
+          {
+            "op": "schedule_event",
+            "eventId": "evt.image.beef_escalate",
+            "inBeats": 2
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "evt.image.beef_escalate",
+    "systemId": "image",
+    "severity": "minor",
+    "when": [
+      {
+        "op": "has_beef"
+      }
+    ],
+    "weight": 3,
+    "variantCount": 2,
+    "bodyKey": "events:image.beef_escalate",
+    "choices": [
+      {
+        "labelKey": "events:image.beef_escalate.choice.1",
+        "effects": [
+          {
+            "op": "schedule_event",
+            "eventId": "evt.image.beef_cool",
+            "inBeats": 2
+          }
+        ]
+      },
+      {
+        "labelKey": "events:image.beef_escalate.choice.2",
+        "effects": [
+          {
+            "op": "modify",
+            "stat": "reputation",
+            "delta": -4,
+            "narrateKey": "events:image.beef_escalate.narrate.2"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "evt.image.beef_cool",
+    "systemId": "image",
+    "severity": "minor",
+    "when": [
+      {
+        "op": "has_beef"
+      }
+    ],
+    "weight": 2,
+    "variantCount": 2,
+    "bodyKey": "events:image.beef_cool",
+    "choices": [
+      {
+        "labelKey": "events:image.beef_cool.choice.1",
+        "effects": [
+          {
+            "op": "end_arc",
+            "arc": "beef"
+          },
+          {
+            "op": "clear_flag",
+            "flag": "beef_active"
+          },
+          {
+            "op": "modify",
+            "stat": "reputation",
+            "delta": 3,
+            "narrateKey": "events:image.beef_cool.narrate.1"
+          }
+        ]
+      }
+    ]
+  }
+]

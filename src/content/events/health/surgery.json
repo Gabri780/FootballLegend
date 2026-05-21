@@ -1,0 +1,80 @@
+[
+  {
+    "id": "evt.health.surgery_decision",
+    "systemId": "health",
+    "severity": "major",
+    "when": [
+      {
+        "op": "is_injured"
+      },
+      {
+        "op": "injury_severity",
+        "severity": "serious"
+      }
+    ],
+    "weight": 4,
+    "variantCount": 2,
+    "bodyKey": "events:health.surgery_decision",
+    "choices": [
+      {
+        "labelKey": "events:health.surgery_decision.choice.1",
+        "effects": [
+          {
+            "op": "modify",
+            "stat": "mental",
+            "delta": -4,
+            "narrateKey": "events:health.surgery_decision.narrate.1"
+          },
+          {
+            "op": "adjust_proneness",
+            "delta": -0.05
+          }
+        ]
+      },
+      {
+        "labelKey": "events:health.surgery_decision.choice.2",
+        "effects": [
+          {
+            "op": "adjust_proneness",
+            "delta": 0.08
+          },
+          {
+            "op": "modify",
+            "stat": "mental",
+            "delta": -2
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "evt.health.surgery_recovery",
+    "systemId": "health",
+    "severity": "minor",
+    "when": [
+      {
+        "op": "flag_set",
+        "flag": "currently_injured"
+      },
+      {
+        "op": "injury_severity",
+        "severity": "serious"
+      }
+    ],
+    "weight": 2,
+    "variantCount": 2,
+    "bodyKey": "events:health.surgery_recovery",
+    "choices": [
+      {
+        "labelKey": "events:health.surgery_recovery.choice.1",
+        "effects": [
+          {
+            "op": "modify",
+            "stat": "mental",
+            "delta": 3
+          }
+        ]
+      }
+    ]
+  }
+]

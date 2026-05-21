@@ -333,3 +333,112 @@ export function assertInvariants(args: AssertInvariantsArgs): void {
 export function ballonDorWinnerFromAwards(awards: Award[]): string {
   return awards.find((a) => a.kind === 'ballonDor')?.winnerId ?? '';
 }
+
+// ---------------------------------------------------------------------------
+// Phase-3 LIFE invariants (CD-06 — SC2 ruin reachability + SC4 injury sanity).
+//
+// The four-life-systems slice adds three balance oracles the harness asserts at
+// the END of a multi-seed life sweep (run.ts drives runLifeBeat per season over
+// 30y for each seed, accumulating into a LifeInvariantContext):
+//
+//   L1. Ruin REACHABLE-but-not-ubiquitous (SC2 / Pitfall 3). Over the multi-seed
+//       30y sweep, at LEAST one seed/path must drive netWorth <= 0 (ruin is a real
+//       risk via divorce/investment/lavish-burn chains) AND it must NOT be the norm
+//       (the ruined fraction stays below RUIN_MAX_FRACTION). The constants in
+//       03-03 (tax/burn/investment variance/divorce split) are the tuning knobs —
+//       tune the CONSTANTS, never the algorithm, until BOTH bounds hold.
+//   L2. No NaN / out-of-range on reputation [0,100], mental [0,100],
+//       proneness [0,1], and netWorth must be finite (it CAN be negative — ruin).
+//   L3. Plausible injury rate (SC4). A BOUNDED fraction of player-seasons carry an
+//       injury — not ~0% (the injury system never fires) and not ~100% (everyone is
+//       always hurt). Real top-flight squads see a meaningful-but-minority injury
+//       incidence per season.
+// ---------------------------------------------------------------------------
+
+/** L1 — ruin must be REACHABLE: at least one seed reaches netWorth <= 0. */
+export const RUIN_MIN_HITS = 1;
+/** L1 — ruin must NOT be ubiquitous: the ruined-seed fraction stays below this. */
+export const RUIN_MAX_FRACTION = 0.6;
+/** L3 — the plausible injury-incidence band over player-seasons (SC4). */
+export const INJURY_RATE_MIN = 0.02;
+export const INJURY_RATE_MAX = 0.85;
+
+/**
+ * The accumulator the life sweep threads across seeds + beats. run.ts creates one,
+ * updates it every beat (recordLifeBeat), and asserts the three life invariants at
+ * the end (assertLifeInvariants).
+ */
+export interface LifeInvariantContext {
+  /** Total seeds run in the life sweep. */
+  seeds: number;
+  /** Seeds whose netWorth went <= 0 at any point (ruin reachable count). */
+  ruinedSeeds: number;
+  /** Player-seasons observed (one per season per seed). */
+  playerSeasons: number;
+  /** Player-seasons that carried an injury at any beat that season. */
+  injuredPlayerSeasons: number;
+}
+
+export function createLifeInvariantContext(): LifeInvariantContext {
+  return { seeds: 0, ruinedSeeds: 0, playerSeasons: 0, injuredPlayerSeasons: 0 };
+}
+
+/** One observed life meter snapshot the harness validates each beat (L2). */
+export interface LifeMeters {
+  reputation: number;
+  mental: number;
+  proneness: number;
+  netWorth: number;
+}
+
+/**
+ * L2 — assert a single beat's meters are sane (no NaN / OOB). Throws an Error that
+ * names the failing meter + seed + beat so a CI failure points straight at it.
+ */
+export function assertLifeMeters(m: LifeMeters, seed: string, beat: number): void {
+  const inBand = (v: number, lo: number, hi: number) =>
+    typeof v === 'number' && !Number.isNaN(v) && v >= lo && v <= hi;
+  if (!inBand(m.reputation, 0, 100)) {
+    throw new Error(`Life meter OOB: reputation=${m.reputation} (seed ${seed}, beat ${beat})`);
+  }
+  if (!inBand(m.mental, 0, 100)) {
+    throw new Error(`Life meter OOB: mental=${m.mental} (seed ${seed}, beat ${beat})`);
+  }
+  if (!inBand(m.proneness, 0, 1)) {
+    throw new Error(`Life meter OOB: proneness=${m.proneness} (seed ${seed}, beat ${beat})`);
+  }
+  if (typeof m.netWorth !== 'number' || Number.isNaN(m.netWorth) || !Number.isFinite(m.netWorth)) {
+    throw new Error(`Life meter non-finite: netWorth=${m.netWorth} (seed ${seed}, beat ${beat})`);
+  }
+}
+
+/**
+ * Assert the three Phase-3 life invariants at the END of the multi-seed sweep.
+ * L2 is enforced per-beat via assertLifeMeters during the sweep; this final gate
+ * covers the cross-seed aggregates L1 (ruin reachable-but-rare) + L3 (injury rate).
+ */
+export function assertLifeInvariants(ctx: LifeInvariantContext): void {
+  // L1 — ruin reachable.
+  if (ctx.ruinedSeeds < RUIN_MIN_HITS) {
+    throw new Error(
+      `Ruin NOT reachable over ${ctx.seeds} seeds: ${ctx.ruinedSeeds} ruined (need >= ${RUIN_MIN_HITS}). ` +
+        `Tune 03-03 constants (burn/investment variance/divorce split) UP — ruin must be a real risk (SC2).`,
+    );
+  }
+  // L1 — ruin not ubiquitous.
+  const ruinFraction = ctx.seeds > 0 ? ctx.ruinedSeeds / ctx.seeds : 0;
+  if (ruinFraction >= RUIN_MAX_FRACTION) {
+    throw new Error(
+      `Ruin is UBIQUITOUS: ${ctx.ruinedSeeds}/${ctx.seeds} = ${(ruinFraction * 100).toFixed(0)}% ` +
+        `>= ${(RUIN_MAX_FRACTION * 100).toFixed(0)}%. Tune 03-03 constants DOWN — most careers should stay solvent (Pitfall 3).`,
+    );
+  }
+  // L3 — plausible injury rate.
+  const injuryRate = ctx.playerSeasons > 0 ? ctx.injuredPlayerSeasons / ctx.playerSeasons : 0;
+  if (injuryRate < INJURY_RATE_MIN || injuryRate > INJURY_RATE_MAX) {
+    throw new Error(
+      `Injury rate implausible: ${ctx.injuredPlayerSeasons}/${ctx.playerSeasons} = ` +
+        `${(injuryRate * 100).toFixed(1)}% outside [${(INJURY_RATE_MIN * 100).toFixed(0)}%,${(INJURY_RATE_MAX * 100).toFixed(0)}%] (SC4).`,
+    );
+  }
+}

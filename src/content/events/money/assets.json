@@ -1,0 +1,989 @@
+[
+  {
+    "id": "evt.money.asset_house",
+    "systemId": "money",
+    "severity": "major",
+    "when": [
+      {
+        "op": "stat_gte",
+        "stat": "netWorth",
+        "value": 2000000
+      }
+    ],
+    "weight": 2,
+    "variantCount": 2,
+    "bodyKey": "events:money.asset_house",
+    "choices": [
+      {
+        "labelKey": "events:money.asset_house.choice.1",
+        "effects": [
+          {
+            "op": "grant_entity",
+            "kind": "asset"
+          },
+          {
+            "op": "modify",
+            "stat": "netWorth",
+            "delta": -1800000,
+            "narrateKey": "events:money.asset_house.narrate.1"
+          }
+        ]
+      },
+      {
+        "labelKey": "events:money.asset_house.choice.2",
+        "effects": [
+          {
+            "op": "modify",
+            "stat": "netWorth",
+            "delta": 0
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "evt.money.asset_car",
+    "systemId": "money",
+    "severity": "minor",
+    "when": [
+      {
+        "op": "stat_gte",
+        "stat": "netWorth",
+        "value": 500000
+      }
+    ],
+    "weight": 2,
+    "variantCount": 2,
+    "bodyKey": "events:money.asset_car",
+    "choices": [
+      {
+        "labelKey": "events:money.asset_car.choice.1",
+        "effects": [
+          {
+            "op": "grant_entity",
+            "kind": "asset"
+          },
+          {
+            "op": "modify",
+            "stat": "netWorth",
+            "delta": -250000,
+            "narrateKey": "events:money.asset_car.narrate.1"
+          }
+        ]
+      },
+      {
+        "labelKey": "events:money.asset_car.choice.2",
+        "effects": [
+          {
+            "op": "modify",
+            "stat": "netWorth",
+            "delta": 0
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "evt.money.asset_upkeep",
+    "systemId": "money",
+    "severity": "minor",
+    "when": [
+      {
+        "op": "flag_set",
+        "flag": "granted_asset"
+      }
+    ],
+    "weight": 2,
+    "variantCount": 2,
+    "bodyKey": "events:money.asset_upkeep",
+    "choices": [
+      {
+        "labelKey": "events:money.asset_upkeep.choice.1",
+        "effects": [
+          {
+            "op": "modify",
+            "stat": "netWorth",
+            "delta": -60000,
+            "narrateKey": "events:money.asset_upkeep.narrate.1"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "evt.money.asset_sale",
+    "systemId": "money",
+    "severity": "minor",
+    "when": [
+      {
+        "op": "flag_set",
+        "flag": "granted_asset"
+      },
+      {
+        "op": "stat_lt",
+        "stat": "netWorth",
+        "value": 0
+      }
+    ],
+    "weight": 3,
+    "variantCount": 2,
+    "bodyKey": "events:money.asset_sale",
+    "choices": [
+      {
+        "labelKey": "events:money.asset_sale.choice.1",
+        "effects": [
+          {
+            "op": "modify",
+            "stat": "netWorth",
+            "delta": 600000,
+            "narrateKey": "events:money.asset_sale.narrate.1"
+          },
+          {
+            "op": "clear_flag",
+            "flag": "granted_asset"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "evt.money.money_beat_1",
+    "systemId": "money",
+    "severity": "minor",
+    "when": [
+      {
+        "op": "stat_gte",
+        "stat": "netWorth",
+        "value": 100000
+      }
+    ],
+    "weight": 1,
+    "variantCount": 1,
+    "bodyKey": "events:money.money_beat_1",
+    "choices": [
+      {
+        "labelKey": "events:money.money_beat_1.choice.1",
+        "effects": [
+          {
+            "op": "modify",
+            "stat": "netWorth",
+            "delta": 40000,
+            "narrateKey": "events:money.money_beat_1.narrate.1"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "evt.money.money_beat_2",
+    "systemId": "money",
+    "severity": "minor",
+    "when": [
+      {
+        "op": "stat_gte",
+        "stat": "netWorth",
+        "value": 100000
+      }
+    ],
+    "weight": 1,
+    "variantCount": 1,
+    "bodyKey": "events:money.money_beat_2",
+    "choices": [
+      {
+        "labelKey": "events:money.money_beat_2.choice.1",
+        "effects": [
+          {
+            "op": "modify",
+            "stat": "netWorth",
+            "delta": 40000,
+            "narrateKey": "events:money.money_beat_2.narrate.1"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "evt.money.money_beat_3",
+    "systemId": "money",
+    "severity": "minor",
+    "when": [
+      {
+        "op": "stat_gte",
+        "stat": "netWorth",
+        "value": 100000
+      }
+    ],
+    "weight": 1,
+    "variantCount": 1,
+    "bodyKey": "events:money.money_beat_3",
+    "choices": [
+      {
+        "labelKey": "events:money.money_beat_3.choice.1",
+        "effects": [
+          {
+            "op": "modify",
+            "stat": "netWorth",
+            "delta": 40000,
+            "narrateKey": "events:money.money_beat_3.narrate.1"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "evt.money.money_beat_4",
+    "systemId": "money",
+    "severity": "minor",
+    "when": [
+      {
+        "op": "stat_gte",
+        "stat": "netWorth",
+        "value": 100000
+      }
+    ],
+    "weight": 1,
+    "variantCount": 1,
+    "bodyKey": "events:money.money_beat_4",
+    "choices": [
+      {
+        "labelKey": "events:money.money_beat_4.choice.1",
+        "effects": [
+          {
+            "op": "modify",
+            "stat": "netWorth",
+            "delta": 40000,
+            "narrateKey": "events:money.money_beat_4.narrate.1"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "evt.money.money_beat_5",
+    "systemId": "money",
+    "severity": "minor",
+    "when": [
+      {
+        "op": "stat_gte",
+        "stat": "netWorth",
+        "value": 100000
+      }
+    ],
+    "weight": 1,
+    "variantCount": 1,
+    "bodyKey": "events:money.money_beat_5",
+    "choices": [
+      {
+        "labelKey": "events:money.money_beat_5.choice.1",
+        "effects": [
+          {
+            "op": "modify",
+            "stat": "netWorth",
+            "delta": 40000,
+            "narrateKey": "events:money.money_beat_5.narrate.1"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "evt.money.money_beat_6",
+    "systemId": "money",
+    "severity": "minor",
+    "when": [
+      {
+        "op": "stat_gte",
+        "stat": "netWorth",
+        "value": 100000
+      }
+    ],
+    "weight": 1,
+    "variantCount": 1,
+    "bodyKey": "events:money.money_beat_6",
+    "choices": [
+      {
+        "labelKey": "events:money.money_beat_6.choice.1",
+        "effects": [
+          {
+            "op": "modify",
+            "stat": "netWorth",
+            "delta": 40000,
+            "narrateKey": "events:money.money_beat_6.narrate.1"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "evt.money.money_beat_7",
+    "systemId": "money",
+    "severity": "minor",
+    "when": [
+      {
+        "op": "stat_gte",
+        "stat": "netWorth",
+        "value": 100000
+      }
+    ],
+    "weight": 1,
+    "variantCount": 1,
+    "bodyKey": "events:money.money_beat_7",
+    "choices": [
+      {
+        "labelKey": "events:money.money_beat_7.choice.1",
+        "effects": [
+          {
+            "op": "modify",
+            "stat": "netWorth",
+            "delta": 40000,
+            "narrateKey": "events:money.money_beat_7.narrate.1"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "evt.money.money_beat_8",
+    "systemId": "money",
+    "severity": "minor",
+    "when": [
+      {
+        "op": "stat_gte",
+        "stat": "netWorth",
+        "value": 100000
+      }
+    ],
+    "weight": 1,
+    "variantCount": 1,
+    "bodyKey": "events:money.money_beat_8",
+    "choices": [
+      {
+        "labelKey": "events:money.money_beat_8.choice.1",
+        "effects": [
+          {
+            "op": "modify",
+            "stat": "netWorth",
+            "delta": 40000,
+            "narrateKey": "events:money.money_beat_8.narrate.1"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "evt.money.money_beat_9",
+    "systemId": "money",
+    "severity": "minor",
+    "when": [
+      {
+        "op": "stat_gte",
+        "stat": "netWorth",
+        "value": 100000
+      }
+    ],
+    "weight": 1,
+    "variantCount": 1,
+    "bodyKey": "events:money.money_beat_9",
+    "choices": [
+      {
+        "labelKey": "events:money.money_beat_9.choice.1",
+        "effects": [
+          {
+            "op": "modify",
+            "stat": "netWorth",
+            "delta": 40000,
+            "narrateKey": "events:money.money_beat_9.narrate.1"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "evt.money.money_beat_10",
+    "systemId": "money",
+    "severity": "minor",
+    "when": [
+      {
+        "op": "stat_gte",
+        "stat": "netWorth",
+        "value": 100000
+      }
+    ],
+    "weight": 1,
+    "variantCount": 1,
+    "bodyKey": "events:money.money_beat_10",
+    "choices": [
+      {
+        "labelKey": "events:money.money_beat_10.choice.1",
+        "effects": [
+          {
+            "op": "modify",
+            "stat": "netWorth",
+            "delta": 40000,
+            "narrateKey": "events:money.money_beat_10.narrate.1"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "evt.money.money_beat_11",
+    "systemId": "money",
+    "severity": "minor",
+    "when": [
+      {
+        "op": "stat_gte",
+        "stat": "netWorth",
+        "value": 100000
+      }
+    ],
+    "weight": 1,
+    "variantCount": 1,
+    "bodyKey": "events:money.money_beat_11",
+    "choices": [
+      {
+        "labelKey": "events:money.money_beat_11.choice.1",
+        "effects": [
+          {
+            "op": "modify",
+            "stat": "netWorth",
+            "delta": 40000,
+            "narrateKey": "events:money.money_beat_11.narrate.1"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "evt.money.money_beat_12",
+    "systemId": "money",
+    "severity": "minor",
+    "when": [
+      {
+        "op": "stat_gte",
+        "stat": "netWorth",
+        "value": 100000
+      }
+    ],
+    "weight": 1,
+    "variantCount": 1,
+    "bodyKey": "events:money.money_beat_12",
+    "choices": [
+      {
+        "labelKey": "events:money.money_beat_12.choice.1",
+        "effects": [
+          {
+            "op": "modify",
+            "stat": "netWorth",
+            "delta": 40000,
+            "narrateKey": "events:money.money_beat_12.narrate.1"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "evt.money.money_beat_13",
+    "systemId": "money",
+    "severity": "minor",
+    "when": [
+      {
+        "op": "stat_gte",
+        "stat": "netWorth",
+        "value": 100000
+      }
+    ],
+    "weight": 1,
+    "variantCount": 1,
+    "bodyKey": "events:money.money_beat_13",
+    "choices": [
+      {
+        "labelKey": "events:money.money_beat_13.choice.1",
+        "effects": [
+          {
+            "op": "modify",
+            "stat": "netWorth",
+            "delta": 40000,
+            "narrateKey": "events:money.money_beat_13.narrate.1"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "evt.money.money_beat_14",
+    "systemId": "money",
+    "severity": "minor",
+    "when": [
+      {
+        "op": "stat_gte",
+        "stat": "netWorth",
+        "value": 100000
+      }
+    ],
+    "weight": 1,
+    "variantCount": 1,
+    "bodyKey": "events:money.money_beat_14",
+    "choices": [
+      {
+        "labelKey": "events:money.money_beat_14.choice.1",
+        "effects": [
+          {
+            "op": "modify",
+            "stat": "netWorth",
+            "delta": 40000,
+            "narrateKey": "events:money.money_beat_14.narrate.1"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "evt.money.money_beat_15",
+    "systemId": "money",
+    "severity": "minor",
+    "when": [
+      {
+        "op": "stat_gte",
+        "stat": "netWorth",
+        "value": 100000
+      }
+    ],
+    "weight": 1,
+    "variantCount": 1,
+    "bodyKey": "events:money.money_beat_15",
+    "choices": [
+      {
+        "labelKey": "events:money.money_beat_15.choice.1",
+        "effects": [
+          {
+            "op": "modify",
+            "stat": "netWorth",
+            "delta": 40000,
+            "narrateKey": "events:money.money_beat_15.narrate.1"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "evt.money.money_beat_16",
+    "systemId": "money",
+    "severity": "minor",
+    "when": [
+      {
+        "op": "stat_gte",
+        "stat": "netWorth",
+        "value": 100000
+      }
+    ],
+    "weight": 1,
+    "variantCount": 1,
+    "bodyKey": "events:money.money_beat_16",
+    "choices": [
+      {
+        "labelKey": "events:money.money_beat_16.choice.1",
+        "effects": [
+          {
+            "op": "modify",
+            "stat": "netWorth",
+            "delta": 40000,
+            "narrateKey": "events:money.money_beat_16.narrate.1"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "evt.money.money_beat_17",
+    "systemId": "money",
+    "severity": "minor",
+    "when": [
+      {
+        "op": "stat_gte",
+        "stat": "netWorth",
+        "value": 100000
+      }
+    ],
+    "weight": 1,
+    "variantCount": 1,
+    "bodyKey": "events:money.money_beat_17",
+    "choices": [
+      {
+        "labelKey": "events:money.money_beat_17.choice.1",
+        "effects": [
+          {
+            "op": "modify",
+            "stat": "netWorth",
+            "delta": 40000,
+            "narrateKey": "events:money.money_beat_17.narrate.1"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "evt.money.money_beat_18",
+    "systemId": "money",
+    "severity": "minor",
+    "when": [
+      {
+        "op": "stat_gte",
+        "stat": "netWorth",
+        "value": 100000
+      }
+    ],
+    "weight": 1,
+    "variantCount": 1,
+    "bodyKey": "events:money.money_beat_18",
+    "choices": [
+      {
+        "labelKey": "events:money.money_beat_18.choice.1",
+        "effects": [
+          {
+            "op": "modify",
+            "stat": "netWorth",
+            "delta": 40000,
+            "narrateKey": "events:money.money_beat_18.narrate.1"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "evt.money.money_beat_19",
+    "systemId": "money",
+    "severity": "minor",
+    "when": [
+      {
+        "op": "stat_gte",
+        "stat": "netWorth",
+        "value": 100000
+      }
+    ],
+    "weight": 1,
+    "variantCount": 1,
+    "bodyKey": "events:money.money_beat_19",
+    "choices": [
+      {
+        "labelKey": "events:money.money_beat_19.choice.1",
+        "effects": [
+          {
+            "op": "modify",
+            "stat": "netWorth",
+            "delta": 40000,
+            "narrateKey": "events:money.money_beat_19.narrate.1"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "evt.money.money_beat_20",
+    "systemId": "money",
+    "severity": "minor",
+    "when": [
+      {
+        "op": "stat_gte",
+        "stat": "netWorth",
+        "value": 100000
+      }
+    ],
+    "weight": 1,
+    "variantCount": 1,
+    "bodyKey": "events:money.money_beat_20",
+    "choices": [
+      {
+        "labelKey": "events:money.money_beat_20.choice.1",
+        "effects": [
+          {
+            "op": "modify",
+            "stat": "netWorth",
+            "delta": 40000,
+            "narrateKey": "events:money.money_beat_20.narrate.1"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "evt.money.money_beat_21",
+    "systemId": "money",
+    "severity": "minor",
+    "when": [
+      {
+        "op": "stat_gte",
+        "stat": "netWorth",
+        "value": 100000
+      }
+    ],
+    "weight": 1,
+    "variantCount": 1,
+    "bodyKey": "events:money.money_beat_21",
+    "choices": [
+      {
+        "labelKey": "events:money.money_beat_21.choice.1",
+        "effects": [
+          {
+            "op": "modify",
+            "stat": "netWorth",
+            "delta": 40000,
+            "narrateKey": "events:money.money_beat_21.narrate.1"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "evt.money.money_beat_22",
+    "systemId": "money",
+    "severity": "minor",
+    "when": [
+      {
+        "op": "stat_gte",
+        "stat": "netWorth",
+        "value": 100000
+      }
+    ],
+    "weight": 1,
+    "variantCount": 1,
+    "bodyKey": "events:money.money_beat_22",
+    "choices": [
+      {
+        "labelKey": "events:money.money_beat_22.choice.1",
+        "effects": [
+          {
+            "op": "modify",
+            "stat": "netWorth",
+            "delta": 40000,
+            "narrateKey": "events:money.money_beat_22.narrate.1"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "evt.money.money_beat_23",
+    "systemId": "money",
+    "severity": "minor",
+    "when": [
+      {
+        "op": "stat_gte",
+        "stat": "netWorth",
+        "value": 100000
+      }
+    ],
+    "weight": 1,
+    "variantCount": 1,
+    "bodyKey": "events:money.money_beat_23",
+    "choices": [
+      {
+        "labelKey": "events:money.money_beat_23.choice.1",
+        "effects": [
+          {
+            "op": "modify",
+            "stat": "netWorth",
+            "delta": 40000,
+            "narrateKey": "events:money.money_beat_23.narrate.1"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "evt.money.money_beat_24",
+    "systemId": "money",
+    "severity": "minor",
+    "when": [
+      {
+        "op": "stat_gte",
+        "stat": "netWorth",
+        "value": 100000
+      }
+    ],
+    "weight": 1,
+    "variantCount": 1,
+    "bodyKey": "events:money.money_beat_24",
+    "choices": [
+      {
+        "labelKey": "events:money.money_beat_24.choice.1",
+        "effects": [
+          {
+            "op": "modify",
+            "stat": "netWorth",
+            "delta": 40000,
+            "narrateKey": "events:money.money_beat_24.narrate.1"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "evt.money.money_beat_25",
+    "systemId": "money",
+    "severity": "minor",
+    "when": [
+      {
+        "op": "stat_gte",
+        "stat": "netWorth",
+        "value": 100000
+      }
+    ],
+    "weight": 1,
+    "variantCount": 1,
+    "bodyKey": "events:money.money_beat_25",
+    "choices": [
+      {
+        "labelKey": "events:money.money_beat_25.choice.1",
+        "effects": [
+          {
+            "op": "modify",
+            "stat": "netWorth",
+            "delta": 40000,
+            "narrateKey": "events:money.money_beat_25.narrate.1"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "evt.money.money_beat_26",
+    "systemId": "money",
+    "severity": "minor",
+    "when": [
+      {
+        "op": "stat_gte",
+        "stat": "netWorth",
+        "value": 100000
+      }
+    ],
+    "weight": 1,
+    "variantCount": 1,
+    "bodyKey": "events:money.money_beat_26",
+    "choices": [
+      {
+        "labelKey": "events:money.money_beat_26.choice.1",
+        "effects": [
+          {
+            "op": "modify",
+            "stat": "netWorth",
+            "delta": 40000,
+            "narrateKey": "events:money.money_beat_26.narrate.1"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "evt.money.money_beat_27",
+    "systemId": "money",
+    "severity": "minor",
+    "when": [
+      {
+        "op": "stat_gte",
+        "stat": "netWorth",
+        "value": 100000
+      }
+    ],
+    "weight": 1,
+    "variantCount": 1,
+    "bodyKey": "events:money.money_beat_27",
+    "choices": [
+      {
+        "labelKey": "events:money.money_beat_27.choice.1",
+        "effects": [
+          {
+            "op": "modify",
+            "stat": "netWorth",
+            "delta": 40000,
+            "narrateKey": "events:money.money_beat_27.narrate.1"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "evt.money.money_beat_28",
+    "systemId": "money",
+    "severity": "minor",
+    "when": [
+      {
+        "op": "stat_gte",
+        "stat": "netWorth",
+        "value": 100000
+      }
+    ],
+    "weight": 1,
+    "variantCount": 1,
+    "bodyKey": "events:money.money_beat_28",
+    "choices": [
+      {
+        "labelKey": "events:money.money_beat_28.choice.1",
+        "effects": [
+          {
+            "op": "modify",
+            "stat": "netWorth",
+            "delta": 40000,
+            "narrateKey": "events:money.money_beat_28.narrate.1"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "evt.money.money_beat_29",
+    "systemId": "money",
+    "severity": "minor",
+    "when": [
+      {
+        "op": "stat_gte",
+        "stat": "netWorth",
+        "value": 100000
+      }
+    ],
+    "weight": 1,
+    "variantCount": 1,
+    "bodyKey": "events:money.money_beat_29",
+    "choices": [
+      {
+        "labelKey": "events:money.money_beat_29.choice.1",
+        "effects": [
+          {
+            "op": "modify",
+            "stat": "netWorth",
+            "delta": 40000,
+            "narrateKey": "events:money.money_beat_29.narrate.1"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "evt.money.money_beat_30",
+    "systemId": "money",
+    "severity": "minor",
+    "when": [
+      {
+        "op": "stat_gte",
+        "stat": "netWorth",
+        "value": 100000
+      }
+    ],
+    "weight": 1,
+    "variantCount": 1,
+    "bodyKey": "events:money.money_beat_30",
+    "choices": [
+      {
+        "labelKey": "events:money.money_beat_30.choice.1",
+        "effects": [
+          {
+            "op": "modify",
+            "stat": "netWorth",
+            "delta": 40000,
+            "narrateKey": "events:money.money_beat_30.narrate.1"
+          }
+        ]
+      }
+    ]
+  }
+]

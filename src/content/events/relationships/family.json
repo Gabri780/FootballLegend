@@ -1,0 +1,1056 @@
+[
+  {
+    "id": "evt.relationships.family_parents_visit",
+    "systemId": "relationships",
+    "severity": "minor",
+    "when": [
+      {
+        "op": "age_between",
+        "min": 17,
+        "max": 60
+      }
+    ],
+    "weight": 3,
+    "variantCount": 3,
+    "bodyKey": "events:relationships.family_parents_visit",
+    "choices": [
+      {
+        "labelKey": "events:relationships.family_parents_visit.choice.1",
+        "effects": [
+          {
+            "op": "modify",
+            "stat": "mental",
+            "delta": 4,
+            "narrateKey": "events:relationships.family_parents_visit.narrate.1"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "evt.relationships.family_sibling_milestone",
+    "systemId": "relationships",
+    "severity": "minor",
+    "when": [
+      {
+        "op": "age_between",
+        "min": 18,
+        "max": 55
+      }
+    ],
+    "weight": 2,
+    "variantCount": 2,
+    "bodyKey": "events:relationships.family_sibling_milestone",
+    "choices": [
+      {
+        "labelKey": "events:relationships.family_sibling_milestone.choice.1",
+        "effects": [
+          {
+            "op": "modify",
+            "stat": "mental",
+            "delta": 3
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "evt.relationships.family_milestone_gift",
+    "systemId": "relationships",
+    "severity": "minor",
+    "when": [
+      {
+        "op": "age_between",
+        "min": 18,
+        "max": 60
+      },
+      {
+        "op": "stat_gte",
+        "stat": "netWorth",
+        "value": 200000
+      }
+    ],
+    "weight": 2,
+    "variantCount": 2,
+    "bodyKey": "events:relationships.family_milestone_gift",
+    "choices": [
+      {
+        "labelKey": "events:relationships.family_milestone_gift.choice.1",
+        "effects": [
+          {
+            "op": "modify",
+            "stat": "netWorth",
+            "delta": -350000,
+            "narrateKey": "events:relationships.family_milestone_gift.narrate.1"
+          },
+          {
+            "op": "modify",
+            "stat": "mental",
+            "delta": 5
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "evt.relationships.family_holiday",
+    "systemId": "relationships",
+    "severity": "minor",
+    "when": [
+      {
+        "op": "age_between",
+        "min": 17,
+        "max": 60
+      },
+      {
+        "op": "season_phase",
+        "phase": "summer"
+      }
+    ],
+    "weight": 2,
+    "variantCount": 2,
+    "bodyKey": "events:relationships.family_holiday",
+    "choices": [
+      {
+        "labelKey": "events:relationships.family_holiday.choice.1",
+        "effects": [
+          {
+            "op": "modify",
+            "stat": "mental",
+            "delta": 4
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "evt.relationships.children_conversation",
+    "systemId": "relationships",
+    "severity": "major",
+    "when": [
+      {
+        "op": "has_partner"
+      },
+      {
+        "op": "is_married"
+      },
+      {
+        "op": "partner_attr_gte",
+        "attr": "affection",
+        "value": 70
+      },
+      {
+        "op": "flag_unset",
+        "flag": "has_kids"
+      }
+    ],
+    "weight": 5,
+    "variantCount": 2,
+    "bodyKey": "events:relationships.children_conversation",
+    "choices": [
+      {
+        "labelKey": "events:relationships.children_conversation.choice.1",
+        "effects": [
+          {
+            "op": "grant_entity",
+            "kind": "child"
+          },
+          {
+            "op": "set_flag",
+            "flag": "has_kids",
+            "value": true
+          },
+          {
+            "op": "schedule_event",
+            "eventId": "evt.relationships.children_firstday",
+            "inBeats": 3
+          },
+          {
+            "op": "modify",
+            "stat": "mental",
+            "delta": 6,
+            "narrateKey": "events:relationships.children_conversation.narrate.1"
+          }
+        ]
+      },
+      {
+        "labelKey": "events:relationships.children_conversation.choice.2",
+        "effects": [
+          {
+            "op": "modify",
+            "stat": "mental",
+            "delta": -1
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "evt.relationships.children_firstday",
+    "systemId": "relationships",
+    "severity": "minor",
+    "when": [
+      {
+        "op": "flag_set",
+        "flag": "has_kids"
+      }
+    ],
+    "weight": 3,
+    "variantCount": 2,
+    "bodyKey": "events:relationships.children_firstday",
+    "choices": [
+      {
+        "labelKey": "events:relationships.children_firstday.choice.1",
+        "effects": [
+          {
+            "op": "modify",
+            "stat": "mental",
+            "delta": 3
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "evt.relationships.children_school",
+    "systemId": "relationships",
+    "severity": "minor",
+    "when": [
+      {
+        "op": "flag_set",
+        "flag": "has_kids"
+      },
+      {
+        "op": "age_between",
+        "min": 24,
+        "max": 60
+      }
+    ],
+    "weight": 2,
+    "variantCount": 2,
+    "bodyKey": "events:relationships.children_school",
+    "choices": [
+      {
+        "labelKey": "events:relationships.children_school.choice.1",
+        "effects": [
+          {
+            "op": "modify",
+            "stat": "mental",
+            "delta": 4,
+            "narrateKey": "events:relationships.children_school.narrate.1"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "evt.relationships.family_beat_1",
+    "systemId": "relationships",
+    "severity": "minor",
+    "when": [
+      {
+        "op": "age_between",
+        "min": 17,
+        "max": 60
+      }
+    ],
+    "weight": 1,
+    "variantCount": 1,
+    "bodyKey": "events:relationships.family_beat_1",
+    "choices": [
+      {
+        "labelKey": "events:relationships.family_beat_1.choice.1",
+        "effects": [
+          {
+            "op": "modify",
+            "stat": "mental",
+            "delta": 2
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "evt.relationships.family_beat_2",
+    "systemId": "relationships",
+    "severity": "minor",
+    "when": [
+      {
+        "op": "age_between",
+        "min": 17,
+        "max": 60
+      }
+    ],
+    "weight": 1,
+    "variantCount": 1,
+    "bodyKey": "events:relationships.family_beat_2",
+    "choices": [
+      {
+        "labelKey": "events:relationships.family_beat_2.choice.1",
+        "effects": [
+          {
+            "op": "modify",
+            "stat": "mental",
+            "delta": 2
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "evt.relationships.family_beat_3",
+    "systemId": "relationships",
+    "severity": "minor",
+    "when": [
+      {
+        "op": "age_between",
+        "min": 17,
+        "max": 60
+      }
+    ],
+    "weight": 1,
+    "variantCount": 1,
+    "bodyKey": "events:relationships.family_beat_3",
+    "choices": [
+      {
+        "labelKey": "events:relationships.family_beat_3.choice.1",
+        "effects": [
+          {
+            "op": "modify",
+            "stat": "mental",
+            "delta": 2
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "evt.relationships.family_beat_4",
+    "systemId": "relationships",
+    "severity": "minor",
+    "when": [
+      {
+        "op": "age_between",
+        "min": 17,
+        "max": 60
+      }
+    ],
+    "weight": 1,
+    "variantCount": 1,
+    "bodyKey": "events:relationships.family_beat_4",
+    "choices": [
+      {
+        "labelKey": "events:relationships.family_beat_4.choice.1",
+        "effects": [
+          {
+            "op": "modify",
+            "stat": "mental",
+            "delta": 2
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "evt.relationships.family_beat_5",
+    "systemId": "relationships",
+    "severity": "minor",
+    "when": [
+      {
+        "op": "age_between",
+        "min": 17,
+        "max": 60
+      }
+    ],
+    "weight": 1,
+    "variantCount": 1,
+    "bodyKey": "events:relationships.family_beat_5",
+    "choices": [
+      {
+        "labelKey": "events:relationships.family_beat_5.choice.1",
+        "effects": [
+          {
+            "op": "modify",
+            "stat": "mental",
+            "delta": 2
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "evt.relationships.family_beat_6",
+    "systemId": "relationships",
+    "severity": "minor",
+    "when": [
+      {
+        "op": "age_between",
+        "min": 17,
+        "max": 60
+      }
+    ],
+    "weight": 1,
+    "variantCount": 1,
+    "bodyKey": "events:relationships.family_beat_6",
+    "choices": [
+      {
+        "labelKey": "events:relationships.family_beat_6.choice.1",
+        "effects": [
+          {
+            "op": "modify",
+            "stat": "mental",
+            "delta": 2
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "evt.relationships.family_beat_7",
+    "systemId": "relationships",
+    "severity": "minor",
+    "when": [
+      {
+        "op": "age_between",
+        "min": 17,
+        "max": 60
+      }
+    ],
+    "weight": 1,
+    "variantCount": 1,
+    "bodyKey": "events:relationships.family_beat_7",
+    "choices": [
+      {
+        "labelKey": "events:relationships.family_beat_7.choice.1",
+        "effects": [
+          {
+            "op": "modify",
+            "stat": "mental",
+            "delta": 2
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "evt.relationships.family_beat_8",
+    "systemId": "relationships",
+    "severity": "minor",
+    "when": [
+      {
+        "op": "age_between",
+        "min": 17,
+        "max": 60
+      }
+    ],
+    "weight": 1,
+    "variantCount": 1,
+    "bodyKey": "events:relationships.family_beat_8",
+    "choices": [
+      {
+        "labelKey": "events:relationships.family_beat_8.choice.1",
+        "effects": [
+          {
+            "op": "modify",
+            "stat": "mental",
+            "delta": 2
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "evt.relationships.family_beat_9",
+    "systemId": "relationships",
+    "severity": "minor",
+    "when": [
+      {
+        "op": "age_between",
+        "min": 17,
+        "max": 60
+      }
+    ],
+    "weight": 1,
+    "variantCount": 1,
+    "bodyKey": "events:relationships.family_beat_9",
+    "choices": [
+      {
+        "labelKey": "events:relationships.family_beat_9.choice.1",
+        "effects": [
+          {
+            "op": "modify",
+            "stat": "mental",
+            "delta": 2
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "evt.relationships.family_beat_10",
+    "systemId": "relationships",
+    "severity": "minor",
+    "when": [
+      {
+        "op": "age_between",
+        "min": 17,
+        "max": 60
+      }
+    ],
+    "weight": 1,
+    "variantCount": 1,
+    "bodyKey": "events:relationships.family_beat_10",
+    "choices": [
+      {
+        "labelKey": "events:relationships.family_beat_10.choice.1",
+        "effects": [
+          {
+            "op": "modify",
+            "stat": "mental",
+            "delta": 2
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "evt.relationships.family_beat_11",
+    "systemId": "relationships",
+    "severity": "minor",
+    "when": [
+      {
+        "op": "age_between",
+        "min": 17,
+        "max": 60
+      }
+    ],
+    "weight": 1,
+    "variantCount": 1,
+    "bodyKey": "events:relationships.family_beat_11",
+    "choices": [
+      {
+        "labelKey": "events:relationships.family_beat_11.choice.1",
+        "effects": [
+          {
+            "op": "modify",
+            "stat": "mental",
+            "delta": 2
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "evt.relationships.family_beat_12",
+    "systemId": "relationships",
+    "severity": "minor",
+    "when": [
+      {
+        "op": "age_between",
+        "min": 17,
+        "max": 60
+      }
+    ],
+    "weight": 1,
+    "variantCount": 1,
+    "bodyKey": "events:relationships.family_beat_12",
+    "choices": [
+      {
+        "labelKey": "events:relationships.family_beat_12.choice.1",
+        "effects": [
+          {
+            "op": "modify",
+            "stat": "mental",
+            "delta": 2
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "evt.relationships.family_beat_13",
+    "systemId": "relationships",
+    "severity": "minor",
+    "when": [
+      {
+        "op": "age_between",
+        "min": 17,
+        "max": 60
+      }
+    ],
+    "weight": 1,
+    "variantCount": 1,
+    "bodyKey": "events:relationships.family_beat_13",
+    "choices": [
+      {
+        "labelKey": "events:relationships.family_beat_13.choice.1",
+        "effects": [
+          {
+            "op": "modify",
+            "stat": "mental",
+            "delta": 2
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "evt.relationships.family_beat_14",
+    "systemId": "relationships",
+    "severity": "minor",
+    "when": [
+      {
+        "op": "age_between",
+        "min": 17,
+        "max": 60
+      }
+    ],
+    "weight": 1,
+    "variantCount": 1,
+    "bodyKey": "events:relationships.family_beat_14",
+    "choices": [
+      {
+        "labelKey": "events:relationships.family_beat_14.choice.1",
+        "effects": [
+          {
+            "op": "modify",
+            "stat": "mental",
+            "delta": 2
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "evt.relationships.family_beat_15",
+    "systemId": "relationships",
+    "severity": "minor",
+    "when": [
+      {
+        "op": "age_between",
+        "min": 17,
+        "max": 60
+      }
+    ],
+    "weight": 1,
+    "variantCount": 1,
+    "bodyKey": "events:relationships.family_beat_15",
+    "choices": [
+      {
+        "labelKey": "events:relationships.family_beat_15.choice.1",
+        "effects": [
+          {
+            "op": "modify",
+            "stat": "mental",
+            "delta": 2
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "evt.relationships.family_beat_16",
+    "systemId": "relationships",
+    "severity": "minor",
+    "when": [
+      {
+        "op": "age_between",
+        "min": 17,
+        "max": 60
+      }
+    ],
+    "weight": 1,
+    "variantCount": 1,
+    "bodyKey": "events:relationships.family_beat_16",
+    "choices": [
+      {
+        "labelKey": "events:relationships.family_beat_16.choice.1",
+        "effects": [
+          {
+            "op": "modify",
+            "stat": "mental",
+            "delta": 2
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "evt.relationships.family_beat_17",
+    "systemId": "relationships",
+    "severity": "minor",
+    "when": [
+      {
+        "op": "age_between",
+        "min": 17,
+        "max": 60
+      }
+    ],
+    "weight": 1,
+    "variantCount": 1,
+    "bodyKey": "events:relationships.family_beat_17",
+    "choices": [
+      {
+        "labelKey": "events:relationships.family_beat_17.choice.1",
+        "effects": [
+          {
+            "op": "modify",
+            "stat": "mental",
+            "delta": 2
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "evt.relationships.family_beat_18",
+    "systemId": "relationships",
+    "severity": "minor",
+    "when": [
+      {
+        "op": "age_between",
+        "min": 17,
+        "max": 60
+      }
+    ],
+    "weight": 1,
+    "variantCount": 1,
+    "bodyKey": "events:relationships.family_beat_18",
+    "choices": [
+      {
+        "labelKey": "events:relationships.family_beat_18.choice.1",
+        "effects": [
+          {
+            "op": "modify",
+            "stat": "mental",
+            "delta": 2
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "evt.relationships.family_beat_19",
+    "systemId": "relationships",
+    "severity": "minor",
+    "when": [
+      {
+        "op": "age_between",
+        "min": 17,
+        "max": 60
+      }
+    ],
+    "weight": 1,
+    "variantCount": 1,
+    "bodyKey": "events:relationships.family_beat_19",
+    "choices": [
+      {
+        "labelKey": "events:relationships.family_beat_19.choice.1",
+        "effects": [
+          {
+            "op": "modify",
+            "stat": "mental",
+            "delta": 2
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "evt.relationships.family_beat_20",
+    "systemId": "relationships",
+    "severity": "minor",
+    "when": [
+      {
+        "op": "age_between",
+        "min": 17,
+        "max": 60
+      }
+    ],
+    "weight": 1,
+    "variantCount": 1,
+    "bodyKey": "events:relationships.family_beat_20",
+    "choices": [
+      {
+        "labelKey": "events:relationships.family_beat_20.choice.1",
+        "effects": [
+          {
+            "op": "modify",
+            "stat": "mental",
+            "delta": 2
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "evt.relationships.family_beat_21",
+    "systemId": "relationships",
+    "severity": "minor",
+    "when": [
+      {
+        "op": "age_between",
+        "min": 17,
+        "max": 60
+      }
+    ],
+    "weight": 1,
+    "variantCount": 1,
+    "bodyKey": "events:relationships.family_beat_21",
+    "choices": [
+      {
+        "labelKey": "events:relationships.family_beat_21.choice.1",
+        "effects": [
+          {
+            "op": "modify",
+            "stat": "mental",
+            "delta": 2
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "evt.relationships.family_beat_22",
+    "systemId": "relationships",
+    "severity": "minor",
+    "when": [
+      {
+        "op": "age_between",
+        "min": 17,
+        "max": 60
+      }
+    ],
+    "weight": 1,
+    "variantCount": 1,
+    "bodyKey": "events:relationships.family_beat_22",
+    "choices": [
+      {
+        "labelKey": "events:relationships.family_beat_22.choice.1",
+        "effects": [
+          {
+            "op": "modify",
+            "stat": "mental",
+            "delta": 2
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "evt.relationships.family_beat_23",
+    "systemId": "relationships",
+    "severity": "minor",
+    "when": [
+      {
+        "op": "age_between",
+        "min": 17,
+        "max": 60
+      }
+    ],
+    "weight": 1,
+    "variantCount": 1,
+    "bodyKey": "events:relationships.family_beat_23",
+    "choices": [
+      {
+        "labelKey": "events:relationships.family_beat_23.choice.1",
+        "effects": [
+          {
+            "op": "modify",
+            "stat": "mental",
+            "delta": 2
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "evt.relationships.family_beat_24",
+    "systemId": "relationships",
+    "severity": "minor",
+    "when": [
+      {
+        "op": "age_between",
+        "min": 17,
+        "max": 60
+      }
+    ],
+    "weight": 1,
+    "variantCount": 1,
+    "bodyKey": "events:relationships.family_beat_24",
+    "choices": [
+      {
+        "labelKey": "events:relationships.family_beat_24.choice.1",
+        "effects": [
+          {
+            "op": "modify",
+            "stat": "mental",
+            "delta": 2
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "evt.relationships.family_beat_25",
+    "systemId": "relationships",
+    "severity": "minor",
+    "when": [
+      {
+        "op": "age_between",
+        "min": 17,
+        "max": 60
+      }
+    ],
+    "weight": 1,
+    "variantCount": 1,
+    "bodyKey": "events:relationships.family_beat_25",
+    "choices": [
+      {
+        "labelKey": "events:relationships.family_beat_25.choice.1",
+        "effects": [
+          {
+            "op": "modify",
+            "stat": "mental",
+            "delta": 2
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "evt.relationships.family_beat_26",
+    "systemId": "relationships",
+    "severity": "minor",
+    "when": [
+      {
+        "op": "age_between",
+        "min": 17,
+        "max": 60
+      }
+    ],
+    "weight": 1,
+    "variantCount": 1,
+    "bodyKey": "events:relationships.family_beat_26",
+    "choices": [
+      {
+        "labelKey": "events:relationships.family_beat_26.choice.1",
+        "effects": [
+          {
+            "op": "modify",
+            "stat": "mental",
+            "delta": 2
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "evt.relationships.family_beat_27",
+    "systemId": "relationships",
+    "severity": "minor",
+    "when": [
+      {
+        "op": "age_between",
+        "min": 17,
+        "max": 60
+      }
+    ],
+    "weight": 1,
+    "variantCount": 1,
+    "bodyKey": "events:relationships.family_beat_27",
+    "choices": [
+      {
+        "labelKey": "events:relationships.family_beat_27.choice.1",
+        "effects": [
+          {
+            "op": "modify",
+            "stat": "mental",
+            "delta": 2
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "evt.relationships.family_beat_28",
+    "systemId": "relationships",
+    "severity": "minor",
+    "when": [
+      {
+        "op": "age_between",
+        "min": 17,
+        "max": 60
+      }
+    ],
+    "weight": 1,
+    "variantCount": 1,
+    "bodyKey": "events:relationships.family_beat_28",
+    "choices": [
+      {
+        "labelKey": "events:relationships.family_beat_28.choice.1",
+        "effects": [
+          {
+            "op": "modify",
+            "stat": "mental",
+            "delta": 2
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "evt.relationships.family_beat_29",
+    "systemId": "relationships",
+    "severity": "minor",
+    "when": [
+      {
+        "op": "age_between",
+        "min": 17,
+        "max": 60
+      }
+    ],
+    "weight": 1,
+    "variantCount": 1,
+    "bodyKey": "events:relationships.family_beat_29",
+    "choices": [
+      {
+        "labelKey": "events:relationships.family_beat_29.choice.1",
+        "effects": [
+          {
+            "op": "modify",
+            "stat": "mental",
+            "delta": 2
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "evt.relationships.family_beat_30",
+    "systemId": "relationships",
+    "severity": "minor",
+    "when": [
+      {
+        "op": "age_between",
+        "min": 17,
+        "max": 60
+      }
+    ],
+    "weight": 1,
+    "variantCount": 1,
+    "bodyKey": "events:relationships.family_beat_30",
+    "choices": [
+      {
+        "labelKey": "events:relationships.family_beat_30.choice.1",
+        "effects": [
+          {
+            "op": "modify",
+            "stat": "mental",
+            "delta": 2
+          }
+        ]
+      }
+    ]
+  }
+]
