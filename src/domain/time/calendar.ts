@@ -5,10 +5,27 @@ export interface GameDate {
   week: number;
 }
 
+/**
+ * Per-league matchday count for a double round-robin (02-01 / Pitfall 3): an
+ * N-club league plays (N-1)*2 matchdays. Replaces the Phase-1 hard-coded 34 so
+ * a 20-club league yields 38 matchdays and an 18-club league yields 34. Callers
+ * MUST derive the season-loop bound from the league's club count via this fn,
+ * NOT from a fixed constant.
+ */
+export function matchdaysFor(clubCount: number): number {
+  return (clubCount - 1) * 2;
+}
+
+/**
+ * Phase-1 compatibility constant — the matchday count for the original 18-club
+ * Eredivisie. RETAINED for the existing single-league live tick path
+ * (advanceMatchday) and the Phase-1 golden test, both of which operate on the
+ * 18-club NL1 league. New multi-league code derives the count via `matchdaysFor`.
+ */
 export const MATCHDAYS_PER_SEASON = 34;
 
 /**
- * Double round-robin calendar for an 18-club league (WORLD-02).
+ * Double round-robin calendar for an even-N-club league (WORLD-02).
  *
  * Built via the classic **Berger table** (circle method): for N=18 clubs the
  * single round-robin has N-1=17 rounds of N/2=9 fixtures; doubling it (swapping
@@ -46,12 +63,19 @@ export class Calendar {
     return this.fixtures.filter((f) => f.week === this.week);
   }
 
+  /** Matchdays in THIS calendar's season, derived from its own club count. */
+  get matchdaysPerSeason(): number {
+    return matchdaysFor(this.clubs.length);
+  }
+
   /**
-   * Advance one matchday. Week 1..33 -> week+1 (same fixtures); at week 34 the
-   * season rolls over to {season+1, week:1} with a freshly-built fixture list.
+   * Advance one matchday. Week 1..(last-1) -> week+1 (same fixtures); at the last
+   * matchday the season rolls over to {season+1, week:1} with a freshly-built
+   * fixture list. The rollover bound derives from THIS league's club count
+   * (matchdaysFor), so a 20-club league rolls at week 38, an 18-club at week 34.
    */
   advance(): Calendar {
-    if (this.week >= MATCHDAYS_PER_SEASON) {
+    if (this.week >= this.matchdaysPerSeason) {
       return new Calendar(this.clubs, this.season + 1, 1);
     }
     return new Calendar(this.clubs, this.season, this.week + 1, this.fixtures);

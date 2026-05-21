@@ -55,7 +55,7 @@ function seedCareer(opts: { yearsRemaining?: number } = {}): void {
   if (opts.yearsRemaining !== undefined) {
     player.contract.yearsRemaining = opts.yearsRemaining;
   }
-  let world = createWorld({ leagueId: 'NL1', rng });
+  let world = createWorld({ rng });
   world = insertPlayerIntoSquad(world, player, clubId);
 
   const store = useCareerStore.getState();

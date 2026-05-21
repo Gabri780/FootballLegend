@@ -21,11 +21,12 @@ interface WorldStoreState {
   setWorld: (world: WorldState) => void;
 
   /**
-   * Apply a matchday tick result — the tick already advanced the calendar,
-   * updated the table, and appended history, so this just stores the new live
-   * state.
+   * Apply a single-league matchday tick result (02-01): the tick advanced that
+   * league's calendar + table, so splice the returned LeagueState back into the
+   * live world by its id and append any player-relevant result to the world-level
+   * matchHistory (D-35 — only the user's own matches are stored).
    */
-  applyTickResult: (tick: TickResult) => void;
+  applyTickResult: (tick: TickResult, userPlayerId: string) => void;
 
   /** Clear the live world (career reset / new career). */
   clear: () => void;
@@ -34,6 +35,19 @@ interface WorldStoreState {
 export const useWorldStore = create<WorldStoreState>()((set) => ({
   live: null,
   setWorld: (world) => set({ live: world }),
-  applyTickResult: (tick) => set({ live: tick.state }),
+  applyTickResult: (tick, userPlayerId) =>
+    set((state) => {
+      if (!state.live) return state;
+      const playerMatches = tick.results.filter(
+        (r) => r.playerLine && r.playerLine.playerId === userPlayerId,
+      );
+      return {
+        live: {
+          ...state.live,
+          leagues: { ...state.live.leagues, [tick.league.leagueId]: tick.league },
+          matchHistory: [...state.live.matchHistory, ...playerMatches],
+        },
+      };
+    }),
   clear: () => set({ live: null }),
 }));

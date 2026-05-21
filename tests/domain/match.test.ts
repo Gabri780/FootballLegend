@@ -6,10 +6,11 @@ import type { SquadMember } from '@/domain/match/playerLine';
 
 function ctxFromWorld(seed: string): { ctx: ResolveMatchContext; fixture: Fixture } {
   const rng = new Rng(seed);
-  const w = createWorld({ leagueId: 'NL1', rng });
-  const fixture = w.calendar.fixturesThisMatchday()[0];
+  const w = createWorld({ rng });
+  const nl1 = w.leagues.NL1;
+  const fixture = nl1.calendar.fixturesThisMatchday()[0];
   const ctx: ResolveMatchContext = {
-    squads: w.squads as Record<string, SquadMember[]>,
+    squads: nl1.squads as Record<string, SquadMember[]>,
     userPlayerId: null,
   };
   return { ctx, fixture };

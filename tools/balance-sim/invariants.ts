@@ -53,17 +53,25 @@ function checkPlayerAttributes(p: Player | NpcPlayer, year: number): void {
  * this off-by-two relationship explicitly.
  */
 export function assertInvariants(state: WorldState, player: Player, year: number): void {
-  // (1) No NaN / out-of-bound attributes on any active player.
+  // (1) No NaN / out-of-bound attributes on any active player across ALL leagues
+  //     (02-01 multi-league generalization).
   checkPlayerAttributes(player, year);
-  for (const squad of Object.values(state.squads)) {
-    for (const npc of squad) {
-      checkPlayerAttributes(npc, year);
+  for (const league of Object.values(state.leagues)) {
+    for (const squad of Object.values(league.squads)) {
+      for (const npc of squad) {
+        checkPlayerAttributes(npc, year);
+      }
     }
   }
 
-  // (2) Season counter monotonic: exactly one season advanced per iteration.
-  if (state.calendar.season !== year + 2) {
-    throw new Error(`Season drift: expected ${year + 2}, got ${state.calendar.season}`);
+  // (2) Season counter monotonic: exactly one season advanced per iteration. Use
+  //     the player's own league calendar (each league's calendar rolls in lockstep).
+  const playerLeague = Object.values(state.leagues).find((l) =>
+    l.clubs.includes(player.contract.clubId),
+  );
+  const season = playerLeague?.calendar.season ?? Object.values(state.leagues)[0]?.calendar.season;
+  if (season !== year + 2) {
+    throw new Error(`Season drift: expected ${year + 2}, got ${season}`);
   }
 
   // (3) Player always has a contract. Phase 1 has no transfer market (Phase 2
