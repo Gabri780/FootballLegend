@@ -158,6 +158,11 @@ None - no external service configuration required (this plan adds no packages).
 - 02-02 (transfers/contracts/agents) can read `rng.transfer`/`rng.negotiate` and the `minutesPlayed` signal; the contract object was deliberately NOT extended here (02-02 owns CAR-07).
 - 02-03 (national teams + domestic cup) can draw cup entrants from each LeagueState's `clubs` pool (D-13 precondition met) and use `rng.intl`/`rng.callup`/`rng.cont`.
 
+## Self-Check: PASSED
+- Files verified present: 02-01-SUMMARY.md, 002_world_v2.ts, squadRole.ts, leagues.ts, leagueProvider.ts, all 6+ ROW content files, all 4 new test files.
+- Commits verified in git log: 3bf6b6a (Task 1), 76d11b2 (Task 2), b6bdcfe (Task 3), 956df72 (SUMMARY).
+- `npm run ci` exits 0 (lint + typecheck + 115/115 tests + sweep:realnames leak=0); `npm run harness:smoke` exits 0; clean-checkout tsc (sidecars moved aside) exits 0.
+
 ---
 *Phase: 02-living-football-world-career-backbone*
 *Completed: 2026-05-21*
