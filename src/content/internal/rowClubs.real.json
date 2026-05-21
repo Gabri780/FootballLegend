@@ -1,0 +1,104 @@
+{
+  "clubs": [
+    {
+      "id": "club.row.POR",
+      "tier": 1,
+      "overall": 80
+    },
+    {
+      "id": "club.row.BEN",
+      "tier": 1,
+      "overall": 79
+    },
+    {
+      "id": "club.row.SPL",
+      "tier": 2,
+      "overall": 76
+    },
+    {
+      "id": "club.row.AJX",
+      "tier": 2,
+      "overall": 75
+    },
+    {
+      "id": "club.row.CEL",
+      "tier": 2,
+      "overall": 73
+    },
+    {
+      "id": "club.row.RAN",
+      "tier": 2,
+      "overall": 72
+    },
+    {
+      "id": "club.row.GAL",
+      "tier": 2,
+      "overall": 74
+    },
+    {
+      "id": "club.row.FEN",
+      "tier": 2,
+      "overall": 73
+    },
+    {
+      "id": "club.row.RIV",
+      "tier": 2,
+      "overall": 75
+    },
+    {
+      "id": "club.row.BOC",
+      "tier": 2,
+      "overall": 74
+    },
+    {
+      "id": "club.row.FLA",
+      "tier": 2,
+      "overall": 76
+    },
+    {
+      "id": "club.row.PAL",
+      "tier": 3,
+      "overall": 71
+    },
+    {
+      "id": "club.row.ALH",
+      "tier": 1,
+      "overall": 78
+    },
+    {
+      "id": "club.row.ALN",
+      "tier": 1,
+      "overall": 77
+    },
+    {
+      "id": "club.row.LAF",
+      "tier": 3,
+      "overall": 70
+    },
+    {
+      "id": "club.row.INM",
+      "tier": 3,
+      "overall": 69
+    },
+    {
+      "id": "club.row.URA",
+      "tier": 3,
+      "overall": 68
+    },
+    {
+      "id": "club.row.YOK",
+      "tier": 3,
+      "overall": 70
+    },
+    {
+      "id": "club.row.SHA",
+      "tier": 3,
+      "overall": 71
+    },
+    {
+      "id": "club.row.CAI",
+      "tier": 3,
+      "overall": 69
+    }
+  ]
+}

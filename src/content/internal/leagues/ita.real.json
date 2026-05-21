@@ -1,0 +1,92 @@
+{
+  "id": "league.ITA",
+  "name": "league.ITA",
+  "country": "country.ITA",
+  "tier": 1,
+  "calendar": {
+    "type": "double-round-robin",
+    "matchdays": 38
+  },
+  "clubs": [
+    {
+      "id": "club.ita.JUV",
+      "tier": 1
+    },
+    {
+      "id": "club.ita.MIL",
+      "tier": 1
+    },
+    {
+      "id": "club.ita.INT",
+      "tier": 1
+    },
+    {
+      "id": "club.ita.NAP",
+      "tier": 1
+    },
+    {
+      "id": "club.ita.ROM",
+      "tier": 2
+    },
+    {
+      "id": "club.ita.LAZ",
+      "tier": 2
+    },
+    {
+      "id": "club.ita.ATA",
+      "tier": 2
+    },
+    {
+      "id": "club.ita.FIO",
+      "tier": 3
+    },
+    {
+      "id": "club.ita.BOL",
+      "tier": 3
+    },
+    {
+      "id": "club.ita.TOR",
+      "tier": 3
+    },
+    {
+      "id": "club.ita.UDI",
+      "tier": 3
+    },
+    {
+      "id": "club.ita.GEN",
+      "tier": 4
+    },
+    {
+      "id": "club.ita.MON",
+      "tier": 4
+    },
+    {
+      "id": "club.ita.LEC",
+      "tier": 4
+    },
+    {
+      "id": "club.ita.SAS",
+      "tier": 4
+    },
+    {
+      "id": "club.ita.EMP",
+      "tier": 5
+    },
+    {
+      "id": "club.ita.VER",
+      "tier": 5
+    },
+    {
+      "id": "club.ita.CAG",
+      "tier": 5
+    },
+    {
+      "id": "club.ita.PAR",
+      "tier": 5
+    },
+    {
+      "id": "club.ita.COM",
+      "tier": 5
+    }
+  ]
+}
