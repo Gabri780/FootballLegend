@@ -5,6 +5,7 @@ import { generateClubSquad } from '../npcs/generateClubSquad';
 import { Calendar } from '../time/calendar';
 import { emptyTable } from '../time/leagueTable';
 import { SIX_LEAGUE_IDS } from './leagues';
+import { generateNamedStars } from './namedStars';
 
 export interface CreateWorldInput {
   rng: Rng;
@@ -49,14 +50,22 @@ export function createWorld({ rng }: CreateWorldInput): WorldState {
     overall: c.overall,
   }));
 
-  return {
+  const baseWorld: WorldState = {
     leagues,
     row: { clubs: row },
     competitions: {},
     namedStars: [],
     clubOveralls: {},
+    seasonAwards: [],
     matchHistory: [],
   };
+
+  // 02-04 (WORLD-04 / D-31 / CD-01) — ship the ~120-star roster with the world so
+  // the player can follow named stars from career start. Consumes ONLY rng.regen
+  // (zero base draws — does not perturb the SC5 match/world golden stream).
+  const namedStars = generateNamedStars(baseWorld, rng.regen);
+
+  return { ...baseWorld, namedStars };
 }
 
 /**

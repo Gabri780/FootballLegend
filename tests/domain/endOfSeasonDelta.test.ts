@@ -42,10 +42,12 @@ describe('endOfSeasonDelta — D-08', () => {
     expect(netNegative).toBeGreaterThan(0);
   });
 
-  it('ageCurve: <28 improves, 28-30 plateaus, >30 declines', () => {
-    expect(ageCurve(17)).toBeGreaterThan(0);
-    expect(ageCurve(29)).toBe(0);
-    expect(ageCurve(34)).toBeLessThan(0);
+  it('ageCurve: below peak improves, at peak plateaus, past peak declines (D-33)', () => {
+    // 3-arg generalized curve: a 28-peak CB-MID player improves at 17, plateaus
+    // around the peak, and declines past it.
+    expect(ageCurve(17, 28, 'CB_MID')).toBeGreaterThan(0);
+    expect(ageCurve(28, 28, 'CB_MID')).toBe(0);
+    expect(ageCurve(34, 28, 'CB_MID')).toBeLessThan(0);
   });
 
   it('test 10: no attribute ever leaves [1,99] after the delta', () => {

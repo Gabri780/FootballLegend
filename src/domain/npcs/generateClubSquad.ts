@@ -1,6 +1,7 @@
 import type Prando from 'prando';
 import { ALL_SUB_STAT_KEYS, type Position, type SubStatKey } from '../attributes/schema';
 import { computeFaceFromSubStats, computeOvr, type Faces } from '../attributes/ovr';
+import { derivePeakFromId } from '../progression/peakAge';
 import type { NpcPlayer } from '../entities';
 
 /**
@@ -48,8 +49,12 @@ function clamp(min: number, max: number, v: number): number {
   return Math.max(min, Math.min(max, v));
 }
 
-/** Box-Muller-ish normal sample from a uniform Prando stream. */
-function sampleNormal(rng: Prando, mean: number, stddev: number): number {
+/**
+ * Box-Muller-ish normal sample from a uniform Prando stream. Exported so the
+ * 02-04 named-star + newgen generators REUSE this exact sampler (no second
+ * Box-Muller implementation — the SC5 determinism + the acceptance grep).
+ */
+export function sampleNormal(rng: Prando, mean: number, stddev: number): number {
   const u1 = Math.max(1e-9, rng.next());
   const u2 = rng.next();
   const z = Math.sqrt(-2 * Math.log(u1)) * Math.cos(2 * Math.PI * u2);
@@ -108,6 +113,9 @@ export function generateClubSquad({ clubId, tier, rng }: GenerateClubSquadInput)
     const age = Math.round(clamp(16, 36, sampleNormal(rng, meanAge, 3.5)));
     const yearsRemaining = 1 + Math.floor(rng.next() * 4); // 1..4
     const id = `npc.${clubId}.${i.toString().padStart(2, '0')}`;
+    // D-33 / CD-06 — individual peak + retirement age from the id hash (NO rng
+    // draw — keeps the world/match stream byte-identical for the SC5 golden).
+    const { peakAge, retiresAtAge } = derivePeakFromId(position, id);
 
     squad.push({
       id,
@@ -125,6 +133,8 @@ export function generateClubSquad({ clubId, tier, rng }: GenerateClubSquadInput)
       },
       ovr,
       contract: { clubId, yearsRemaining },
+      peakAge,
+      retiresAtAge,
     });
   }
 

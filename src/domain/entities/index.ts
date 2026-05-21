@@ -11,6 +11,8 @@ import type {
   LeagueTableRowV1,
   RowClubV2,
   TransferOfferV2,
+  NamedStarV2,
+  AwardV2,
 } from '../../persistence/schema';
 
 /**
@@ -30,6 +32,8 @@ export type MatchResult = z.infer<typeof MatchResultV1>;
 export type LeagueTableRow = z.infer<typeof LeagueTableRowV1>;
 export type RowClub = z.infer<typeof RowClubV2>;
 export type TransferOffer = z.infer<typeof TransferOfferV2>;
+export type NamedStar = z.infer<typeof NamedStarV2>;
+export type Award = z.infer<typeof AwardV2>;
 
 export type LeagueTable = { rows: LeagueTableRow[] };
 
@@ -66,7 +70,10 @@ export interface WorldState {
   leagues: Record<string, LeagueState>;
   row: { clubs: RowClub[] };
   competitions: Record<string, unknown>;
-  namedStars: unknown[];
+  /** 02-04 — the persistent ~120 named-star roster (D-31). */
+  namedStars: NamedStar[];
   clubOveralls: Record<string, number>;
+  /** 02-04 — append-only award log; the gala filters by season. */
+  seasonAwards: Award[];
   matchHistory: MatchResult[];
 }

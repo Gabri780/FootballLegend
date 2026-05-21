@@ -59,6 +59,9 @@ export const migration002WorldV2: Migration<unknown, unknown> = {
       competitions: {},
       namedStars: [],
       clubOveralls: {},
+      // 02-04 — awards log, empty at migration (the named-star roster + awards are
+      // regenerated/computed forward; a migrated v1 save carries no award history).
+      seasonAwards: [],
       // Player-relevant match history promoted to the world level (D-35).
       matchHistory: w.matchHistory ?? [],
     };

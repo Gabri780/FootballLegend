@@ -2,6 +2,7 @@ import type Prando from 'prando';
 import { ALL_SUB_STAT_KEYS, type Face } from '../attributes/schema';
 import { computeFaceFromSubStats, computeOvr, type Faces } from '../attributes/ovr';
 import type { Player } from '../entities';
+import { ageCurve, positionGroup } from './peakAge';
 
 /**
  * D-08 — end-of-season development. The ONLY attribute-progression hook in the
@@ -22,17 +23,13 @@ function clamp(min: number, max: number, v: number): number {
   return Math.max(min, Math.min(max, v));
 }
 
-/**
- * Age-vs-peak development direction:
- * - under 28: improving (+1 base)
- * - 28-30: plateau (0)
- * - over 30: declining, accelerating with age (-1 - (age-30)*0.2)
- */
-export function ageCurve(age: number): number {
-  if (age < 28) return 1;
-  if (age <= 30) return 0;
-  return -1 - (age - 30) * 0.2;
-}
+// 02-04 (D-33 / CD-06) — the age curve was generalized from the Phase-1 hard-coded
+// 28/30 bands into a per-position INDIVIDUAL peak curve. The implementation now
+// lives in ./peakAge (ageCurve(age, peakAge, positionGroup)); it is re-exported
+// here for the EOS body + callers. A player whose peakAge defaults to 28 with no
+// past-peak decline (age<peak) yields the identical +1 growth factor the Phase-1
+// fixture produced — the golden career stays byte-identical (SC5).
+export { ageCurve } from './peakAge';
 
 export interface EndOfSeasonDeltaInput {
   player: Player;
@@ -53,7 +50,10 @@ export function endOfSeasonDelta({
   rng,
 }: EndOfSeasonDeltaInput): EndOfSeasonDeltaResult {
   const minutesFactor = clamp(0, 1, seasonMinutes / FULL_SEASON_MINUTES);
-  const ageFactor = ageCurve(player.age);
+  // D-33 — per-position individual peak curve. `peakAge` is additive with a 28
+  // default, so a Phase-1 fixture player (no peakAge) ages on a 28-peak curve;
+  // below peak that yields the same +1 growth the old hard-coded band produced.
+  const ageFactor = ageCurve(player.age, player.peakAge ?? 28, positionGroup(player.positionId));
 
   const deltas: Record<string, number> = {};
   const newSubStats: Record<string, number> = {};
