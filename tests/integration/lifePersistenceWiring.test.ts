@@ -90,7 +90,9 @@ describe('life slice — careerStore wiring (03-05 Task 1)', () => {
     s.setPendingLifeEvent({
       eventId: 'evt.money.windfall',
       bodyKey: 'events:money.windfall.1',
-      choices: [{ labelKey: 'events:money.windfall.choice.accept', choiceIndex: 0 }],
+      choices: [
+        { labelKey: 'events:money.windfall.choice.accept', choiceIndex: 0, effects: [] },
+      ],
     });
     expect(useCareerStore.getState().pendingLifeEvent?.eventId).toBe('evt.money.windfall');
     s.clearPendingLifeEvent();
