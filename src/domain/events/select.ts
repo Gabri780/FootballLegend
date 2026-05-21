@@ -32,6 +32,20 @@ export interface SelectContext {
 }
 
 /**
+ * The result of a selection beat. `selected` are the events that fire this beat;
+ * `clearedScheduleIds` are the scheduled follow-up ids that became due AND were
+ * surfaced this beat — the CONSUMER (engine.ts) must remove these from
+ * `arcs[SCHEDULE_ARC].data` so a scheduled follow-up fires EXACTLY once (CR-02).
+ *
+ * select.ts stays a PURE selector: it REPORTS what to clear but never mutates the
+ * ReadModel. Clearing is pure state bookkeeping and consumes ZERO RNG.
+ */
+export interface SelectResult {
+  selected: SelectedEvent[];
+  clearedScheduleIds: string[];
+}
+
+/**
  * Deterministic weighted pick of ONE event from a pool, consuming a single draw
  * from the passed stream. Returns the index, or -1 for an empty pool.
  */
@@ -57,7 +71,7 @@ export function selectEvents(
   rm: ReadModel,
   rng: Prando,
   ctx: SelectContext = { beatIndex: 0 },
-): SelectedEvent[] {
+): SelectResult {
   // (1a) Scheduled follow-ups due this beat (D-04). The schedule arc maps
   // eventId -> fireAtBeat; a def is force-eligible when its id is due now.
   const schedule = rm.arcs[SCHEDULE_ARC]?.data ?? {};
@@ -91,7 +105,16 @@ export function selectEvents(
     minorPool.splice(idx, 1); // no duplicate minor in the same beat
   }
 
-  return selected;
+  // (3) CR-02 — report the DUE scheduled ids that actually SURFACED this beat so
+  // the consumer can drop them from the schedule arc (fire-once). A scheduled id is
+  // "consumed" the moment it is due — whether or not the weighted pick chose it —
+  // because the schedule's job (force-eligibility on/after fireAtBeat) is done; the
+  // organic `when` gate governs any subsequent firing. This guarantees a follow-up
+  // can never re-fire every beat forever (T-03-08-02 DoS mitigation). Pure
+  // bookkeeping: consumes ZERO RNG and does not mutate the ReadModel.
+  const clearedScheduleIds = [...dueIds];
+
+  return { selected, clearedScheduleIds };
 }
 
 /** (3) D-06b — variant index in [1, variantCount], a single draw. */
