@@ -8,7 +8,7 @@ import { endOfSeasonDelta } from '@/domain/progression/endOfSeasonDelta';
 import { generatePlayer } from '@/domain/creation/generatePlayer';
 import { toPersistedWorld } from '@/stores/worldSerialization';
 import { canonicalize } from '@/persistence/checksum';
-import { SaveEnvelope, CURRENT_SCHEMA_VERSION } from '@/persistence/schema';
+import { SaveEnvelope } from '@/persistence/schema';
 import type { LeagueState, MatchResult, Player, WorldState } from '@/domain/entities';
 import type { SaveEnvelopeT } from '@/persistence/schema';
 
@@ -107,8 +107,14 @@ function simulateFullSeason(seed: string): SaveEnvelopeT {
     careerLog: [],
     currentDate: { season: nl1.calendar.season, week: nl1.calendar.week },
   };
+  // The simulated payload is the v2 (pre-life) career shape. 03-01 bumped
+  // CURRENT_SCHEMA_VERSION to 3 (adds a REQUIRED `life` key), so this golden
+  // fixture is pinned to schemaVersion 2 EXPLICITLY: the determinism guarantee is
+  // about the match/world/player stream, NOT the life systems (which 03-05 wires).
+  // The committed golden snapshot is a v2 envelope; keeping this at 2 leaves it
+  // byte-identical and validly parseable through the SaveEnvelope union.
   const envelope: SaveEnvelopeT = {
-    schemaVersion: CURRENT_SCHEMA_VERSION as 2,
+    schemaVersion: 2,
     checksum: checksumOf(payload),
     payload,
   };

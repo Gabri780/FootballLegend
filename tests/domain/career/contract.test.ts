@@ -79,8 +79,12 @@ describe('extended contract schema (CAR-07)', () => {
     }
   });
 
-  it('still writes schema version 2 (additive, no new version)', () => {
-    expect(CURRENT_SCHEMA_VERSION).toBe(2);
+  it('the extended contract added NO schema bump of its own (additive within v2)', () => {
+    // The CAR-07 contract levers were additive defaults inside v2 — they required
+    // no new schemaVersion. 03-01 later bumped CURRENT to 3 (the life systems), so
+    // this pins the floor (>= 2) rather than the exact constant; the contract still
+    // validates with no migration on a PlayerV1, asserted by the cases above.
+    expect(CURRENT_SCHEMA_VERSION).toBeGreaterThanOrEqual(2);
   });
 
   it('validates a TransferOffer with all clause slots', () => {

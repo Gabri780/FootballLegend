@@ -1,0 +1,101 @@
+{
+  "schemaVersion": 2,
+  "checksum": "FIXTURE_V2_FOR_MIGRATION",
+  "payload": {
+    "rngSeed": "fixture-seed-001",
+    "rngState": {
+      "seed": 123456789,
+      "baseState": 0
+    },
+    "player": {
+      "minutesPlayed": 0,
+      "id": "player.fixture.001",
+      "nameKey": null,
+      "rawName": "Test Player",
+      "age": 17,
+      "countryId": "country.NL",
+      "positionId": "ST",
+      "attributes": {
+        "pace": 65,
+        "shooting": 65,
+        "passing": 65,
+        "dribbling": 65,
+        "defending": 65,
+        "physical": 65,
+        "subStats": {
+          "acceleration": 65,
+          "sprintSpeed": 65,
+          "finishing": 65,
+          "shotPower": 65,
+          "longShots": 65,
+          "volleys": 65,
+          "penalties": 65,
+          "vision": 65,
+          "crossing": 65,
+          "freeKick": 65,
+          "shortPassing": 65,
+          "longPassing": 65,
+          "curve": 65,
+          "agility": 65,
+          "balance": 65,
+          "reactions": 65,
+          "ballControl": 65,
+          "composure": 65,
+          "interceptions": 65,
+          "heading": 65,
+          "marking": 65,
+          "standingTackle": 65,
+          "slidingTackle": 65,
+          "jumping": 65,
+          "stamina": 65,
+          "strength": 65,
+          "aggression": 65,
+          "positioning": 65
+        }
+      },
+      "ovr": 65,
+      "specialty": "Finisher",
+      "contract": {
+        "clubId": "club.eredivisie.AJX",
+        "yearsRemaining": 2,
+        "weeklyWage": 1000
+      }
+    },
+    "world": {
+      "leagues": {
+        "NL1": {
+          "leagueId": "NL1",
+          "clubs": [
+            "club.eredivisie.AJX",
+            "club.eredivisie.PSV"
+          ],
+          "squads": {
+            "club.eredivisie.AJX": [],
+            "club.eredivisie.PSV": []
+          },
+          "calendar": {
+            "season": 2,
+            "week": 8,
+            "fixtures": []
+          },
+          "table": {
+            "rows": []
+          }
+        }
+      },
+      "row": {
+        "clubs": []
+      },
+      "competitions": {},
+      "namedStars": [],
+      "clubOveralls": {},
+      "seasonAwards": [],
+      "matchHistory": []
+    },
+    "careerLog": [],
+    "currentDate": {
+      "season": 1,
+      "week": 0
+    }
+  }
+}

@@ -52,7 +52,7 @@ One of four integrated life systems. Must launch together with money, image, and
 
 ### Life — Money & Sponsorships
 
-- [ ] **LIFE-MONEY-01**: Salary, taxes, and net worth tracked accurately; income flows from contract + sponsors + investments
+- [x] **LIFE-MONEY-01**: Salary, taxes, and net worth tracked accurately; income flows from contract + sponsors + investments
 - [ ] **LIFE-MONEY-02**: Player can buy houses, cars, and luxury items, with maintenance costs and resale value
 - [ ] **LIFE-MONEY-03**: Sponsorship system signs deals tied to player reputation and on-pitch performance; deals pay over time and break on reputation collapse
 - [ ] **LIFE-MONEY-04**: Investment / business / endorsement opportunities surface with risk and reward
@@ -62,7 +62,7 @@ One of four integrated life systems. Must launch together with money, image, and
 
 Sandbox-style BitLife public image: balanced, realistic, feeds back into other systems. No gambling/casino content (Family Policy disqualifier).
 
-- [ ] **LIFE-IMG-01**: Reputation score evolves based on on-pitch performance, scandals, sponsorship presence, and social-media activity
+- [x] **LIFE-IMG-01**: Reputation score evolves based on on-pitch performance, scandals, sponsorship presence, and social-media activity
 - [ ] **LIFE-IMG-02**: Press system surfaces interviews, opinion pieces, and headlines that respond to player events
 - [ ] **LIFE-IMG-03**: Social media activity (post / ignore / respond) affects reputation and fan engagement
 - [ ] **LIFE-IMG-04**: Scandal system can trigger from infidelity, partying, on-pitch incidents, family events — fame-amplified
@@ -72,7 +72,7 @@ Sandbox-style BitLife public image: balanced, realistic, feeds back into other s
 
 - [ ] **LIFE-HEALTH-01**: Injuries occur in training and matches, with realistic recovery times that affect availability and form
 - [ ] **LIFE-HEALTH-02**: Lifestyle choices (diet vs partying, training intensity, sleep) compound over time to affect attributes and injury risk
-- [ ] **LIFE-HEALTH-03**: Mental health system tracks stress, burnout, and confidence; can be impacted by relationships, image, and form
+- [x] **LIFE-HEALTH-03**: Mental health system tracks stress, burnout, and confidence; can be impacted by relationships, image, and form
 - [ ] **LIFE-HEALTH-04**: Aging curve realistically reduces physical attributes after peak years (~28–30) and increases injury risk
 - [ ] **LIFE-HEALTH-05**: Surgeries and medical interventions available for serious injuries, with cost and outcome variance
 
@@ -105,7 +105,7 @@ Sandbox-style BitLife public image: balanced, realistic, feeds back into other s
 
 ### Content
 
-- [ ] **CONTENT-01**: Data-driven event authoring pipeline: events authored as Zod-validated JSON with a small condition DSL; non-engineers can ship new events without code review
+- [x] **CONTENT-01**: Data-driven event authoring pipeline: events authored as Zod-validated JSON with a small condition DSL; non-engineers can ship new events without code review
 - [ ] **CONTENT-02**: v1 ships with ≥ 800 unique life events, authored as chains where appropriate, integrated across all four life systems
 
 ## v2 Requirements
@@ -184,19 +184,19 @@ Explicitly excluded for v1. Documented to prevent scope creep.
 | LIFE-REL-03 | Phase 3 | Pending |
 | LIFE-REL-04 | Phase 3 | Pending |
 | LIFE-REL-05 | Phase 3 | Pending |
-| LIFE-MONEY-01 | Phase 3 | Pending |
+| LIFE-MONEY-01 | Phase 3 | Complete |
 | LIFE-MONEY-02 | Phase 3 | Pending |
 | LIFE-MONEY-03 | Phase 3 | Pending |
 | LIFE-MONEY-04 | Phase 3 | Pending |
 | LIFE-MONEY-05 | Phase 3 | Pending |
-| LIFE-IMG-01 | Phase 3 | Pending |
+| LIFE-IMG-01 | Phase 3 | Complete |
 | LIFE-IMG-02 | Phase 3 | Pending |
 | LIFE-IMG-03 | Phase 3 | Pending |
 | LIFE-IMG-04 | Phase 3 | Pending |
 | LIFE-IMG-05 | Phase 3 | Pending |
 | LIFE-HEALTH-01 | Phase 3 | Pending |
 | LIFE-HEALTH-02 | Phase 3 | Pending |
-| LIFE-HEALTH-03 | Phase 3 | Pending |
+| LIFE-HEALTH-03 | Phase 3 | Complete |
 | LIFE-HEALTH-04 | Phase 3 | Pending |
 | LIFE-HEALTH-05 | Phase 3 | Pending |
 | PERS-01 | Phase 4 | Pending |
@@ -214,7 +214,7 @@ Explicitly excluded for v1. Documented to prevent scope creep.
 | PLAT-03 | Phase 7 | Pending |
 | PLAT-04 | Phase 7 | Pending |
 | PLAT-05 | Phase 7 | Pending |
-| CONTENT-01 | Phase 3 | Pending |
+| CONTENT-01 | Phase 3 | Complete |
 | CONTENT-02 | Phase 6 | Pending |
 
 **Coverage:**

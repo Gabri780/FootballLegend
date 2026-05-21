@@ -1,4 +1,5 @@
 import { migration002WorldV2 } from './002_world_v2';
+import { migration003LifeV3 } from './003_life_v3';
 
 export interface Migration<From, To> {
   from: number;
@@ -11,7 +12,13 @@ export interface Migration<From, To> {
 // `from` matches the current version, and a from:1/to:1 no-op alongside a
 // from:1/to:2 migration would either be ambiguous or stall the forward walk at
 // v1. The `from: 1` slot is now owned exclusively by migration002WorldV2.
-export const migrations: Migration<unknown, unknown>[] = [migration002WorldV2];
+// 03-01 — migration003LifeV3 (from:2, to:3) adds the four life systems' `life`
+// payload key. The forward walker selects the migration whose `from` matches the
+// current version, so v1 -> v2 -> v3 chains automatically.
+export const migrations: Migration<unknown, unknown>[] = [
+  migration002WorldV2,
+  migration003LifeV3,
+];
 
 /**
  * Forward-only migration runner. Walks `parsed.schemaVersion` up to `current`,

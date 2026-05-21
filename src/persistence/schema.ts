@@ -7,7 +7,11 @@ import { subStatsZodObject } from '../domain/attributes/schema';
 //
 // Phase 2 (02-01) bumped this 1 -> 2: the v1 single-league world is wrapped into
 // a multi-league `leagues` record (see WorldStateV2 + migration 002_world_v2).
-export const CURRENT_SCHEMA_VERSION = 2;
+//
+// Phase 3 (03-01) bumps this 2 -> 3: the four life systems (relationships, money,
+// image, health) add a net-new top-level `life` payload key (LifeStateV3). The
+// v2->v3 migration stamps a complete empty life block (see migration 003_life_v3).
+export const CURRENT_SCHEMA_VERSION = 3;
 
 // Security V5 (RESEARCH.md L1434) — applied to user-typed player names at the
 // character-creation Confirm screen (01-03b) BEFORE the value is committed to
@@ -482,8 +486,144 @@ const SaveEnvelopeV2 = z.object({
   }),
 });
 
+// ---------------------------------------------------------------------------
+// Schema v3 (03-01) — the four life systems (LIFE-REL/MONEY/IMG/HEALTH + CONTENT-01).
+//
+// `life` is a NEW top-level payload key (LifeStateV3). Persistence is the single
+// source of truth for the four-system save state — the domain layer infers from
+// these Zod consts (not the reverse), mirroring the PlayerV1/NpcPlayerV1 pattern.
+// The v2->v3 migration (003_life_v3) stamps a complete valid empty life block on
+// an existing career; 03-03/03-04 own the real CD-04 creation-seeding baselines.
+// ---------------------------------------------------------------------------
+
+/** Relationships — a procedural partner (5 visible + 2 hidden attrs, D-31 style). */
+export const PartnerV3 = z.object({
+  nameKey: z.string().nullable(),
+  rawName: z.string(),
+  // Visible attributes (D-31): 5 surfaced on the partner profile.
+  affection: z.number().min(0).max(100),
+  fame: z.number().min(0).max(100),
+  spend: z.number().min(0).max(100),
+  personality: z.enum(['homebody', 'partyLover', 'ambitious', 'jealous']),
+  wantsChildren: z.boolean(),
+  // Hidden attributes — drive affair-discovery risk + divorce dynamics.
+  jealousy: z.number().min(0).max(100),
+  loyalty: z.number().min(0).max(100),
+});
+export type PartnerV3T = z.infer<typeof PartnerV3>;
+
+/** A child — mostly flavor/legacy in v1 (D-31). */
+export const ChildV3 = z.object({
+  nameKey: z.string().nullable(),
+  rawName: z.string(),
+  bornBeat: z.number().int(),
+});
+export type ChildV3T = z.infer<typeof ChildV3>;
+
+/** A purchased asset (house/car/luxury) — real-but-bounded, a risk-of-ruin path. */
+export const AssetV3 = z.object({
+  kind: z.enum(['house', 'car', 'luxury']),
+  nameKey: z.string().nullable(),
+  purchasePrice: z.number(),
+  upkeepPerMonth: z.number(),
+  resaleValue: z.number(),
+});
+export type AssetV3T = z.infer<typeof AssetV3>;
+
+/** An investment — principal + a bounded multiplier range (variance on resolve). */
+export const InvestmentV3 = z.object({
+  kind: z.enum(['stocks', 'business', 'crypto', 'property']),
+  principal: z.number(),
+  minMultiplier: z.number(),
+  maxMultiplier: z.number(),
+  beatsRemaining: z.number().int(),
+});
+export type InvestmentV3T = z.infer<typeof InvestmentV3>;
+
+/** A sponsorship — reputation-gated tier, pay-over-time, breaks on a collapse. */
+export const SponsorshipV3 = z.object({
+  nameKey: z.string().nullable(),
+  tier: z.number().int().min(1).max(4),
+  payPerMonth: z.number(),
+  beatsRemaining: z.number().int(),
+});
+export type SponsorshipV3T = z.infer<typeof SponsorshipV3>;
+
+/** Injury state — real absence + recovery (integrates D-19 minutes/form/call-ups). */
+export const InjuryStateV3 = z.object({
+  severity: z.enum(['minor', 'moderate', 'serious', 'careerThreatening']),
+  recoveryMatchdaysRemaining: z.number().int(),
+  lasting: z.boolean(),
+});
+export type InjuryStateV3T = z.infer<typeof InjuryStateV3>;
+
+/** A stateful arc (affair/divorce/beef slow-burn, D-04). */
+export const ArcStateV3 = z.object({
+  active: z.boolean(),
+  startedBeat: z.number().int(),
+  flags: z.record(z.string(), z.boolean()).default({}),
+  data: z.record(z.string(), z.number()).default({}),
+});
+export type ArcStateV3T = z.infer<typeof ArcStateV3>;
+
+/** The complete four-system life state (the new SaveEnvelopeV3.payload.life key). */
+export const LifeStateV3 = z.object({
+  relationships: z.object({
+    partner: PartnerV3.nullable(),
+    children: z.array(ChildV3),
+    family: z.record(z.string(), z.unknown()),
+  }),
+  money: z.object({
+    netWorth: z.number(),
+    weeklyWage: z.number(),
+    assets: z.array(AssetV3),
+    investments: z.array(InvestmentV3),
+    sponsors: z.array(SponsorshipV3),
+  }),
+  image: z.object({
+    reputation: z.number().min(0).max(100),
+  }),
+  health: z.object({
+    injury: InjuryStateV3.nullable(),
+    mental: z.number().min(0).max(100),
+    lifestyle: z.object({
+      diet: z.enum(['poor', 'normal', 'elite']),
+      training: z.enum(['slacking', 'normal', 'intense']),
+    }),
+    proneness: z.number().min(0).max(1), // hidden dynamic injury-proneness
+  }),
+  arcs: z.record(z.string(), ArcStateV3),
+  flags: z.record(z.string(), z.boolean()),
+  beatIndex: z.number().int(),
+});
+export type LifeStateV3T = z.infer<typeof LifeStateV3>;
+
+const SaveEnvelopeV3 = z.object({
+  schemaVersion: z.literal(3),
+  checksum: z.string(),
+  payload: z.object({
+    rngSeed: z.string(),
+    rngState: RngStateV1,
+    player: PlayerV1,
+    world: WorldStateV2,
+    // NEW in v3 — the four life systems (LIFE-REL/MONEY/IMG/HEALTH).
+    life: LifeStateV3,
+    careerLog: z.array(
+      z.object({
+        kind: z.string(),
+        ts: z.object({ season: z.number(), week: z.number() }),
+        data: z.unknown(),
+      }),
+    ),
+    currentDate: z.object({ season: z.number().int(), week: z.number().int() }),
+  }),
+});
+export { SaveEnvelopeV3 };
+export type SaveEnvelopeV3T = z.infer<typeof SaveEnvelopeV3>;
+
 export const SaveEnvelope = z.discriminatedUnion('schemaVersion', [
   SaveEnvelopeV1,
   SaveEnvelopeV2,
+  SaveEnvelopeV3,
 ]);
 export type SaveEnvelopeT = z.infer<typeof SaveEnvelope>;

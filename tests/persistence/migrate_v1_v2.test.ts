@@ -11,8 +11,11 @@ import goldenV1 from '../fixtures/golden-career-v1.json';
  * version than this build understands.
  */
 describe('v1 -> v2 world migration — INFRA-01 / T-02-01', () => {
-  it('bumps CURRENT_SCHEMA_VERSION to 2', () => {
-    expect(CURRENT_SCHEMA_VERSION).toBe(2);
+  it('CURRENT_SCHEMA_VERSION is at least 2 (the v1->v2 migration target floor)', () => {
+    // 03-01 bumped the global constant to 3 (life systems); this v1->v2 suite
+    // pins the migration's own target (2) explicitly below, so it stays valid
+    // regardless of later schema bumps.
+    expect(CURRENT_SCHEMA_VERSION).toBeGreaterThanOrEqual(2);
   });
 
   it('wraps a single-league v1 world into the multi-league v2 leagues record', () => {
@@ -120,8 +123,10 @@ describe('v1 -> v2 world migration — INFRA-01 / T-02-01', () => {
   });
 
   it('refuses a save from a newer app version (existing runner behavior unchanged)', () => {
-    expect(() => runMigrations({ schemaVersion: 3, payload: {} }, CURRENT_SCHEMA_VERSION)).toThrow(
-      /newer app version/,
-    );
+    // Use a version strictly greater than CURRENT_SCHEMA_VERSION so this assertion
+    // survives schema bumps (03-01 raised CURRENT to 3; v3 is no longer "newer").
+    expect(() =>
+      runMigrations({ schemaVersion: CURRENT_SCHEMA_VERSION + 1, payload: {} }, CURRENT_SCHEMA_VERSION),
+    ).toThrow(/newer app version/);
   });
 });
