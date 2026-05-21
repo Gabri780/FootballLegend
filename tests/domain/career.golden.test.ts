@@ -3,12 +3,13 @@ import * as path from 'node:path';
 import { Rng } from '@/domain/rng';
 import { createWorld, insertPlayerIntoSquad } from '@/domain/world/init';
 import { tickMatchday } from '@/domain/time/tickMatchday';
+import { tickSeason } from '@/domain/time/tickSeason';
 import { endOfSeasonDelta } from '@/domain/progression/endOfSeasonDelta';
 import { generatePlayer } from '@/domain/creation/generatePlayer';
 import { toPersistedWorld } from '@/stores/worldSerialization';
 import { canonicalize } from '@/persistence/checksum';
 import { SaveEnvelope, CURRENT_SCHEMA_VERSION } from '@/persistence/schema';
-import type { LeagueState, MatchResult, WorldState } from '@/domain/entities';
+import type { LeagueState, MatchResult, Player, WorldState } from '@/domain/entities';
 import type { SaveEnvelopeT } from '@/persistence/schema';
 
 /**
@@ -141,6 +142,88 @@ describe('SC5: career determinism golden test', () => {
   it('a different seed produces a different outcome (the seed actually matters)', () => {
     const golden = simulateFullSeason(GOLDEN_SEED);
     const other = simulateFullSeason('phase1-career-other');
+    expect(canonicalize(golden)).not.toEqual(canonicalize(other));
+  });
+});
+
+// ---------------------------------------------------------------------------
+// SC5 (extended) — MULTI-LEAGUE full-world determinism golden (02-05 / D-38).
+//
+// The Phase-1 golden above ticks only NL1's matchdays. This extends SC5 to the
+// FULL v2 living world: one `tickSeason` ticks ALL 6 modeled leagues, resolves
+// every domestic cup, computes the four awards, evolves every club's overall, ages
+// the world + backfills newgens, and applies the user's EOS delta. Two identical
+// seeds MUST produce a byte-identical multi-league career; the frozen fixture
+// guards against ANY future non-determinism leak across the whole world tick.
+// ---------------------------------------------------------------------------
+
+const MULTI_SEED = 'phase2-multileague-golden';
+const MULTI_FIXTURE_PATH = path.join(
+  __dirname,
+  '..',
+  'fixtures',
+  'career-multileague-golden-snapshot.json',
+);
+
+/**
+ * Run ONE full season across the entire 6-league world via tickSeason, then
+ * serialize the resulting world (flattened via toPersistedWorld so Calendar class
+ * instances become plain objects) + the user-player + the season summary into a
+ * canonical, deterministic snapshot object. Pure + deterministic from the seed.
+ */
+function simulateMultiLeagueSeason(seed: string): unknown {
+  const rng = new Rng(seed);
+  let state: WorldState = createWorld({ rng });
+  const clubId = 'club.eredivisie.AJX';
+  const player = generatePlayer({
+    seed,
+    position: 'ST',
+    specialty: 'Finisher',
+    countryId: 'country.NL',
+    clubId,
+    rawName: 'Multi Tester',
+    rng,
+  });
+  state = insertPlayerIntoSquad(state, player, clubId);
+
+  const tick = tickSeason(state, player, rng);
+  const finalPlayer: Player = tick.player;
+
+  // Canonical, fully-serializable snapshot: the persisted world shape + the
+  // post-EOS player + the season summary + the final RNG snapshot. tickSeason
+  // returns a live WorldState (Calendar instances) — flatten it for serialization.
+  return {
+    world: toPersistedWorld(tick.state),
+    player: finalPlayer,
+    summary: tick.summary,
+    rngState: rng.snapshot(),
+  };
+}
+
+describe('SC5 (extended): multi-league full-world determinism golden (02-05)', () => {
+  it('full multi-league season matches the committed golden snapshot', () => {
+    const result = simulateMultiLeagueSeason(MULTI_SEED);
+
+    if (!fs.existsSync(MULTI_FIXTURE_PATH)) {
+      fs.writeFileSync(MULTI_FIXTURE_PATH, JSON.stringify(result, null, 2));
+      throw new Error(
+        'Generated initial fixture (career-multileague-golden-snapshot.json) — re-run test to verify.',
+      );
+    }
+
+    const expected = JSON.parse(fs.readFileSync(MULTI_FIXTURE_PATH, 'utf8'));
+    expect(canonicalize(result)).toEqual(canonicalize(expected));
+  });
+
+  it('two identical seeds produce byte-identical multi-league careers', () => {
+    const a = simulateMultiLeagueSeason(MULTI_SEED);
+    const b = simulateMultiLeagueSeason(MULTI_SEED);
+    expect(canonicalize(a)).toEqual(canonicalize(b));
+  });
+
+  it('a different seed produces a different multi-league career', () => {
+    const golden = simulateMultiLeagueSeason(MULTI_SEED);
+    const other = simulateMultiLeagueSeason('phase2-multileague-other');
     expect(canonicalize(golden)).not.toEqual(canonicalize(other));
   });
 });

@@ -155,19 +155,23 @@ describe('SqliteHistoryStore SQL discipline (T-02-15)', () => {
     expect(/VALUES\s*\(\s*\?/.test(impl)).toBe(true);
   });
 
-  it('domain + harness never import expo-sqlite (SQLite-free, Pitfall 5)', () => {
+  it('domain + harness never IMPORT expo-sqlite or the HistoryStore (SQLite-free, Pitfall 5)', () => {
     const roots = [
       path.resolve(__dirname, '..', '..', 'src', 'domain'),
       path.resolve(__dirname, '..', '..', 'tools'),
     ];
     const offenders: string[] = [];
+    // Match ACTUAL import/require of the SQLite impl or the port — NOT mere
+    // mentions in comments (the harness comment documents the SQLite-free rule).
+    const importRe =
+      /(?:import\b[^;]*\bfrom\s*|require\s*\(\s*)['"][^'"]*(?:expo-sqlite|historyStore|sqliteHistoryStore)[^'"]*['"]/;
     const walk = (dir: string): void => {
       for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
         const p = path.join(dir, entry.name);
         if (entry.isDirectory()) walk(p);
         else if (entry.name.endsWith('.ts')) {
           const text = fs.readFileSync(p, 'utf8');
-          if (/expo-sqlite|historyStore|sqliteHistoryStore/.test(text)) offenders.push(p);
+          if (importRe.test(text)) offenders.push(p);
         }
       }
     };
