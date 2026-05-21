@@ -3,7 +3,7 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: executing
-last_updated: "2026-05-20T16:32:58.859Z"
+last_updated: "2026-05-21T09:16:00.065Z"
 progress:
   total_phases: 7
   completed_phases: 1
@@ -23,17 +23,17 @@ progress:
 - **Core Value:** Make the player genuinely feel they ARE a footballer — living a realistic, detailed life on and off the pitch, where their career decisions matter.
 - **Mode:** mvp (vertical slices)
 - **Granularity:** standard
-- **Current focus:** Phase 01 — foundations-first-playable-career
+- **Current focus:** Phase 02 — living-football-world-career-backbone
 
 ## Current Position
 
-Phase: 01 (foundations-first-playable-career) — all 8 plans EXECUTED (code-complete)
-Plan: 8 of 8 done; 01-05 complete (headless balance harness + SC5 golden — the final Phase-1 plan). SC5 now enforced via career.golden.test.ts; SC4 harness scaffold is real. Next: phase verification + the deferred EAS/on-device/GitHub-remote work; then Phase 2.
+Phase: 02 (living-football-world-career-backbone) — EXECUTING
+Plan: 1 of 5
 
 - **Milestone:** v1
 - **Phase:** 1 — Foundations & First Playable Career
 - **Plan:** 8 plans created across 6 waves — 01-01a + 01-03a executed; 01-01b **code-complete** (EAS deferred); **01-02 Tasks 1-3 executed** (CI/EAS workflows + real-name sweep + Dependabot + eas.json), **Task 4 BLOCKED** (gate=blocking human-verify: needs GitHub push + EXPO_TOKEN secret + live workflow runs)
-- **Status:** Ready to execute
+- **Status:** Executing Phase 02
 - **Progress:** [██████████] 100% plans (8/8); SC5 enforced, SC4 harness real
 
 ### Current Goal
