@@ -121,7 +121,9 @@ describe('live persistence wiring (INFRA-01) — careerStore <-> SaveEnvelope', 
       payload: unknown;
     } | null;
     expect(rawEnvelope).not.toBeNull();
-    expect(rawEnvelope!.schemaVersion).toBe(2);
+    // 03-05 — the live careerStore now seeds + persists the four-life-systems
+    // block, so buildSavePayload carries `life` and MmkvSaveStore stamps v3.
+    expect(rawEnvelope!.schemaVersion).toBe(3);
     expect(typeof rawEnvelope!.checksum).toBe('string');
     // The durable envelope is a real, schema-valid SaveEnvelope (Zod-parseable).
     expect(() => SaveEnvelope.parse(rawEnvelope)).not.toThrow();
