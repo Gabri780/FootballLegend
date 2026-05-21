@@ -470,22 +470,25 @@ interface IconButtonProps {
 | A6 | Reanimated 4's worklets babel plugin name/config (exact form) | Pitfall 2 | The plugin changed between v3 and v4; verify the exact name in the Reanimated 4 install docs at install time. |
 | A7 | The existing v1/v2 golden fixtures can be collected into the cross-version corpus | Pattern 2 | If the frozen fixtures aren't directly reusable as full envelopes, the corpus needs fresh fixtures frozen at each version. Low risk — fixtures exist (`golden-career-v1.json` + re-frozen v2/v3). |
 
-## Open Questions
+## Open Questions (RESOLVED)
 
 1. **Auto-adopt the existing single-slot save into slot 1, or start clean?** (A3)
    - What we know: a tester's device has a `save.active` blob; SQLite is already `career_id`-partitioned.
    - What's unclear: whether to adopt it as slot 1 or require a fresh "New career."
    - Recommendation: auto-adopt into slot 1 on first new-build boot (don't orphan a career); flag for the user in discuss/plan.
+   - RESOLVED: auto-adopt the legacy single-slot save into slot 1 on first new-build boot (see 04-03/T1).
 
 2. **Where exactly do life beats persist for unlimited scroll-back?** (A4 / CD-03)
    - What we know: closed seasons flush to SQLite; life beats currently live in the MMKV save.
    - What's unclear: new `life_beat` table vs additive `lifeBeats` array on `ClosedSeasonRecord`.
    - Recommendation: a new append-only `life_beat` table (keeps the summary schema stable; same parameterized + Zod-on-read discipline). Planner decides.
+   - RESOLVED: a new append-only `life_beat` SQLite table keyed by `(career_id, season)`, flushed at season close, Zod-on-read (see 04-03/T2).
 
 3. **Does the existing season summary already record everything the palmarés view needs?** (D-13)
    - What we know: `ClosedSeasonSummary` has `championPerLeague` + `awards`; `worldStore` records continental/cup champions + Ballon d'Or.
    - What's unclear: whether Euros/World Cup/continental champions per season are queryable in one place for the palmarés FlashList, or scattered across `world.competitions` keys.
    - Recommendation: confirm during planning that the palmarés can read champions per season from `HistoryStore` summaries + `world.competitions`; if not, a thin read-model over existing data (no new game state).
+   - RESOLVED: a thin palmarés read-model over `HistoryStore` summaries + `world.competitions` (no new game state) (see 04-07/T2).
 
 ## Environment Availability
 
