@@ -49,7 +49,7 @@ if (USE_REAL) {
 module.exports = {
   preset: 'jest-expo',
   setupFilesAfterEnv: ['<rootDir>/tests/setup.ts'],
-  testPathIgnorePatterns: ['/node_modules/', '/android/', '/ios/'],
+  testPathIgnorePatterns: ['/node_modules/', '/android/', '/ios/', '/\\.claude/'],
   moduleNameMapper: {
     ...internalSidecarMappers,
     '^@/(.*)$': '<rootDir>/src/$1',
