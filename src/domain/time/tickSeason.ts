@@ -1,5 +1,5 @@
 import type { Rng } from '../rng';
-import type { LeagueState, MatchResult, Player, WorldState } from '../entities';
+import type { Award, LeagueState, MatchResult, Player, WorldState } from '../entities';
 import { loadLeague } from '../../content/leagueProvider';
 import { tickMatchday } from './tickMatchday';
 import { endOfSeasonDelta } from '../progression/endOfSeasonDelta';
@@ -8,6 +8,10 @@ import { leagueOfClub } from '../world/leagues';
 import { resolveDomesticCup } from '../competitions/domesticCup';
 import { tournamentForSeason } from '../competitions/worldClock';
 import { deriveClubOveralls } from '../world/clubStrength';
+import { computeAwards, synthesizeStarStats, type AwardCandidate } from '../world/awards';
+import { evolveClubOverall } from '../world/clubOverall';
+import { backfillNewgens } from '../world/newgen';
+import { ageWorld } from '../world/agingWorld';
 import type { TournamentTeam } from '../competitions/tournament';
 import type { TournamentV2T } from '../../persistence/schema';
 
@@ -63,6 +67,21 @@ export interface SeasonSummary {
    * structure Phase 5 reuses for live KO presentation). Keyed by league id.
    */
   domesticCups: Record<string, TournamentV2T>;
+  /**
+   * 02-04 (WORLD-04 / D-27/D-28) — the season's four award classes. The gala card
+   * lists these winners and highlights when the player (or a close rival) wins.
+   */
+  awards: Award[];
+  /**
+   * 02-04 (WORLD-04 / D-13) — the league champion club id per league (the other
+   * half of the titles-won signal, paired with domesticCupChampions).
+   */
+  leagueChampions: Record<string, string>;
+  /**
+   * 02-04 (D-30) — notable NPC-world headlines (legend retirements, breakouts).
+   * Headlines only — routine churn stays in the background (no full feed).
+   */
+  headlines: string[];
   /** 02-02 — season-boundary events (summer window open; contract expiry). */
   events: SeasonEvent[];
 }
@@ -255,6 +274,126 @@ export function tickSeason(
     domesticCupChampions[lid] = cup.champion;
   }
 
+  // 02-04 (WORLD-04 / D-13) — the league champion per league = the table winner.
+  const leagueChampions: Record<string, string> = {};
+  for (const [lid, t] of Object.entries(leagueTables)) {
+    if (t.rows[0]) leagueChampions[lid] = t.rows[0].clubId;
+  }
+
+  // 02-04 (WORLD-04 / D-28/D-29) — compute the four awards. Candidates = every
+  // named star (synthetic season stats from rng.award) + the user player (real
+  // season goals/assists). The titles-won score reads BOTH the league champions
+  // AND the domestic-cup champions (D-13). rng.award is used for tie-breaks +
+  // the deterministic stat synthesis; candidates iterated in a stable id order.
+  const sortedStars = [...initialState.namedStars].sort((a, b) => a.id.localeCompare(b.id));
+  const candidates: AwardCandidate[] = sortedStars.map((s) => {
+    const { goals: sg, assists: sa } = synthesizeStarStats(s, rng.award);
+    return {
+      id: s.id,
+      clubId: s.clubId,
+      leagueId: s.leagueId,
+      countryId: s.countryId,
+      positionId: s.positionId,
+      ovr: s.ovr,
+      goals: sg,
+      assists: sa,
+      ballonDorWins: s.ballonDorWins,
+      consecutiveBallonDor: s.consecutiveBallonDor,
+      lastBallonDorSeason: s.lastBallonDorSeason,
+    };
+  });
+  // The player joins the pool with the SAME scoring (aspirational-but-real, D-29).
+  candidates.push({
+    id: newPlayer.id,
+    clubId: newPlayer.contract.clubId,
+    leagueId: playerLeagueId ?? '',
+    countryId: newPlayer.countryId,
+    positionId: newPlayer.positionId,
+    ovr: newPlayer.ovr,
+    goals,
+    assists,
+    ballonDorWins: 0,
+    consecutiveBallonDor: 0,
+    lastBallonDorSeason: 0,
+  });
+  const awardResult = computeAwards({
+    candidates,
+    leagueChampions,
+    domesticCupChampions,
+    season: cupSeason,
+    rng: rng.award,
+  });
+  const awards: Award[] = awardResult.awards;
+
+  // 02-04 (WORLD-05 / D-16 / CD-05) — evolve every modeled club's overall (inertia
+  // + mean-reversion toward squad strength), then update world.clubOveralls + the
+  // derived discrete tier. The results signal = league finish vs mid-table; finance
+  // signal is a stable tier proxy. Consumes ONLY rng.clubeval. Iterate clubs in a
+  // stable id order so the rng.clubeval draw sequence is reproducible (SC5).
+  const squadMeans = deriveClubOveralls(nextState);
+  const nextClubOveralls: Record<string, number> = { ...nextState.clubOveralls };
+  for (const lid of Object.keys(nextLeagues).sort()) {
+    const league = nextLeagues[lid];
+    const rows = league.table.rows;
+    const n = rows.length || 1;
+    for (const clubId of [...league.clubs].sort()) {
+      const squadStrength = squadMeans[clubId] ?? 60;
+      const current = nextState.clubOveralls[clubId] ?? squadStrength;
+      // Finish position → results signal in [-1,1] (1st = +1, last = -1).
+      const pos = rows.findIndex((r) => r.clubId === clubId);
+      const resultsSignal = pos < 0 ? 0 : 1 - (2 * pos) / (n - 1 || 1);
+      // Finance proxy: stronger squads have bigger budgets (stable, slow).
+      const financeSignal = (squadStrength - 70) / 30;
+      const evolved = evolveClubOverall({
+        overall: current,
+        squadStrength,
+        resultsSignal,
+        financeSignal: Math.max(-1, Math.min(1, financeSignal)),
+        rng: rng.clubeval,
+      });
+      nextClubOveralls[clubId] = evolved;
+    }
+  }
+
+  // 02-04 (WORLD-05 / D-32/D-33) — age the whole world (NPCs + stars drift along
+  // their peak curves), then backfill retirees with academy newgens (CD-02). The
+  // user player is skipped (aged via the EOS delta; never retires, D-34).
+  const agedState: WorldState = {
+    ...nextState,
+    clubOveralls: nextClubOveralls,
+    namedStars: nextState.namedStars,
+  };
+  const aged = ageWorld(agedState, newPlayer.id);
+  const backfill = backfillNewgens(aged, rng.regen, newPlayer.id);
+  const worldAfterAging = backfill.world;
+
+  // 02-04 (D-30) — notable-move headlines: legend retirements + a young breakout.
+  // Headlines only — routine churn (the rest of the retirees) stays background.
+  const headlines: string[] = [];
+  for (const retiredId of backfill.retired.slice(0, 3)) {
+    headlines.push(`headline.retirement:${retiredId}`);
+  }
+  if (awardResult.ballonDorWinnerId) {
+    headlines.push(`headline.ballonDor:${awardResult.ballonDorWinnerId}`);
+  }
+
+  // Update the named-star Ballon d'Or ledger for the recency-penalty rotation: the
+  // winning star's consecutive count increments; everyone else's resets.
+  const starsWithLedger = worldAfterAging.namedStars.map((s) => {
+    if (s.id === awardResult.ballonDorWinnerId) {
+      return {
+        ...s,
+        ballonDorWins: s.ballonDorWins + 1,
+        lastBallonDorSeason: cupSeason,
+        consecutiveBallonDor: s.lastBallonDorSeason === cupSeason - 1 ? s.consecutiveBallonDor + 1 : 1,
+      };
+    }
+    // Reset consecutive streak if they didn't win this season.
+    return s.consecutiveBallonDor > 0 && s.lastBallonDorSeason < cupSeason
+      ? { ...s, consecutiveBallonDor: 0 }
+      : s;
+  });
+
   // 02-02 — season-boundary events: the summer transfer window opens between
   // seasons (D-26), and the contract-expiry event fires when the just-decremented
   // contract has reached 0 years (the CAR-07 EOS decision flow). Offers are NOT
@@ -290,16 +429,22 @@ export function tickSeason(
     leagueTables,
     domesticCupChampions,
     domesticCups,
+    awards,
+    leagueChampions,
+    headlines,
     events,
   };
 
-  // Store the resolved domestic-cup bracket trees on the world's competitions
-  // (the structure Phase 5 reuses for live presentation, D-23) under a stable
-  // per-league key. Additive — the prior competitions placeholder is preserved.
+  // Final world: the aged + newgen-backfilled world, with the evolved club
+  // overalls, the Ballon d'Or ledger update, the resolved cup bracket trees stored
+  // on competitions (D-23), and the season's awards appended (the gala reads them).
   const stateWithCups: WorldState = {
-    ...nextState,
+    ...worldAfterAging,
+    namedStars: starsWithLedger,
+    clubOveralls: nextClubOveralls,
+    seasonAwards: [...nextState.seasonAwards, ...awards],
     competitions: {
-      ...nextState.competitions,
+      ...worldAfterAging.competitions,
       ...Object.fromEntries(
         Object.entries(domesticCups).map(([lid, cup]) => [`domesticCup.${lid}.s${cup.season}`, cup]),
       ),

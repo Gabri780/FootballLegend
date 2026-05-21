@@ -17,18 +17,30 @@
 // public bundle.
 import realNames from './internal/realNames.json';
 import fictionalNames from './public/fictionalNames.json';
+// 02-04 — named-star display names follow the SAME dual-name pattern: a tracked
+// ID-only `namedStars.real.json` stub (+ gitignored sidecar redirected by
+// metro/jest when EXPO_PUBLIC_USE_REAL_NAMES) and a public fictional mirror.
+import realStarNames from './internal/namedStars.real.json';
+import fictionalStarNames from './public/namedStars.public.json';
 
 const USE_REAL = process.env.EXPO_PUBLIC_USE_REAL_NAMES === 'true';
 
 const realDict = realNames as Record<string, string>;
 const fictionalDict = fictionalNames as Record<string, string>;
+const realStarDict = realStarNames as Record<string, string>;
+const fictionalStarDict = fictionalStarNames as Record<string, string>;
 
 // Use real names only when explicitly enabled AND the real dictionary actually
 // resolved to content (in release builds it is the empty `{}` stub). Falling
 // back to fictionalNames whenever the real dict is empty keeps displayName()
-// and countryIds() correct even if a build flag and bundle disagree.
-const dict: Record<string, string> =
+// and countryIds() correct even if a build flag and bundle disagree. Star names
+// merge the same way; the star keys (`star.NNN`) never collide with the club /
+// league / country keys, so a single flat dict resolves them all.
+const baseDict: Record<string, string> =
   USE_REAL && Object.keys(realDict).length > 0 ? realDict : fictionalDict;
+const starDict: Record<string, string> =
+  USE_REAL && Object.keys(realStarDict).length > 0 ? realStarDict : fictionalStarDict;
+const dict: Record<string, string> = { ...baseDict, ...starDict };
 
 /** Resolve a content ID to its display name. Never crashes — shows the ID on miss. */
 export function displayName(id: string): string {

@@ -58,6 +58,7 @@ export function toLiveWorld(persisted: WorldStateV2T, rng: Rng): WorldState {
     competitions: persisted.competitions,
     namedStars: persisted.namedStars,
     clubOveralls: persisted.clubOveralls,
+    seasonAwards: persisted.seasonAwards ?? [],
     matchHistory: persisted.matchHistory ?? [],
   };
 }
@@ -84,6 +85,7 @@ export function toPersistedWorld(live: WorldState): WorldStateV2T {
     competitions: live.competitions,
     namedStars: live.namedStars,
     clubOveralls: live.clubOveralls,
+    seasonAwards: live.seasonAwards,
     matchHistory: live.matchHistory,
   };
 }

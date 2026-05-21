@@ -82,6 +82,15 @@ export const PlayerV1 = z.object({
   // raises wage/bonus terms and attracts more interested clubs, taking a
   // commission. Additive with a 0.5 default so prior fixtures validate.
   agentQuality: z.number().min(0).max(1).default(0.5),
+  // 02-04 (WORLD-05 / D-32 / D-33 / CD-06) — the per-player INDIVIDUAL peak age and
+  // retirement age, derived deterministically at creation from position + a small
+  // seeded jitter. The EOS aging delta reads `peakAge` so a GK (peak ~32) declines
+  // slower than a winger (peak ~27). Additive with sensible defaults (28 / 35) so
+  // EVERY Phase-1, 02-01, 02-02 and 02-03 fixture (which carry neither field) STILL
+  // validates with NO new schemaVersion — this stays v2. The player does NOT retire
+  // in Phase 2 (D-34); retiresAtAge is carried for parity with NPCs/stars + Phase 6.
+  peakAge: z.number().int().min(24).max(35).default(28),
+  retiresAtAge: z.number().int().min(30).max(45).default(35),
   // D-19 (02-01) — the player's accrued season minutes, derived by tickSeason
   // from their squad role (computeSquadRole). Additive with a 0 default so every
   // Phase-1 fixture (which has no minutesPlayed) still validates with NO
@@ -158,8 +167,66 @@ export const NpcPlayerV1 = z.object({
     clubId: z.string(),
     yearsRemaining: z.number().int(),
   }),
+  // 02-04 (WORLD-05 / D-33 / CD-06) — per-NPC individual peak + retirement age.
+  // Additive with defaults so every prior NPC fixture (Phase-1 / 02-01..02-03)
+  // still validates with NO migration. `retiresAtAge` is the threshold
+  // backfillNewgens reads to retire an NPC and academy-replace it (CD-02).
+  peakAge: z.number().int().min(24).max(35).default(28),
+  retiresAtAge: z.number().int().min(30).max(45).default(35),
 });
 export type NpcPlayerV1T = z.infer<typeof NpcPlayerV1>;
+
+// ---------------------------------------------------------------------------
+// 02-04 (WORLD-04 / WORLD-05 / D-31 / CD-01) — the persistent named-star roster.
+//
+// ~120 NPC stars the player can follow across decades: they age on per-position
+// peak curves (D-33), transfer, win awards (recency-penalty rotation), and retire
+// (replaced by newgens). A NamedStar mirrors NpcPlayer's match-relevant shape +
+// the award ledger fields the rotation needs. Additive — `namedStars` was a
+// `z.array(z.unknown())` placeholder in 02-01, so a prior `[]` still validates and
+// this stays schema v2.
+// ---------------------------------------------------------------------------
+export const NamedStarV2 = z.object({
+  id: z.string(),
+  clubId: z.string(),
+  leagueId: z.string(),
+  countryId: z.string(),
+  positionId: z.enum(['GK', 'CB', 'LB', 'RB', 'CDM', 'CM', 'CAM', 'LW', 'RW', 'ST']),
+  attributes: z.object({
+    pace: z.number().int().min(1).max(99),
+    shooting: z.number().int().min(1).max(99),
+    passing: z.number().int().min(1).max(99),
+    dribbling: z.number().int().min(1).max(99),
+    defending: z.number().int().min(1).max(99),
+    physical: z.number().int().min(1).max(99),
+    subStats: subStatsZodObject(),
+  }),
+  ovr: z.number().int().min(1).max(99),
+  age: z.number().int().min(15).max(45),
+  peakAge: z.number().int().min(24).max(35),
+  retiresAtAge: z.number().int().min(30).max(45),
+  /** Lifetime Ballon d'Or wins (palmarès + the recency-penalty input). */
+  ballonDorWins: z.number().int().min(0).default(0),
+  /** The season of this star's most recent Ballon d'Or (0 = never). The rotation
+   *  recency penalty is scaled by how recent + how many consecutive wins. */
+  lastBallonDorSeason: z.number().int().min(0).default(0),
+  /** Count of CONSECUTIVE Ballon d'Or seasons (drives the >3 rotation cap). */
+  consecutiveBallonDor: z.number().int().min(0).default(0),
+});
+export type NamedStarV2T = z.infer<typeof NamedStarV2>;
+
+// 02-04 (WORLD-04) — a single end-of-season award. The four WORLD-04 awards
+// (D-28): Ballon d'Or (global), per-league MVP, Golden Boot (top scorer), and a
+// FIFA-style national-team ranking. `leagueId` is set for leagueMvp/goldenBoot;
+// `value` carries the score / goal count / ranking points for display.
+export const AwardV2 = z.object({
+  kind: z.enum(['ballonDor', 'leagueMvp', 'goldenBoot', 'nationalRanking']),
+  season: z.number().int(),
+  winnerId: z.string(),
+  leagueId: z.string().optional(),
+  value: z.number().optional(),
+});
+export type AwardV2T = z.infer<typeof AwardV2>;
 
 // A single fixture in the double-round-robin calendar.
 export const FixtureV1 = z.object({
@@ -371,8 +438,15 @@ export const WorldStateV2 = z.object({
   leagues: z.record(z.string(), LeagueStateV2),
   row: RowStateV2,
   competitions: CompetitionStateV2,
-  namedStars: z.array(z.unknown()).default([]),
+  // 02-04 — the persistent ~120-star roster (D-31). Loosened from the 02-01
+  // `z.array(z.unknown())` placeholder to the typed NamedStarV2; a prior `[]`
+  // still validates (empty array), so 02-01..02-03 saves migrate forward unchanged.
+  namedStars: z.array(NamedStarV2).default([]),
   clubOveralls: z.record(z.string(), z.number()),
+  // 02-04 (WORLD-04) — the awards produced at each season close (the gala card
+  // reads the latest season's slice). Additive with a [] default so prior saves
+  // validate. Append-only; the gala filters by season.
+  seasonAwards: z.array(AwardV2).default([]),
   // Player-relevant matches only (D-35) — promoted to the world level so the
   // history view (Phase 4) reads one stream rather than scanning every league.
   matchHistory: z.array(MatchResultV1),

@@ -2,6 +2,7 @@ import type { Rng } from '../rng';
 import { ALL_SUB_STAT_KEYS, type Face, type Position, type SubStatKey } from '../attributes/schema';
 import { computeFaceFromSubStats, computeOvr, type Faces } from '../attributes/ovr';
 import { applySpecialty, type Specialty } from './specialty';
+import { derivePeakFromId } from '../progression/peakAge';
 import type { PlayerV1T } from '../../persistence/schema';
 
 export interface GeneratePlayerInput {
@@ -79,8 +80,12 @@ export function generatePlayer(input: GeneratePlayerInput): PlayerV1T {
   const ovr = computeOvr(position, faces);
 
   // (5) assemble PlayerV1.
+  const playerId = `player.user.${hashId(input.seed + rawName)}`;
+  // D-33 / CD-06 — individual peak + retirement age, derived from the id hash so
+  // NO rng.world draw is consumed (the golden match stream stays byte-identical).
+  const { peakAge, retiresAtAge } = derivePeakFromId(position, playerId);
   return {
-    id: `player.user.${hashId(input.seed + rawName)}`,
+    id: playerId,
     nameKey: null,
     rawName,
     age: 17,
@@ -113,5 +118,9 @@ export function generatePlayer(input: GeneratePlayerInput): PlayerV1T {
     minutesPlayed: 0,
     // 02-02 (CAR-08 / D-09) — debut agent quality (the default mid-tier agent).
     agentQuality: 0.5,
+    // 02-04 (D-33 / CD-06) — individual peak + retirement age. The player does NOT
+    // retire in Phase 2 (D-34); retiresAtAge is carried for parity + Phase 6.
+    peakAge,
+    retiresAtAge,
   };
 }

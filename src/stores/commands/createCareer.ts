@@ -82,6 +82,7 @@ export function createCareer({ rawName }: CreateCareerPayload): void {
     competitions: {},
     namedStars: [],
     clubOveralls: {},
+    seasonAwards: [],
     matchHistory: [],
   };
 

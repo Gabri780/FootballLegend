@@ -11,6 +11,7 @@ import type { MatchResultV1T, PlayerLineV1T } from '@/persistence/schema';
 import { navigateTo, resetTo } from '@/platform/navigationRef';
 import { openTransferWindow } from '@/stores/commands/transferWindow';
 import { evaluateIntlWindow } from '@/stores/commands/intlWindow';
+import { computeSeasonGala } from '@/stores/commands/seasonGala';
 import { tournamentForSeason } from '@/domain/competitions/worldClock';
 
 /**
@@ -156,6 +157,12 @@ export function advanceMatchday(): AdvanceMatchdayResult | null {
     // contract, reset season stats, roll currentDate to {season+1, week:1}.
     const seasonMinutes = useCareerStore.getState().playerSeasonStats.minutes;
     const eos = endOfSeasonDelta({ player, seasonMinutes, rng: rng.world });
+    // 02-04 (WORLD-04 / D-27) — compute the season gala BEFORE applying the EOS
+    // delta (the awards reflect the just-finished season's player + the live star
+    // roster). rng.award/rng.cont are name-derived (zero base draws) so this does
+    // NOT advance the persisted resume cursor. Store it for the gala screen.
+    const gala = computeSeasonGala(player, seasonResolved);
+    useCareerStore.getState().setGala(gala);
     useCareerStore.getState().applyEosDelta(eos);
     useCareerStore.getState().decrementContract();
     useCareerStore.getState().setCurrentDate({ season: seasonResolved + 1, week: 1 });
@@ -198,6 +205,19 @@ export function goToMatchday(result: AdvanceMatchdayResult): void {
 }
 
 /**
+ * 02-04 (D-27) — from the EOS card, route to the season GALA (awards) when one was
+ * computed this season close, otherwise fall straight through to the post-EOS flow
+ * (transfer window / contract). The gala screen then calls dismissEos to continue.
+ */
+export function dismissEosToGala(): void {
+  if (useCareerStore.getState().lastGala) {
+    navigateTo('SeasonGala', undefined);
+    return;
+  }
+  dismissEos();
+}
+
+/**
  * Dismiss the EOS card. 02-02 (D-01/D-26): the SUMMER transfer window opens
  * between seasons — open it (offers are command-driven, computed from
  * rng.transfer) and, if a batch landed, route to the TransferInbox so the player
@@ -205,6 +225,8 @@ export function goToMatchday(result: AdvanceMatchdayResult): void {
  * to ContractRenewal (if the contract expired) or the Hub.
  */
 export function dismissEos(): void {
+  // Clear the gala now that the player has passed through the EOS → gala flow.
+  useCareerStore.getState().setGala(null);
   // Reset the just-shown season's stats now that the card is dismissed.
   useCareerStore.getState().resetSeasonStats();
 
