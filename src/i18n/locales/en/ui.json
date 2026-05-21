@@ -259,6 +259,142 @@
       }
     }
   },
+  "life": {
+    "title": "Life",
+    "liveAMonth": "Live a month",
+    "settling": "Settling the month…",
+    "queue": {
+      "title": "Recent events",
+      "badge": "{{count}} new",
+      "empty": "Nothing new this month."
+    },
+    "emptyState": {
+      "heading": "Nothing to deal with right now",
+      "body": "Your life is quiet this month. Play on, or make a move from the actions below."
+    },
+    "systems": {
+      "relationships": "Relationships",
+      "money": "Money",
+      "image": "Image",
+      "health": "Health"
+    },
+    "actions": {
+      "title": "Make a move",
+      "party": "Throw a party",
+      "train": "Train harder",
+      "invest": "Make an investment",
+      "buy": "Buy a property",
+      "date": "Go on a date"
+    },
+    "relationships": {
+      "title": "Relationships",
+      "partnerTitle": "Partner",
+      "affection": "Affection",
+      "fame": "Fame",
+      "spend": "Spend",
+      "personality": "Personality",
+      "wantsChildren": "Wants children",
+      "yes": "Yes",
+      "no": "No",
+      "single": "Single",
+      "personalityValue": {
+        "homebody": "Homebody",
+        "partyLover": "Party lover",
+        "ambitious": "Ambitious",
+        "jealous": "Jealous"
+      },
+      "empty": {
+        "heading": "You're single.",
+        "body": "No one special yet. Going out and meeting people happens as you live your career."
+      }
+    },
+    "money": {
+      "title": "Money",
+      "netWorth": "Net worth",
+      "atRisk": "At risk",
+      "ledgerTitle": "This month",
+      "ledger": {
+        "wageTakeHome": "Wages (after tax)",
+        "sponsorIncome": "Sponsor income",
+        "lifestyleBurn": "Lifestyle",
+        "upkeep": "Upkeep",
+        "extraordinaryDebit": "One-off cost"
+      },
+      "assetsTitle": "Assets",
+      "investmentsTitle": "Investments",
+      "assetKind": {
+        "house": "House",
+        "car": "Car",
+        "luxury": "Luxury"
+      },
+      "investmentKind": {
+        "stocks": "Stocks",
+        "business": "Business",
+        "crypto": "Crypto",
+        "property": "Property"
+      },
+      "assetsEmpty": {
+        "heading": "No assets yet.",
+        "body": "You haven't bought anything. Property and luxuries appear here once you do."
+      }
+    },
+    "image": {
+      "title": "Image",
+      "reputation": "Reputation",
+      "sponsorsTitle": "Sponsorship deals",
+      "sponsorTier": "Tier {{tier}}",
+      "sponsorsEmpty": {
+        "heading": "No sponsorship deals.",
+        "body": "Build your reputation on the pitch and offers will come."
+      }
+    },
+    "health": {
+      "title": "Health",
+      "mental": "Mental",
+      "recovery": "Recovery",
+      "fullyFit": "Fully fit",
+      "injuryStatus": "Injured",
+      "severity": {
+        "minor": "Minor",
+        "moderate": "Moderate",
+        "serious": "Serious",
+        "careerThreatening": "Career-threatening"
+      },
+      "empty": {
+        "heading": "Fully fit",
+        "body": "No injuries. Stay sharp — load and bad luck can catch anyone."
+      }
+    },
+    "event": {
+      "title": "Something's come up",
+      "continue": "Continue",
+      "confirm": {
+        "divorce": "End the marriage? A split of your assets and possible alimony will follow — this can cost you dearly.",
+        "divorceEnd": "End it",
+        "divorceStay": "Stay",
+        "breakup": "Break up with your partner? This can't be undone.",
+        "breakupEnd": "Break up",
+        "breakupCancel": "Cancel",
+        "affair": "End the affair? It lowers your exposure risk, but feelings — and consequences — may linger.",
+        "affairEnd": "End it",
+        "affairKeep": "Keep seeing them",
+        "invest": "Put this money into the deal? It could multiply — or you could lose all of it.",
+        "investConfirm": "Invest",
+        "investWalk": "Walk away",
+        "sell": "Sell this asset below what you paid?",
+        "sellConfirm": "Sell",
+        "sellKeep": "Keep it",
+        "surgery": "Treat it conservatively? Cheaper and quicker, but it may recur or leave a lasting mark.",
+        "surgeryConservative": "Treat conservatively",
+        "surgeryHave": "Have surgery"
+      }
+    },
+    "cascade": {
+      "title": "What followed",
+      "continue": "Continue",
+      "exposureRisk": "Exposure risk"
+    }
+  },
   "settings": {
     "title": "Settings",
     "locale": "Language",

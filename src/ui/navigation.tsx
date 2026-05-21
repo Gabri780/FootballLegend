@@ -17,6 +17,12 @@ import { TransferInboxScreen } from './screens/career/transfer-inbox';
 import { CallUpScreen } from './screens/career/call-up';
 import { TournamentSummaryScreen } from './screens/career/tournament-summary';
 import { SeasonGalaScreen } from './screens/career/season-gala';
+import { LifeTab } from './screens/life/LifeTab';
+import { RelationshipsView } from './screens/life/RelationshipsView';
+import { MoneyView } from './screens/life/MoneyView';
+import { ImageView } from './screens/life/ImageView';
+import { HealthView } from './screens/life/HealthView';
+import { LifeEventModal } from './screens/life/LifeEventModal';
 
 const S = createNativeStackNavigator();
 
@@ -47,6 +53,12 @@ type RootRoute =
   | 'CallUp'
   | 'TournamentSummary'
   | 'SeasonGala'
+  | 'Life'
+  | 'LifeEvent'
+  | 'Relationships'
+  | 'MoneyView'
+  | 'ImageView'
+  | 'HealthView'
   | 'Settings';
 
 export const Stack = ({ initialRouteName = 'Origin' }: { initialRouteName?: RootRoute }) => (
@@ -67,9 +79,15 @@ export const Stack = ({ initialRouteName = 'Origin' }: { initialRouteName?: Root
     <S.Screen name="CallUp" component={CallUpScreen} />
     <S.Screen name="TournamentSummary" component={TournamentSummaryScreen} />
     <S.Screen name="SeasonGala" component={SeasonGalaScreen} />
+    <S.Screen name="Life" component={LifeTab} />
+    <S.Screen name="Relationships" component={RelationshipsView} />
+    <S.Screen name="MoneyView" component={MoneyView} />
+    <S.Screen name="ImageView" component={ImageView} />
+    <S.Screen name="HealthView" component={HealthView} />
     <S.Screen name="Settings" component={SettingsScreen} />
     <S.Group screenOptions={{ presentation: 'transparentModal' }}>
       <S.Screen name="ContractRenewal" component={ContractRenewalScreen} />
+      <S.Screen name="LifeEvent" component={LifeEventModal} />
     </S.Group>
   </S.Navigator>
 );
