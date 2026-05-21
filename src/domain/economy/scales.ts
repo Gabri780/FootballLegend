@@ -43,3 +43,18 @@ export function tierFeeMidpoint(tier: number): number {
   const [lo, hi] = TIER_SCALES[clampTier(tier)].fee;
   return Math.round((lo + hi) / 2);
 }
+
+/**
+ * Format a raw € amount for display (D-37). Millions → "€80.0M"; thousands →
+ * "€150k"; smaller → "€500". Locale-agnostic so it works with i18n interpolation
+ * (the symbol/format itself is content the t() layer wraps).
+ */
+export function formatEuro(amount: number): string {
+  if (amount >= 1_000_000) {
+    return `€${(amount / 1_000_000).toFixed(1)}M`;
+  }
+  if (amount >= 1_000) {
+    return `€${Math.round(amount / 1_000)}k`;
+  }
+  return `€${Math.round(amount)}`;
+}

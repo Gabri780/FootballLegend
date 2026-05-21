@@ -108,3 +108,25 @@ export function insertPlayerIntoSquad(
     },
   };
 }
+
+/**
+ * 02-02 (CAR-06) — remove the user-player from whatever squad they currently sit
+ * in (used when a transfer moves them to a new club). Pure — returns a new
+ * WorldState with the player filtered out of every squad they appear in. The
+ * destination insert is done separately via insertPlayerIntoSquad after the
+ * contract clubId is updated.
+ */
+export function removePlayerFromSquad(state: WorldState, playerId: string): WorldState {
+  const leagues: Record<string, LeagueState> = {};
+  for (const [lid, league] of Object.entries(state.leagues)) {
+    let changed = false;
+    const squads: Record<string, NpcPlayer[]> = {};
+    for (const [clubId, squad] of Object.entries(league.squads)) {
+      const filtered = squad.filter((m) => m.id !== playerId);
+      if (filtered.length !== squad.length) changed = true;
+      squads[clubId] = filtered;
+    }
+    leagues[lid] = changed ? { ...league, squads } : league;
+  }
+  return { ...state, leagues };
+}

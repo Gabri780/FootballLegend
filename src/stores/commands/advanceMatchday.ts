@@ -9,6 +9,7 @@ import { Rng } from '@/domain/rng';
 import type { Player, WorldState } from '@/domain/entities';
 import type { MatchResultV1T, PlayerLineV1T } from '@/persistence/schema';
 import { navigateTo, resetTo } from '@/platform/navigationRef';
+import { openTransferWindow } from '@/stores/commands/transferWindow';
 
 /**
  * The flavor outcome class is derived from the user-player's line for the match.
@@ -194,11 +195,34 @@ export function goToMatchday(result: AdvanceMatchdayResult): void {
   }
 }
 
-/** Dismiss the EOS card: route to ContractRenewal if the contract is up, else Hub. */
+/**
+ * Dismiss the EOS card. 02-02 (D-01/D-26): the SUMMER transfer window opens
+ * between seasons — open it (offers are command-driven, computed from
+ * rng.transfer) and, if a batch landed, route to the TransferInbox so the player
+ * reviews offers BEFORE the contract-renewal flow. With no offers, fall through
+ * to ContractRenewal (if the contract expired) or the Hub.
+ */
 export function dismissEos(): void {
-  const player = useCareerStore.getState().player;
   // Reset the just-shown season's stats now that the card is dismissed.
   useCareerStore.getState().resetSeasonStats();
+
+  const offerCount = openTransferWindow('summer');
+  if (offerCount > 0) {
+    navigateTo('TransferInbox', undefined);
+    return;
+  }
+
+  routeAfterWindow();
+}
+
+/**
+ * After the transfer window resolves (inbox dismissed or no offers), route to
+ * ContractRenewal when the contract has expired, else back to the Hub. Re-read
+ * the player because an accepted offer may have just renewed the contract.
+ */
+export function routeAfterWindow(): void {
+  useCareerStore.getState().clearTransferInbox();
+  const player = useCareerStore.getState().player;
   if (player && player.contract.yearsRemaining === 0) {
     navigateTo('ContractRenewal', undefined);
   } else {

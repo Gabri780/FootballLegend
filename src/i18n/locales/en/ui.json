@@ -33,6 +33,15 @@
       "body": "Any club in the league. Higher tier means tougher minutes.",
       "tier": "Tier {{tier}}"
     },
+    "leagueSelect": {
+      "leagueHeading": "Pick a league",
+      "leagueBody": "Your origin suggests one, but you can start anywhere.",
+      "clubHeading": "Pick a club in {{league}}",
+      "clubBody": "Any club in this league. Higher tier means tougher minutes.",
+      "suggested": "Suggested",
+      "tier": "Tier {{tier}}",
+      "back": "Back to leagues"
+    },
     "confirm": {
       "heading": "Ready to debut?",
       "body": "You can change your mind by tapping back.",
@@ -169,6 +178,31 @@
       "termSalaryValue": "{{wage}}",
       "termBonus": "Signing bonus",
       "termBonusValue": "{{bonus}}"
+    },
+    "transfer": {
+      "title": "Transfer window",
+      "empty": "No offers this window. The market was quiet.",
+      "body": "Clubs have tabled offers. Review each — accept, reject, or counter once.",
+      "loanTag": "Loan",
+      "transferTag": "Transfer",
+      "clauseTag": "Clause triggered",
+      "fee": "Fee {{fee}}",
+      "wage": "{{wage}}/wk",
+      "length": "{{years}}-year",
+      "releaseClause": "Release clause {{clause}}",
+      "noClause": "No release clause",
+      "accept": "Accept",
+      "reject": "Reject",
+      "counter": "Counter",
+      "counterTitle": "Counter offer",
+      "counterBody": "Name your wage. One counter only — the club says yes or no.",
+      "counterWageLabel": "Weekly wage",
+      "counterAccepted": "The club accepted your terms.",
+      "counterRejected": "The club rejected your counter. The original offer stands.",
+      "submitCounter": "Submit counter",
+      "requestTransfer": "Request a transfer",
+      "requested": "Transfer requested",
+      "done": "Done"
     }
   },
   "settings": {

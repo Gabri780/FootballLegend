@@ -14,6 +14,7 @@ export type RootRouteName =
   | 'Position'
   | 'Attributes'
   | 'StartingClub'
+  | 'LeagueClub'
   | 'Confirm'
   | 'SaveUnreadable'
   | 'Hub'
@@ -22,6 +23,7 @@ export type RootRouteName =
   | 'Matchday'
   | 'EosSummary'
   | 'ContractRenewal'
+  | 'TransferInbox'
   | 'Settings';
 
 export const navigationRef = createNavigationContainerRef();

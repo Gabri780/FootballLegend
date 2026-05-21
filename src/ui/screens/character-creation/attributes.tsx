@@ -75,7 +75,7 @@ export function AttributesScreen() {
           label={t('common:cta.continue')}
           variant="accent"
           disabled={selected == null}
-          onPress={() => nav.navigate('StartingClub' as never)}
+          onPress={() => nav.navigate('LeagueClub' as never)}
         />
       </View>
     </Screen>
