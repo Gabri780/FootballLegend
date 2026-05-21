@@ -19,6 +19,7 @@ import type {
 import type { EndOfSeasonDeltaResult } from '@/domain/progression/endOfSeasonDelta';
 import type { HistoryStore, ClosedSeasonRecord } from '@/persistence/historyStore';
 import { seedLifeState } from '@/domain/life/createLife';
+import type { EffectT } from '@/domain/events/dsl';
 
 interface CurrentDate {
   season: number;
@@ -106,8 +107,13 @@ export interface PendingLifeEvent {
   eventId: string;
   /** Resolved body i18n key (`<bodyKey>.<variantIndex>`). */
   bodyKey: string;
-  /** 1–4 choice buttons (i18n labels + the index resolveLifeEvent applies). */
-  choices: { labelKey: string; choiceIndex: number }[];
+  /**
+   * 1–4 choice buttons. Each carries the i18n label, the index resolveLifeEvent
+   * applies, and the choice's DSL effects — stored ON the pending event (NOT on a
+   * transient module ref) so a force-quit mid-modal resumes resolvable (the event
+   * corpus / def is not needed to resolve a choice already surfaced).
+   */
+  choices: { labelKey: string; choiceIndex: number; effects: EffectT[] }[];
   /** Optional pre-computed cascade preview (D-03 ordered ±delta rows). */
   cascadePreview?: { systemId: string; delta: number; narrateKey?: string }[];
 }
