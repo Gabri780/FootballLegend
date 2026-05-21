@@ -80,8 +80,8 @@ Spectator-only live matches (the project's highest design risk) get a dedicated 
   3. Player's reputation score visibly responds to on-pitch performance, scandals, sponsor presence, and social-media activity; sponsorship tiers gate by reputation; a beef with a named NPC star surfaces as recurring media events.
   4. Injuries trigger in training and matches with realistic recovery and form impact; lifestyle choices (diet vs partying, training intensity, sleep) compound over time; mental health and the aging curve (~28–30 peak) are observable.
   5. A non-engineer can author a new event end-to-end (Zod-validated JSON + condition DSL referencing only locale keys and stable IDs) and have it appear in a career without code review; at least 150 starter events ship spanning all four systems.
-**Plans:** 7 plans
-  - [ ] 03-01-PLAN.md (Wave 1) — Foundation contracts: LifeStateV3 + SaveEnvelopeV3 + v2→v3 migration, the typed condition/effect DSL allow-list, 6 name-derived RNG sub-streams (CONTENT-01 substrate)
+**Plans:** 1/7 plans executed
+  - [x] 03-01-PLAN.md (Wave 1) — Foundation contracts: LifeStateV3 + SaveEnvelopeV3 + v2→v3 migration, the typed condition/effect DSL allow-list, 6 name-derived RNG sub-streams (CONTENT-01 substrate)
   - [ ] 03-02-PLAN.md (Wave 2, depends 03-01) — EventEngine pure core: read-model, exhaustive evaluator, effect applier with narrated cascades, deterministic selector, runLifeBeat + stateful arcs (CONTENT-01)
   - [ ] 03-03-PLAN.md (Wave 2, depends 03-01) — Money + Image systems: per-league-tax ledger, assets, risk/reward investments, fame-amplified reputation, reputation-gated sponsorships breaking on collapse (LIFE-MONEY-01..05, LIFE-IMG-01..05)
   - [ ] 03-04-PLAN.md (Wave 2, depends 03-01) — Relationships + Health systems: procedural partners, cumulative affair-discovery risk, divorce settlement, beef arc, injury engine (hidden proneness, matchday recovery), mental meter, surgery variance (LIFE-REL-01..05, LIFE-HEALTH-01..05)
@@ -148,7 +148,7 @@ Spectator-only live matches (the project's highest design risk) get a dedicated 
 |-------|----------------|--------|-----------|
 | 1. Foundations & First Playable Career | 8/8 | Complete   | 2026-05-20 |
 | 2. Living Football World & Career Backbone | 5/5 | Complete   | 2026-05-21 |
-| 3. Four Life Systems — Thin Integrated Slice | 0/7 | Planned | - |
+| 3. Four Life Systems — Thin Integrated Slice | 1/7 | In Progress|  |
 | 4. Persistence Hardening & BitLife UI Shell | 0/0 | Not started | - |
 | 5. Spectator Drama — Live Match Engine | 0/0 | Not started | - |
 | 6. Endgame, Coaching & Content Depth | 0/0 | Not started | - |
