@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Award as AwardIcon, Trophy } from 'lucide-react-native';
 import { ScrollView, StyleSheet, View } from 'react-native';
@@ -24,9 +25,17 @@ export function SeasonGalaScreen() {
   const { t } = useTranslation(['common', 'ui']);
   const gala = useCareerStore((s) => s.lastGala);
 
+  // No gala computed (e.g. resumed mid-flow, or after dismiss clears lastGala) —
+  // fall through to the EOS dismiss. 02-GAP: this MUST run in an effect, not in the
+  // render body. dismissEos() dispatches store updates (setGala / openTransferWindow)
+  // + navigation; calling it during render updates other careerStore subscribers
+  // (e.g. the still-mounted EosSummary) mid-render, triggering React's
+  // "Cannot update a component while rendering a different component" warning.
+  useEffect(() => {
+    if (!gala) dismissEos();
+  }, [gala]);
+
   if (!gala) {
-    // No gala computed (e.g. resumed mid-flow) — fall through to the EOS dismiss.
-    dismissEos();
     return null;
   }
 

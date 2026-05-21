@@ -56,3 +56,6 @@ coverage/
 # *.private.json sidecar only when EXPO_PUBLIC_USE_REAL_NAMES === 'true' AND the
 # sidecar exists; otherwise the tracked stub is used. See metro.config.js.
 src/content/internal/**/*.private.json
+
+# UAT on-device screenshot artifacts (transient)
+.uat-screen-*.png
