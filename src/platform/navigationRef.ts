@@ -27,6 +27,9 @@ export type RootRouteName =
   | 'CallUp'
   | 'TournamentSummary'
   | 'SeasonGala'
+  // 03-05 (D-06) — the life-event interrupt modal (03-06 builds the screen; this
+  // route name is the seam advanceMatchday's routeToHubOrLifeEvent navigates to).
+  | 'LifeEvent'
   | 'Settings';
 
 export const navigationRef = createNavigationContainerRef();

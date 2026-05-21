@@ -14,9 +14,12 @@ import type {
   PlayerLineV1T,
   TransferOfferV2T,
   MatchResultV1T,
+  LifeStateV3T,
 } from '@/persistence/schema';
 import type { EndOfSeasonDeltaResult } from '@/domain/progression/endOfSeasonDelta';
 import type { HistoryStore, ClosedSeasonRecord } from '@/persistence/historyStore';
+import { seedLifeState } from '@/domain/life/createLife';
+import type { EffectT } from '@/domain/events/dsl';
 
 interface CurrentDate {
   season: number;
@@ -92,6 +95,40 @@ export interface GalaView {
   headlines: string[];
 }
 
+/**
+ * 03-05 (D-06) — a pending MAJOR life event the UI turns into a choice modal,
+ * mirroring `PendingCallup`. All player-visible text is referenced by i18n KEY
+ * (INFRA-03 — NEVER raw text): `bodyKey` is the resolved `<bodyKey>.<variant>`,
+ * each choice carries its `labelKey` + the `choiceIndex` `resolveLifeEvent` applies.
+ * Persisted as part of the durable runtime interrupt state (a force-quit mid-modal
+ * resumes with the same pending event — like `transferInbox`).
+ */
+export interface PendingLifeEvent {
+  eventId: string;
+  /** Resolved body i18n key (`<bodyKey>.<variantIndex>`). */
+  bodyKey: string;
+  /**
+   * 1–4 choice buttons. Each carries the i18n label, the index resolveLifeEvent
+   * applies, and the choice's DSL effects — stored ON the pending event (NOT on a
+   * transient module ref) so a force-quit mid-modal resumes resolvable (the event
+   * corpus / def is not needed to resolve a choice already surfaced).
+   */
+  choices: { labelKey: string; choiceIndex: number; effects: EffectT[] }[];
+  /** Optional pre-computed cascade preview (D-03 ordered ±delta rows). */
+  cascadePreview?: { systemId: string; delta: number; narrateKey?: string }[];
+}
+
+/**
+ * 03-05 (D-06) — a MINOR life event accumulated in the Life-tab badge queue (no
+ * interrupt). i18n-keyed render data, the sibling to `transferInbox`.
+ */
+export interface LifeEventView {
+  eventId: string;
+  systemId: 'relationships' | 'money' | 'image' | 'health';
+  /** Resolved body i18n key (`<bodyKey>.<variantIndex>`). */
+  bodyKey: string;
+}
+
 interface CareerState {
   // In-funnel draft (pre-commit). Persists directly via Zustand+MMKV, NOT
   // through the SaveEnvelope path.
@@ -130,6 +167,18 @@ interface CareerState {
   // 02-04 (WORLD-04 / D-27) — the most recent end-of-season gala card the gala
   // screen renders. Runtime-only render data, not part of the durable save.
   lastGala: GalaView | null;
+
+  // 03-05 (CONTENT-01 / LIFE-*) — the four-life-systems slice (LifeStateV3). Null
+  // in the funnel; seeded with the CD-04 creation baselines in commitCareer.
+  // Persisted as part of the durable v3 SaveEnvelope payload.
+  life: LifeStateV3T | null;
+  // 03-05 (D-06) — a pending MAJOR life event surfaced as a modal AFTER the
+  // matchday result, BEFORE the Hub. Durable runtime interrupt state (resumes a
+  // force-quit mid-modal), like transferInbox.
+  pendingLifeEvent: PendingLifeEvent | null;
+  // 03-05 (D-06) — MINOR life events accumulate here for the Life-tab badge queue
+  // (the sibling to transferInbox). Durable runtime state.
+  lifeBadgeQueue: LifeEventView[];
 
   // Funnel actions (01-03b expands semantics).
   setDraftCountry: (id: string) => void;
@@ -191,6 +240,22 @@ interface CareerState {
   setTournamentSummary: (s: TournamentSummaryView | null) => void;
   /** 02-04 — store (or clear) the most recent end-of-season gala card (D-27). */
   setGala: (g: GalaView | null) => void;
+
+  // 03-05 (CONTENT-01 / D-06) — life-slice mutators. The command layer
+  // (commands/lifeBeat.ts) runs the beat then writes via these; the UI dispatches
+  // resolve/dismiss through the same command. Mirrors the setX/clearX convention.
+  /** Replace the four-system life state (after a beat / proactive action). */
+  setLife: (life: LifeStateV3T) => void;
+  /** Set the pending MAJOR life-event interrupt (D-06). */
+  setPendingLifeEvent: (e: PendingLifeEvent | null) => void;
+  /** Clear the pending life event (after resolveLifeEvent / dismiss). */
+  clearPendingLifeEvent: () => void;
+  /** Append a MINOR life event to the Life-tab badge queue (D-06). */
+  enqueueLifeBadge: (e: LifeEventView) => void;
+  /** Pop the head of the badge queue (the player viewed it). */
+  dequeueLifeBadge: () => void;
+  /** Clear the entire badge queue. */
+  clearLifeBadges: () => void;
   /**
    * 02-GAP (SC3 / CR-02) — record a player Ballon d'Or win in the LIVE path,
    * mirroring tickSeason's named-star ledger update: increment lifetime wins,
@@ -222,6 +287,11 @@ interface CareerState {
     currentDate: CurrentDate;
     rngSeed: string;
     rngState: RngStateT;
+    // 03-05 — v3 payloads carry the four-life-systems block. Optional in the
+    // param type so a (forward-migrated) v2 payload that the migration stamps a
+    // life block onto still type-checks; runtime always receives a life block
+    // (hydrate forward-migrates v2 -> v3 before rehydrate, 003_life_v3).
+    life?: LifeStateV3T;
   }) => void;
 
   clearAll: () => void;
@@ -240,12 +310,17 @@ const INITIAL_DRAFT: PlayerDraftV1T = {};
  * schema and no migration is needed when the log is populated later.
  */
 function buildSavePayload(s: CareerState): CareerSavePayload | null {
-  if (!s.player || !s.world || !s.rngSeed || !s.rngState) return null;
+  if (!s.player || !s.world || !s.rngSeed || !s.rngState || !s.life) return null;
+  // 03-05 — the payload now carries `life`, so MmkvSaveStore stamps schemaVersion
+  // 3 (versionForPayload detects the `life` key) and the durable envelope validates
+  // against SaveEnvelopeV3. A committed career ALWAYS has a seeded life block
+  // (commitCareer seeds it), so a non-null player implies a non-null life.
   return {
     rngSeed: s.rngSeed,
     rngState: s.rngState,
     player: s.player,
     world: s.world,
+    life: s.life,
     careerLog: [],
     currentDate: s.currentDate,
   };
@@ -389,6 +464,9 @@ export const useCareerStore = create<CareerState>()(
       pendingCallup: null,
       lastTournamentSummary: null,
       lastGala: null,
+      life: null,
+      pendingLifeEvent: null,
+      lifeBadgeQueue: [],
 
       setDraftCountry: (id) => set((s) => ({ playerDraft: { ...s.playerDraft, countryId: id } })),
       setDraftPosition: (id) =>
@@ -419,6 +497,14 @@ export const useCareerStore = create<CareerState>()(
           pendingCallup: null,
           lastTournamentSummary: null,
           lastGala: null,
+          // 03-05 (CD-04) — seed a fresh life block with the CREATION baselines
+          // (NOT the migration's 50/70/0.5 placeholders). seedLifeState draws from
+          // the seed's NAME-DERIVED life sub-streams (rng.mental / rng.injuryRoll),
+          // which consume ZERO base-stream draws — so the resume cursor (baseState)
+          // stays at exactly 3 and every golden fixture is unperturbed (Pitfall 1).
+          life: seedLifeState(seed, player),
+          pendingLifeEvent: null,
+          lifeBadgeQueue: [],
         }),
 
       setWorldPersisted: (world) => set({ world }),
@@ -497,6 +583,13 @@ export const useCareerStore = create<CareerState>()(
       setTournamentSummary: (s) => set({ lastTournamentSummary: s }),
       setGala: (g) => set({ lastGala: g }),
 
+      setLife: (life) => set({ life }),
+      setPendingLifeEvent: (e) => set({ pendingLifeEvent: e }),
+      clearPendingLifeEvent: () => set({ pendingLifeEvent: null }),
+      enqueueLifeBadge: (e) => set((s) => ({ lifeBadgeQueue: [...s.lifeBadgeQueue, e] })),
+      dequeueLifeBadge: () => set((s) => ({ lifeBadgeQueue: s.lifeBadgeQueue.slice(1) })),
+      clearLifeBadges: () => set({ lifeBadgeQueue: [] }),
+
       applyBallonDorWin: (season) =>
         set((s) => {
           if (!s.player) return s;
@@ -573,6 +666,16 @@ export const useCareerStore = create<CareerState>()(
           currentDate: payload.currentDate,
           rngSeed: payload.rngSeed,
           rngState: payload.rngState,
+          // 03-05 — restore the four-life-systems block from the (v3) payload. The
+          // boot path forward-migrates v2 -> v3 (003_life_v3) before this runs, so
+          // `life` is always present at runtime; the `?? null` is a defensive guard.
+          life: payload.life ?? null,
+          // The pending-event / badge-queue interrupt state lives ON the durable
+          // life-adjacent runtime slice but is NOT part of the SaveEnvelope payload
+          // shape; resume lands on the Hub and any due interrupt re-fires on the
+          // next beat. Reset both on rehydrate.
+          pendingLifeEvent: null,
+          lifeBadgeQueue: [],
           // Per-season stats are not part of the save envelope payload (they are
           // derivable / cosmetic); reset to empty on rehydrate. Resume lands on the
           // Hub at the persisted week, and the EOS card recomputes from the world.
@@ -595,6 +698,9 @@ export const useCareerStore = create<CareerState>()(
           pendingCallup: null,
           lastTournamentSummary: null,
           lastGala: null,
+          life: null,
+          pendingLifeEvent: null,
+          lifeBadgeQueue: [],
         }),
     }),
     {

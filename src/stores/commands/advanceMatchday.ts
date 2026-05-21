@@ -7,8 +7,9 @@ import { useWorldStore } from '@/stores/worldStore';
 import { toLiveWorld, toPersistedWorld } from '@/stores/worldSerialization';
 import { tickMatchday } from '@/domain/time/tickMatchday';
 import { endOfSeasonDelta } from '@/domain/progression/endOfSeasonDelta';
-import { insertPlayerIntoSquad } from '@/domain/world/init';
+import { insertPlayerIntoSquad, removePlayerFromSquad } from '@/domain/world/init';
 import { leagueOfClub } from '@/domain/world/leagues';
+import { decrementRecovery } from '@/domain/life/health/injury';
 import { Rng } from '@/domain/rng';
 import type { Player, WorldState } from '@/domain/entities';
 import type { MatchResultV1T, PlayerLineV1T } from '@/persistence/schema';
@@ -16,7 +17,17 @@ import { navigateTo, resetTo } from '@/platform/navigationRef';
 import { openTransferWindow } from '@/stores/commands/transferWindow';
 import { evaluateIntlWindow } from '@/stores/commands/intlWindow';
 import { computeSeasonGala } from '@/stores/commands/seasonGala';
+import { runLifeBeatCommand } from '@/stores/commands/lifeBeat';
 import { tournamentForSeason } from '@/domain/competitions/worldClock';
+
+/**
+ * 03-05 (D-01 / CD-05 / Pattern 4) — the MONTHLY life clock derived from the
+ * football week. Life runs ~LIFE_BEATS_PER_SEASON beats per season; the cadence is
+ * `floor(matchdaysPerSeason / LIFE_BEATS_PER_SEASON)` matchdays per beat. For an
+ * 18-club league (34 matchdays) at 9 beats → a beat every 3 matchdays, plus one at
+ * season close. Football resolves FIRST, THEN the life beat fires (CD-05 priority).
+ */
+export const LIFE_BEATS_PER_SEASON = 9;
 
 /**
  * The flavor outcome class is derived from the user-player's line for the match.
@@ -108,6 +119,30 @@ function ensureLiveWorld(rng: Rng, player: Player): WorldState {
 }
 
 /**
+ * 03-05 (Pitfall 2 / T-03-13 / LIFE-HEALTH-01) — reconcile the player's squad
+ * membership against their injury state BEFORE the tick (the tightest seam in the
+ * phase). An injured player (recoveryMatchdaysRemaining > 0) is REMOVED from their
+ * squad so `tickMatchday` produces NO player line (a real absence — minutes/form/
+ * call-ups all respond). A fit player is (re-)inserted. Returns the reconciled
+ * world; the caller sets it on the worldStore. Pure on the world input.
+ */
+function reconcileInjuryAvailability(live: WorldState, player: Player): WorldState {
+  const injury = useCareerStore.getState().life?.health.injury ?? null;
+  const injured = (injury?.recoveryMatchdaysRemaining ?? 0) > 0;
+  const clubId = player.contract.clubId;
+  const playerLeague = leagueOfClub(live, clubId);
+  const inSquad = (playerLeague?.squads[clubId] ?? []).some((m) => m.id === player.id);
+
+  if (injured && inSquad) {
+    return removePlayerFromSquad(live, player.id);
+  }
+  if (!injured && !inSquad) {
+    return insertPlayerIntoSquad(live, player, clubId);
+  }
+  return live;
+}
+
+/**
  * advanceMatchday (CAR-02 / D-11) — one Hub tap resolves one matchday.
  *
  * Resume contract (INFRA-02, the load-bearing SC3 capability): reconstruct the
@@ -130,9 +165,13 @@ export function advanceMatchday(): AdvanceMatchdayResult | null {
   // (1) Resume the deterministic stream from the persisted snapshot.
   const rng = Rng.fromSnapshot(rngState);
 
-  // (2) Rebuild / fetch the live world, locate the player's league, tick its
-  // current matchday (02-01 — the live tick operates on the player's own league).
-  const live = ensureLiveWorld(rng, player);
+  // (2) Rebuild / fetch the live world, then reconcile the player's squad
+  // membership against their injury state (Pitfall 2): an injured player is
+  // removed so the tick produces no line; a fit one is (re-)inserted. Locate the
+  // player's league + tick its current matchday (02-01 — the player's own league).
+  let live = ensureLiveWorld(rng, player);
+  live = reconcileInjuryAvailability(live, player);
+  useWorldStore.getState().setWorld(live);
   const playerLeague = leagueOfClub(live, player.contract.clubId);
   if (!playerLeague) return null;
   const weekResolved = playerLeague.calendar.week;
@@ -153,6 +192,18 @@ export function advanceMatchday(): AdvanceMatchdayResult | null {
   // (5) Commit the tick to the live world store + fold the line into season stats.
   useWorldStore.getState().applyTickResult(tick, player.id);
   useCareerStore.getState().applyMatchResult(userLine);
+
+  // (5b) INJURY RECOVERY (Pitfall 2) — decrement the recovery countdown one
+  // matchday; clears the injury (null) when it reaches 0, so the next tick's
+  // reconcileInjuryAvailability re-inserts the player and they feature again.
+  const curLife = useCareerStore.getState().life;
+  if (curLife?.health.injury) {
+    const nextInjury = decrementRecovery(curLife.health.injury);
+    useCareerStore.getState().setLife({
+      ...curLife,
+      health: { ...curLife.health, injury: nextInjury },
+    });
+  }
 
   const isSeasonEnd = weekResolved >= matchdaysThisSeason;
 
@@ -189,6 +240,18 @@ export function advanceMatchday(): AdvanceMatchdayResult | null {
     // reset here so the Hub shows a clean slate immediately after EOS.
   } else {
     useCareerStore.getState().setCurrentDate({ season: seasonResolved, week: weekResolved + 1 });
+  }
+
+  // (6c) LIFE-CLOCK INTERLEAVE (D-01 / CD-05 / Pattern 4) — AFTER football resolves
+  // (CD-05 priority: football first, THEN life). Fire ONE neutral derived beat when
+  // this tap crossed a cadence boundary (every `cadence` matchdays) OR at season
+  // close. runLifeBeatCommand() resumes the same Rng snapshot, runs the beat, and
+  // raises any pendingLifeEvent / badge; it consumes only name-derived life streams
+  // (baseState stays 3 — the resume cursor + golden are unperturbed).
+  const cadence = Math.max(1, Math.floor(matchdaysThisSeason / LIFE_BEATS_PER_SEASON));
+  const crossedBoundary = weekResolved % cadence === 0;
+  if (isSeasonEnd || crossedBoundary) {
+    runLifeBeatCommand();
   }
 
   // (7) Persist: mirror the flattened world, re-snapshot the Rng, then write the
@@ -286,6 +349,25 @@ export function routeAfterIntl(): void {
   if (player && player.contract.yearsRemaining === 0) {
     navigateTo('ContractRenewal', undefined);
   } else {
-    resetTo('Hub');
+    routeToHubOrLifeEvent();
   }
+}
+
+/**
+ * 03-05 (D-06 / CD-05) — the final hop before the Hub: if the life clock raised a
+ * MAJOR event this beat, surface its modal AFTER the matchday/season result but
+ * BEFORE the Hub (CD-05 priority: football first, then life). Otherwise land on the
+ * Hub. The UI's life-event modal (03-06) resolves the choice via resolveLifeEvent,
+ * which clears the pending event and routes back through here to the Hub.
+ *
+ * Exported so the matchday screen's "Next" handler (a normal, non-EOS tap) can call
+ * it directly: a beat fired mid-season raises a pendingLifeEvent, and this surfaces
+ * the modal before returning the player to the Hub.
+ */
+export function routeToHubOrLifeEvent(): void {
+  if (useCareerStore.getState().pendingLifeEvent) {
+    navigateTo('LifeEvent', undefined);
+    return;
+  }
+  resetTo('Hub');
 }

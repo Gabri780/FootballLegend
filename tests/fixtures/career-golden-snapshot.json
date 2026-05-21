@@ -1,6 +1,6 @@
 {
-  "schemaVersion": 2,
-  "checksum": "c9e0731fc9e0731fc9e0731fc9e0731fc9e0731fc9e0731fc9e0731fc9e0731f",
+  "schemaVersion": 3,
+  "checksum": "8784c80e8784c80e8784c80e8784c80e8784c80e8784c80e8784c80e8784c80e",
   "payload": {
     "rngSeed": "phase1-career-golden",
     "rngState": {
@@ -168082,6 +168082,35 @@
           }
         }
       ]
+    },
+    "life": {
+      "relationships": {
+        "partner": null,
+        "children": [],
+        "family": {}
+      },
+      "money": {
+        "netWorth": 0,
+        "weeklyWage": 1000,
+        "assets": [],
+        "investments": [],
+        "sponsors": []
+      },
+      "image": {
+        "reputation": 30
+      },
+      "health": {
+        "injury": null,
+        "mental": 81,
+        "lifestyle": {
+          "diet": "normal",
+          "training": "normal"
+        },
+        "proneness": 0.12181105224224997
+      },
+      "arcs": {},
+      "flags": {},
+      "beatIndex": 0
     },
     "careerLog": [],
     "currentDate": {

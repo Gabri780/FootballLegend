@@ -6,6 +6,7 @@ import { tickMatchday } from '@/domain/time/tickMatchday';
 import { tickSeason } from '@/domain/time/tickSeason';
 import { endOfSeasonDelta } from '@/domain/progression/endOfSeasonDelta';
 import { generatePlayer } from '@/domain/creation/generatePlayer';
+import { seedLifeState } from '@/domain/life/createLife';
 import { toPersistedWorld } from '@/stores/worldSerialization';
 import { canonicalize } from '@/persistence/checksum';
 import { SaveEnvelope } from '@/persistence/schema';
@@ -99,22 +100,26 @@ function simulateFullSeason(seed: string): SaveEnvelopeT {
   };
 
   // (5) Serialize into a SaveEnvelope (round-tripped through Zod for validation).
+  // 03-05 — re-frozen ADDITIVELY to v3: the seeded `life` block is appended (the
+  // CD-04 creation baselines via seedLifeState). seedLifeState draws ONLY the
+  // NAME-DERIVED life sub-streams (rng.mental / rng.injuryRoll), which consume ZERO
+  // base-stream values — so rngState (baseState) AND the match/world/player slices
+  // are byte-identical to the prior v2 fixture; ONLY the additive `life` block + the
+  // new checksum differ. Any non-life drift here means a stream leaked (fix it,
+  // never mask). The life block is the SEEDED creation state (beatIndex 0) — the
+  // determinism guarantee now covers the four life systems too (SC5 incl life).
+  const life = seedLifeState(seed, finalPlayer);
   const payload = {
     rngSeed: seed,
     rngState: rng.snapshot(),
     player: finalPlayer,
     world: toPersistedWorld(state),
+    life,
     careerLog: [],
     currentDate: { season: nl1.calendar.season, week: nl1.calendar.week },
   };
-  // The simulated payload is the v2 (pre-life) career shape. 03-01 bumped
-  // CURRENT_SCHEMA_VERSION to 3 (adds a REQUIRED `life` key), so this golden
-  // fixture is pinned to schemaVersion 2 EXPLICITLY: the determinism guarantee is
-  // about the match/world/player stream, NOT the life systems (which 03-05 wires).
-  // The committed golden snapshot is a v2 envelope; keeping this at 2 leaves it
-  // byte-identical and validly parseable through the SaveEnvelope union.
   const envelope: SaveEnvelopeT = {
-    schemaVersion: 2,
+    schemaVersion: 3,
     checksum: checksumOf(payload),
     payload,
   };
@@ -149,6 +154,29 @@ describe('SC5: career determinism golden test', () => {
     const golden = simulateFullSeason(GOLDEN_SEED);
     const other = simulateFullSeason('phase1-career-other');
     expect(canonicalize(golden)).not.toEqual(canonicalize(other));
+  });
+
+  // 03-05 — SC5 incl life: the additive `life` block is itself deterministic from
+  // the seed (seedLifeState draws name-derived sub-streams), so re-running the same
+  // seed reproduces the IDENTICAL life state, and a different seed produces a
+  // different one. This pins the four-life-systems slice into the determinism gate.
+  it('the same seed reproduces the identical life block (SC5 incl life)', () => {
+    const a = simulateFullSeason(GOLDEN_SEED);
+    const b = simulateFullSeason(GOLDEN_SEED);
+    if (a.schemaVersion !== 3 || b.schemaVersion !== 3) throw new Error('expected v3 envelope');
+    expect(canonicalize(a.payload.life)).toEqual(canonicalize(b.payload.life));
+    // The frozen fixture's life block is the reference (re-frozen additively).
+    const expected = JSON.parse(fs.readFileSync(FIXTURE_PATH, 'utf8'));
+    expect(canonicalize(a.payload.life)).toEqual(canonicalize(expected.payload.life));
+  });
+
+  it('a different seed produces a different life block', () => {
+    const golden = simulateFullSeason(GOLDEN_SEED);
+    const other = simulateFullSeason('phase1-career-other');
+    if (golden.schemaVersion !== 3 || other.schemaVersion !== 3) {
+      throw new Error('expected v3 envelope');
+    }
+    expect(canonicalize(golden.payload.life)).not.toEqual(canonicalize(other.payload.life));
   });
 });
 
