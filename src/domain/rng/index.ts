@@ -57,6 +57,24 @@ export const PHASE2_SUBSTREAMS = [
 ] as const;
 export type Phase2SubStream = (typeof PHASE2_SUBSTREAMS)[number];
 
+/**
+ * The 6 Phase-3 named sub-streams — one randomness surface per life-system roll
+ * the four-systems slice needs (03-01). Seeded BY NAME exactly like the Phase-2
+ * streams (`hashSeed(`${numericSeed}:${name}`)`) so each consumes ZERO base-stream
+ * draws — `baseState` stays at 3 and every committed golden fixture remains
+ * byte-identical (RESEARCH Pitfall 1, the #1 determinism trap). A life roll can
+ * never perturb the SC5-pinned match outcomes.
+ */
+export const PHASE3_SUBSTREAMS = [
+  'lifeRoll',
+  'affairRisk',
+  'injuryRoll',
+  'investment',
+  'sponsor',
+  'mental',
+] as const;
+export type Phase3SubStream = (typeof PHASE3_SUBSTREAMS)[number];
+
 export interface RngSnapshot {
   seed: number;
   baseState: number;
@@ -85,6 +103,17 @@ export class Rng {
   clubeval: Prando;
   regen: Prando;
 
+  // Phase-3 named sub-streams — derived BY NAME from the numeric seed (NOT from
+  // base draws), one per life-system roll. Same name-derived seeding as Phase-2
+  // so they consume zero base draws and leave baseState at 3. See
+  // PHASE3_SUBSTREAMS above + Pitfall 1.
+  lifeRoll: Prando;
+  affairRisk: Prando;
+  injuryRoll: Prando;
+  investment: Prando;
+  sponsor: Prando;
+  mental: Prando;
+
   constructor(seed: string | number) {
     this.numericSeed = hashSeed(seed);
     this.base = new Prando(this.numericSeed);
@@ -109,6 +138,16 @@ export class Rng {
     this.cont = new Prando(hashSeed(`${this.numericSeed}:cont`));
     this.clubeval = new Prando(hashSeed(`${this.numericSeed}:clubeval`));
     this.regen = new Prando(hashSeed(`${this.numericSeed}:regen`));
+
+    // Phase-3 sub-streams: name-derived, consuming NO base draws. Mutually
+    // independent AND independent of every Phase-1/Phase-2 stream; baseState
+    // stays at exactly 3 (Pitfall 1 — match determinism unperturbed).
+    this.lifeRoll = new Prando(hashSeed(`${this.numericSeed}:lifeRoll`));
+    this.affairRisk = new Prando(hashSeed(`${this.numericSeed}:affairRisk`));
+    this.injuryRoll = new Prando(hashSeed(`${this.numericSeed}:injuryRoll`));
+    this.investment = new Prando(hashSeed(`${this.numericSeed}:investment`));
+    this.sponsor = new Prando(hashSeed(`${this.numericSeed}:sponsor`));
+    this.mental = new Prando(hashSeed(`${this.numericSeed}:mental`));
   }
 
   /** Draw one value from the base stream and advance the resume cursor. */
@@ -165,4 +204,11 @@ export type RngBundle = Pick<
   | 'cont'
   | 'clubeval'
   | 'regen'
+  // Phase-3 life-system sub-streams (03-01).
+  | 'lifeRoll'
+  | 'affairRisk'
+  | 'injuryRoll'
+  | 'investment'
+  | 'sponsor'
+  | 'mental'
 >;
