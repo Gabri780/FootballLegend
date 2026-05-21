@@ -3,7 +3,7 @@ import type { LifeStateV3T, PlayerV1T, WorldStateV2T } from '@/persistence/schem
 import type { EventDefT } from './eventDef';
 import { buildReadModel } from './readModel';
 import { selectEvents, type SelectedEvent } from './select';
-import { applyEffects, type CascadeStep } from './apply';
+import { applyEffects, type CascadeStep, SCHEDULE_ARC } from './apply';
 
 /**
  * 03-02 Task 3 — the `runLifeBeat` orchestrator (RESEARCH §"engine.ts"). The
@@ -50,7 +50,7 @@ export function runLifeBeat(
   const rm = buildReadModel(life, player, world);
 
   // Select eligible events deterministically from the life-roll sub-stream.
-  const selected = selectEvents(defs, rm, rng.lifeRoll, { beatIndex });
+  const { selected, clearedScheduleIds } = selectEvents(defs, rm, rng.lifeRoll, { beatIndex });
 
   const interrupts = selected.filter((s) => s.def.severity === 'major');
   const minorEvents = selected.filter((s) => s.def.severity === 'minor');
@@ -64,6 +64,21 @@ export function runLifeBeat(
     const res = applyEffects(next, firstChoice.effects, rng.lifeRoll, { beatIndex });
     next = res.life;
     cascadeSteps.push(...res.cascadeSteps);
+  }
+
+  // CR-02 — consume any scheduled follow-ups that fired this beat: drop their ids
+  // from arcs[SCHEDULE_ARC].data so a follow-up can NEVER re-fire (fire-once). This
+  // is the consumer side of select.ts's pure clearedScheduleIds report. Pure state
+  // bookkeeping AFTER minor auto-resolution (so a minor's own schedule_event write
+  // this beat is preserved — clearedScheduleIds only ever lists ids that were due
+  // BEFORE this beat, never one just scheduled this beat with inBeats >= 1).
+  if (clearedScheduleIds.length > 0) {
+    const scheduleArc = next.arcs[SCHEDULE_ARC];
+    if (scheduleArc) {
+      const data = { ...scheduleArc.data };
+      for (const id of clearedScheduleIds) delete data[id];
+      next = { ...next, arcs: { ...next.arcs, [SCHEDULE_ARC]: { ...scheduleArc, data } } };
+    }
   }
 
   // Increment the beat index (the life clock advances exactly once per beat).

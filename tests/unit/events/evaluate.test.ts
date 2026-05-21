@@ -1,6 +1,7 @@
 import { EventDef } from '@/domain/events/eventDef';
 import { buildReadModel } from '@/domain/events/readModel';
 import { evalCondition, evalAll } from '@/domain/events/evaluate';
+import { reputationTier } from '@/domain/life/image/reputation';
 import type { LifeStateV3T, PlayerV1T, WorldStateV2T } from '@/persistence/schema';
 
 /**
@@ -142,6 +143,39 @@ describe('evalCondition (D-05 organic gating)', () => {
     );
     expect(evalCondition({ op: 'partner_attr_gte', attr: 'loyalty', value: 80 }, rm)).toBe(true);
     expect(evalCondition({ op: 'partner_attr_gte', attr: 'jealousy', value: 60 }, rm)).toBe(false);
+  });
+
+  // --- CR-01: reputation_tier_gte must use the CANONICAL reputation.ts thresholds
+  //     (35/55/75), NOT the old divergent local table (40/65/85). Event gating and
+  //     sponsor gating must agree at every tier boundary. ---
+  describe('reputation_tier_gte (CR-01 — canonical thresholds 35/55/75)', () => {
+    function repAt(rep: number) {
+      return buildReadModel(makeLife({ image: { reputation: rep } }), makePlayer(), makeWorld());
+    }
+
+    it('tier 2 passes at rep 35, fails at rep 34', () => {
+      expect(evalCondition({ op: 'reputation_tier_gte', tier: 2 }, repAt(35))).toBe(true);
+      expect(evalCondition({ op: 'reputation_tier_gte', tier: 2 }, repAt(34))).toBe(false);
+    });
+
+    it('tier 3 passes at rep 55/60/74, fails at rep 54', () => {
+      expect(evalCondition({ op: 'reputation_tier_gte', tier: 3 }, repAt(55))).toBe(true);
+      expect(evalCondition({ op: 'reputation_tier_gte', tier: 3 }, repAt(60))).toBe(true);
+      expect(evalCondition({ op: 'reputation_tier_gte', tier: 3 }, repAt(74))).toBe(true);
+      expect(evalCondition({ op: 'reputation_tier_gte', tier: 3 }, repAt(54))).toBe(false);
+    });
+
+    it('tier 4 passes at rep 75, fails at rep 74', () => {
+      expect(evalCondition({ op: 'reputation_tier_gte', tier: 4 }, repAt(75))).toBe(true);
+      expect(evalCondition({ op: 'reputation_tier_gte', tier: 4 }, repAt(74))).toBe(false);
+    });
+
+    it('boundary agreement: at rep 60 the event gate (tier 3) agrees with reputationTier(60)', () => {
+      expect(reputationTier(60)).toBe(3);
+      expect(evalCondition({ op: 'reputation_tier_gte', tier: 3 }, repAt(60))).toBe(true);
+      // And it is NOT yet tier 4 (the old local table would have said tier 2 here).
+      expect(evalCondition({ op: 'reputation_tier_gte', tier: 4 }, repAt(60))).toBe(false);
+    });
   });
 });
 

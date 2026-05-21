@@ -1,5 +1,6 @@
 import type { ConditionT } from './dsl';
 import type { ReadModel } from './readModel';
+import { reputationTier } from '@/domain/life/image/reputation';
 
 /**
  * 03-02 Task 1 — the exhaustive condition evaluator (RESEARCH §"Pattern 1").
@@ -11,21 +12,13 @@ import type { ReadModel } from './readModel';
  * injection-proof guarantee end-to-end (T-03-04).
  *
  * PURE — reads only the flattened ReadModel; no RNG, no I/O, no boundary imports.
+ *
+ * CR-01: the `reputation_tier_gte` gate uses the CANONICAL `reputationTier` from
+ * `@/domain/life/image/reputation` (thresholds 35/55/75) — the SAME function the
+ * sponsor economy uses (sponsors.ts) — so event gating and sponsor gating agree at
+ * every tier boundary. There is NO local tier table here (the old divergent
+ * 40/65/85 copy was deleted).
  */
-
-const REPUTATION_TIER_THRESHOLDS: Record<number, number> = {
-  1: 0,
-  2: 40,
-  3: 65,
-  4: 85,
-};
-
-function reputationTier(reputation: number): number {
-  if (reputation >= REPUTATION_TIER_THRESHOLDS[4]) return 4;
-  if (reputation >= REPUTATION_TIER_THRESHOLDS[3]) return 3;
-  if (reputation >= REPUTATION_TIER_THRESHOLDS[2]) return 2;
-  return 1;
-}
 
 export function evalCondition(c: ConditionT, rm: ReadModel): boolean {
   switch (c.op) {
