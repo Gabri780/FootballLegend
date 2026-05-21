@@ -32,6 +32,7 @@ jobs:
       - run: npm run lint
       - run: npm run typecheck
       - run: npm test -- --ci --coverage=false --maxWorkers=2
+      - run: npm run validate:content
       - run: npx expo export --platform all --output-dir dist
       - run: npm run sweep:realnames
       - run: npm run harness:smoke

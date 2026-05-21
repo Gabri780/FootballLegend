@@ -13,6 +13,7 @@
     "lint:i18n": "eslint \"src/**/*.{ts,tsx}\" --rule \"i18next/no-literal-string: error\"",
     "start": "expo start",
     "sweep:realnames": "node --import tsx tools/realname-sweep/sweep.ts",
+    "validate:content": "node --import tsx tools/content-validate/validate.ts",
     "test": "jest",
     "typecheck": "tsc --noEmit",
     "web": "expo start --web"
