@@ -51,11 +51,37 @@ export const PlayerV1 = z.object({
   }),
   ovr: z.number().int().min(1).max(99),
   specialty: z.enum(['Finisher', 'Playmaker', 'Speedster', 'Wall', 'Sweeper']), // D-06
+  // 02-02 (CAR-07) — the contract carries all five real player levers + the two
+  // modeled-but-not-haggled slots (D-06/D-07). signingBonus / releaseClause /
+  // performanceClauses are ADDITIVE with defaults, so every Phase-1 and 02-01
+  // fixture (whose contract has only clubId/yearsRemaining/weeklyWage) STILL
+  // validates with NO new schemaVersion — this stays v2.
+  //   - signingBonus: one-off € paid on signing (modeled + shown, D-06).
+  //   - releaseClause: the €-amount an AI club can trigger to UNBLOCK a move
+  //     (D-08); null = no clause (the current club can block).
+  //   - performanceClauses: goals/assists/title/Ballon-d'Or bonus slots (D-07);
+  //     the 'title' trigger is fed by the season summary's league + domestic-cup
+  //     champions (resolved in 02-03/02-04) — NOT a separate titles store here.
   contract: z.object({
     clubId: z.string(),
     yearsRemaining: z.number().int(),
     weeklyWage: z.number().int(),
+    signingBonus: z.number().int().default(0),
+    releaseClause: z.number().int().nullable().default(null),
+    performanceClauses: z
+      .array(
+        z.object({
+          trigger: z.enum(['goals', 'assists', 'title', 'ballonDor']),
+          threshold: z.number().int(),
+          amount: z.number().int(),
+        }),
+      )
+      .default([]),
   }),
+  // 02-02 (CAR-08 / D-09) — the player's agent quality in [0,1]. A better agent
+  // raises wage/bonus terms and attracts more interested clubs, taking a
+  // commission. Additive with a 0.5 default so prior fixtures validate.
+  agentQuality: z.number().min(0).max(1).default(0.5),
   // D-19 (02-01) — the player's accrued season minutes, derived by tickSeason
   // from their squad role (computeSquadRole). Additive with a 0 default so every
   // Phase-1 fixture (which has no minutesPlayed) still validates with NO
@@ -66,6 +92,37 @@ export const PlayerV1 = z.object({
   minutesPlayed: z.number().int().default(0),
 });
 export type PlayerV1T = z.infer<typeof PlayerV1>;
+
+/**
+ * 02-02 (CAR-06/CAR-07) — a single transfer-window offer. Generated
+ * deterministically by `generateOffers` from `rng.transfer` and stored on the
+ * career store's transfer inbox (D-01). `kind:'loan'` is a first-class offer
+ * type for low-minutes / young players (D-04). Fees/clauses are € integers;
+ * `fee` is in raw € (display layer divides to €M), `wage` in €/week (D-37).
+ * Mirrors the contract's modeled-clause slots so accepting an offer writes
+ * straight into the validated contract.
+ */
+export const TransferOfferV2 = z.object({
+  id: z.string(),
+  clubId: z.string(),
+  leagueId: z.string(),
+  kind: z.enum(['transfer', 'loan']),
+  fee: z.number().int(),
+  wage: z.number().int(),
+  length: z.number().int(),
+  signingBonus: z.number().int(),
+  releaseClause: z.number().int().nullable(),
+  performanceClauses: z.array(
+    z.object({
+      trigger: z.enum(['goals', 'assists', 'title', 'ballonDor']),
+      threshold: z.number().int(),
+      amount: z.number().int(),
+    }),
+  ),
+  /** True when this offer is unblocked by the player's release clause (D-08). */
+  clauseTriggered: z.boolean().default(false),
+});
+export type TransferOfferV2T = z.infer<typeof TransferOfferV2>;
 
 // Player-draft (in-funnel, pre-commit) state. Persists via Zustand+MMKV directly
 // (careerStore slice), NOT through the SaveEnvelope path — it represents an

@@ -101,9 +101,17 @@ export function generatePlayer(input: GeneratePlayerInput): PlayerV1T {
       clubId,
       yearsRemaining: 2,
       weeklyWage: 1000,
+      // 02-02 (CAR-07) — the extended contract slots. A debut deal carries no
+      // signing bonus, no release clause, and no performance clauses yet; these
+      // are populated when the player accepts a transfer offer.
+      signingBonus: 0,
+      releaseClause: null,
+      performanceClauses: [],
     },
     // D-19 (02-01) — accrued season minutes; 0 at career start, populated by
     // tickSeason from the player's squad role each season.
     minutesPlayed: 0,
+    // 02-02 (CAR-08 / D-09) — debut agent quality (the default mid-tier agent).
+    agentQuality: 0.5,
   };
 }

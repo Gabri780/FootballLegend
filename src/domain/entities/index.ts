@@ -10,6 +10,7 @@ import type {
   MatchResultV1,
   LeagueTableRowV1,
   RowClubV2,
+  TransferOfferV2,
 } from '../../persistence/schema';
 
 /**
@@ -28,6 +29,7 @@ export type PlayerLine = z.infer<typeof PlayerLineV1>;
 export type MatchResult = z.infer<typeof MatchResultV1>;
 export type LeagueTableRow = z.infer<typeof LeagueTableRowV1>;
 export type RowClub = z.infer<typeof RowClubV2>;
+export type TransferOffer = z.infer<typeof TransferOfferV2>;
 
 export type LeagueTable = { rows: LeagueTableRow[] };
 

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "checksum": "7d5165cd7d5165cd7d5165cd7d5165cd7d5165cd7d5165cd7d5165cd7d5165cd",
+  "checksum": "908ee239908ee239908ee239908ee239908ee239908ee239908ee239908ee239",
   "payload": {
     "rngSeed": "phase1-career-golden",
     "rngState": {
@@ -57,8 +57,12 @@
       "contract": {
         "clubId": "club.eredivisie.AJX",
         "yearsRemaining": 1,
-        "weeklyWage": 1000
+        "weeklyWage": 1000,
+        "signingBonus": 0,
+        "releaseClause": null,
+        "performanceClauses": []
       },
+      "agentQuality": 0.5,
       "minutesPlayed": 0
     },
     "world": {
