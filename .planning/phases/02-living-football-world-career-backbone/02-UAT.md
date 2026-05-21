@@ -1,21 +1,23 @@
 ---
-status: testing
+status: complete
 phase: 02-living-football-world-career-backbone
 source: [02-01-SUMMARY.md, 02-02-SUMMARY.md, 02-03-SUMMARY.md, 02-04-SUMMARY.md, 02-05-SUMMARY.md]
 started: 2026-05-21T16:20:00Z
-updated: 2026-05-21T16:20:00Z
+updated: 2026-05-21T18:40:00Z
 ---
 
 ## Current Test
 
-number: 1
-name: Cold start + v1→v2 save migration
+number: —
+name: UAT complete
 expected: |
-  Launch the app fresh (kill it first). It boots with no errors. If you have an
-  existing Phase-1 career save, it loads and resumes — now inside the 6-league
-  world (the v1→v2 migration runs silently). A brand-new launch reaches the
-  Origin/creation screen without crashing.
-awaiting: user response
+  All 5 tests run on the Pixel_4 dev-client. 4 PASS; Test 4's two minor findings
+  (raw-ID display, EosSummary render warning) FIXED + verified live (commit
+  79489f4) and reclassified PASS. One follow-up remains tracked, not a blocker:
+  Test 4's national call-up / tournament-summary half never triggered for the
+  low-OVR tester career — needs a higher-OVR retest to exercise the CR-01
+  gala↔tournament cup cross-check.
+awaiting: none
 
 ## Tests
 
