@@ -21,7 +21,7 @@ Spectator-only live matches (the project's highest design risk) get a dedicated 
 
 - [x] **Phase 1: Foundations & First Playable Career** - Player creates a footballer and lives one full season-by-season career on hardened infrastructure (save schema, seeded RNG, i18n, ID-only content + dual-name CI sweep, headless harness scaffold). (completed 2026-05-20)
 - [x] **Phase 2: Living Football World & Career Backbone** - Career deepens with a breathing world: transfers, contracts, agents, awards, national teams, all 5 top leagues, WorldSim invariants enforced in CI. (completed 2026-05-21)
-- [ ] **Phase 3: Four Life Systems — Thin Integrated Slice** - Career stops being only about football. Relationships, money, image, and health launch together at ~20% depth, driven by a data-driven event pipeline with condition DSL. (gap closure in progress)
+- [x] **Phase 3: Four Life Systems — Thin Integrated Slice** - Career stops being only about football. Relationships, money, image, and health launch together at ~20% depth, driven by a data-driven event pipeline with condition DSL. (gap closure in progress) (completed 2026-05-21)
 - [ ] **Phase 4: Persistence Hardening & BitLife UI Shell** - Game becomes shippable shape: multiple save slots survive updates, virtualized career history, full menu-driven UI, accessibility, low-end Android validated.
 - [ ] **Phase 5: Spectator Drama — Live Match Engine** - Late-knockout matches transform from one-line results into 8–15 dramatized beats with persistent header, penalty shootout micro-mode, and pre/post-match agency hooks.
 - [ ] **Phase 6: Endgame, Coaching & Content Depth** - Career ends meaningfully: post-retirement life, lightweight coaching, final summary; life systems deepened via ≥800 authored events.
@@ -80,7 +80,7 @@ Spectator-only live matches (the project's highest design risk) get a dedicated 
   3. Player's reputation score visibly responds to on-pitch performance, scandals, sponsor presence, and social-media activity; sponsorship tiers gate by reputation; a beef with a named NPC star surfaces as recurring media events.
   4. Injuries trigger in training and matches with realistic recovery and form impact; lifestyle choices (diet vs partying, training intensity, sleep) compound over time; mental health and the aging curve (~28–30 peak) are observable.
   5. A non-engineer can author a new event end-to-end (Zod-validated JSON + condition DSL referencing only locale keys and stable IDs) and have it appear in a career without code review; at least 150 starter events ship spanning all four systems.
-**Plans:** 8 plans (7 complete + 1 gap closure)
+**Plans:** 8/8 plans complete
   - [x] 03-01-PLAN.md (Wave 1) — Foundation contracts: LifeStateV3 + SaveEnvelopeV3 + v2→v3 migration, the typed condition/effect DSL allow-list, 6 name-derived RNG sub-streams (CONTENT-01 substrate)
   - [x] 03-02-PLAN.md (Wave 2, depends 03-01) — EventEngine pure core: read-model, exhaustive evaluator, effect applier with narrated cascades, deterministic selector, runLifeBeat + stateful arcs (CONTENT-01)
   - [x] 03-03-PLAN.md (Wave 2, depends 03-01) — Money + Image systems: per-league-tax ledger, assets, risk/reward investments, fame-amplified reputation, reputation-gated sponsorships breaking on collapse (LIFE-MONEY-01..05, LIFE-IMG-01..05)
@@ -88,7 +88,7 @@ Spectator-only live matches (the project's highest design risk) get a dedicated 
   - [x] 03-05-PLAN.md (Wave 3, depends 03-02/03/04) — Wiring slice: careerStore life slice + interrupt/badge, lifeBeat command, advanceMatchday life-clock interleave + injury-availability gating, WIRED-path test + additive golden re-freeze (LIFE-HEALTH-01, LIFE-MONEY-01, CONTENT-01)
   - [x] 03-06-PLAN.md (Wave 4, depends 03-05) — Life-tab UI + per-system views + interrupt modal + signature narrated cascade card, composing the four existing primitives (LIFE-REL/MONEY/IMG/HEALTH display)
   - [x] 03-07-PLAN.md (Wave 5, depends 03-05/06) — ≥150-event corpus + validate CLI + CI gate + harness life invariants (ruin reachable, no NaN/OOB, plausible injury rate) (CONTENT-01 + all LIFE-* content)
-  - [ ] 03-08-PLAN.md (Wave 1, gap closure) — Close SC1+SC3 live-playability blockers: fix divergent reputation-tier thresholds (CR-01), consume fired scheduled follow-ups (CR-02), provide an RN-safe corpus loader and wire it into loadEventDefs() so the 163-event corpus fires in the live app; live-path integration test proves events fire / schedule fires once / affair→reputation→sponsor cascade observable (LIFE-REL/MONEY/IMG/HEALTH content + CONTENT-01)
+  - [x] 03-08-PLAN.md (Wave 1, gap closure) — Close SC1+SC3 live-playability blockers: fix divergent reputation-tier thresholds (CR-01), consume fired scheduled follow-ups (CR-02), provide an RN-safe corpus loader and wire it into loadEventDefs() so the 163-event corpus fires in the live app; live-path integration test proves events fire / schedule fires once / affair→reputation→sponsor cascade observable (LIFE-REL/MONEY/IMG/HEALTH content + CONTENT-01)
 
 ### Phase 4: Persistence Hardening & BitLife UI Shell
 **Goal:** The game takes its shippable shape: BitLife-style menus, virtualized history, multiple save slots that survive updates, accessibility, and validated smoothness on a real low-end Android device.
@@ -149,7 +149,7 @@ Spectator-only live matches (the project's highest design risk) get a dedicated 
 |-------|----------------|--------|-----------|
 | 1. Foundations & First Playable Career | 8/8 | Complete   | 2026-05-20 |
 | 2. Living Football World & Career Backbone | 5/5 | Complete   | 2026-05-21 |
-| 3. Four Life Systems — Thin Integrated Slice | 7/8 | Gap closure | - |
+| 3. Four Life Systems — Thin Integrated Slice | 8/8 | Complete   | 2026-05-21 |
 | 4. Persistence Hardening & BitLife UI Shell | 0/0 | Not started | - |
 | 5. Spectator Drama — Live Match Engine | 0/0 | Not started | - |
 | 6. Endgame, Coaching & Content Depth | 0/0 | Not started | - |
