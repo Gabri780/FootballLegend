@@ -1,0 +1,59 @@
+[
+  {
+    "id": "offer.summer.club.eng.LON",
+    "clubId": "club.eng.LON",
+    "leagueId": "ENG",
+    "kind": "transfer",
+    "fee": 34481294,
+    "wage": 394778,
+    "length": 5,
+    "signingBonus": 2382336,
+    "releaseClause": 51721941,
+    "performanceClauses": [
+      {
+        "trigger": "goals",
+        "threshold": 20,
+        "amount": 794112
+      }
+    ],
+    "clauseTriggered": false
+  },
+  {
+    "id": "offer.summer.club.eng.SOU",
+    "clubId": "club.eng.SOU",
+    "leagueId": "ENG",
+    "kind": "transfer",
+    "fee": 14984261,
+    "wage": 151969,
+    "length": 4,
+    "signingBonus": 952934,
+    "releaseClause": 22476392,
+    "performanceClauses": [
+      {
+        "trigger": "goals",
+        "threshold": 20,
+        "amount": 317645
+      }
+    ],
+    "clauseTriggered": false
+  },
+  {
+    "id": "offer.summer.club.esp.MAD",
+    "clubId": "club.esp.MAD",
+    "leagueId": "ESP",
+    "kind": "transfer",
+    "fee": 42554322,
+    "wage": 310081,
+    "length": 5,
+    "signingBonus": 2382336,
+    "releaseClause": 63831483,
+    "performanceClauses": [
+      {
+        "trigger": "goals",
+        "threshold": 20,
+        "amount": 794112
+      }
+    ],
+    "clauseTriggered": false
+  }
+]

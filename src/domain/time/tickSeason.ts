@@ -18,6 +18,17 @@ export interface PlayerSeasonStats {
   squadRole: SquadRole;
 }
 
+/**
+ * 02-02 — season-boundary events the command layer reacts to. tickSeason does NOT
+ * generate transfer offers itself (offers are command-driven, like advanceMatchday
+ * — D-01); it only SIGNALS that the summer window is open and whether the player's
+ * contract has expired (the CAR-07 EOS decision flow). The careerStore command
+ * layer interrupts on these.
+ */
+export type SeasonEvent =
+  | { kind: 'transfer-window-open'; window: 'summer' }
+  | { kind: 'contract-expiry' };
+
 export interface SeasonSummary {
   topScorerGoals: number;
   tableWinnerId: string;
@@ -27,6 +38,8 @@ export interface SeasonSummary {
   avgAgeTopLeague: number;
   /** Per-league final tables (winner = rows[0]) keyed by league id. */
   leagueTables: Record<string, { rows: { clubId: string; points: number }[] }>;
+  /** 02-02 — season-boundary events (summer window open; contract expiry). */
+  events: SeasonEvent[];
 }
 
 export interface TickSeasonResult {
@@ -192,6 +205,15 @@ export function tickSeason(
 
   const avgAgeTopLeague = computeAvgAgeTopLeague(nextState);
 
+  // 02-02 — season-boundary events: the summer transfer window opens between
+  // seasons (D-26), and the contract-expiry event fires when the just-decremented
+  // contract has reached 0 years (the CAR-07 EOS decision flow). Offers are NOT
+  // generated here — the command layer reacts to the window-open signal.
+  const events: SeasonEvent[] = [{ kind: 'transfer-window-open', window: 'summer' }];
+  if (newPlayer.contract.yearsRemaining <= 0) {
+    events.push({ kind: 'contract-expiry' });
+  }
+
   const summary: SeasonSummary = {
     topScorerGoals,
     tableWinnerId,
@@ -207,6 +229,7 @@ export function tickSeason(
     deltaCallouts,
     avgAgeTopLeague,
     leagueTables,
+    events,
   };
 
   return { state: nextState, player: newPlayer, summary, results: allResults };

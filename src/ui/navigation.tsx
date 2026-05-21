@@ -3,6 +3,7 @@ import { OriginScreen } from './screens/character-creation/origin';
 import { PositionScreen } from './screens/character-creation/position';
 import { AttributesScreen } from './screens/character-creation/attributes';
 import { StartingClubScreen } from './screens/character-creation/starting-club';
+import { LeagueClubScreen } from './screens/character-creation/league-club';
 import { ConfirmScreen } from './screens/character-creation/confirm';
 import { SaveUnreadableScreen } from './screens/system/save-unreadable';
 import { SettingsScreen } from './screens/system/settings';
@@ -12,6 +13,7 @@ import { SubStatsScreen } from './screens/career/sub-stats';
 import { MatchdayScreen } from './screens/career/matchday';
 import { EosSummaryScreen } from './screens/career/eos-summary';
 import { ContractRenewalScreen } from './screens/career/contract-renewal';
+import { TransferInboxScreen } from './screens/career/transfer-inbox';
 
 const S = createNativeStackNavigator();
 
@@ -29,6 +31,7 @@ type RootRoute =
   | 'Position'
   | 'Attributes'
   | 'StartingClub'
+  | 'LeagueClub'
   | 'Confirm'
   | 'SaveUnreadable'
   | 'Hub'
@@ -37,6 +40,7 @@ type RootRoute =
   | 'Matchday'
   | 'EosSummary'
   | 'ContractRenewal'
+  | 'TransferInbox'
   | 'Settings';
 
 export const Stack = ({ initialRouteName = 'Origin' }: { initialRouteName?: RootRoute }) => (
@@ -45,6 +49,7 @@ export const Stack = ({ initialRouteName = 'Origin' }: { initialRouteName?: Root
     <S.Screen name="Position" component={PositionScreen} />
     <S.Screen name="Attributes" component={AttributesScreen} />
     <S.Screen name="StartingClub" component={StartingClubScreen} />
+    <S.Screen name="LeagueClub" component={LeagueClubScreen} />
     <S.Screen name="Confirm" component={ConfirmScreen} />
     <S.Screen name="SaveUnreadable" component={SaveUnreadableScreen} />
     <S.Screen name="Hub" component={HubScreen} />
@@ -52,6 +57,7 @@ export const Stack = ({ initialRouteName = 'Origin' }: { initialRouteName?: Root
     <S.Screen name="SubStats" component={SubStatsScreen} />
     <S.Screen name="Matchday" component={MatchdayScreen} />
     <S.Screen name="EosSummary" component={EosSummaryScreen} />
+    <S.Screen name="TransferInbox" component={TransferInboxScreen} />
     <S.Screen name="Settings" component={SettingsScreen} />
     <S.Group screenOptions={{ presentation: 'transparentModal' }}>
       <S.Screen name="ContractRenewal" component={ContractRenewalScreen} />

@@ -12,6 +12,7 @@ import type {
   WorldStateV2T,
   RngStateT,
   PlayerLineV1T,
+  TransferOfferV2T,
 } from '@/persistence/schema';
 import type { EndOfSeasonDeltaResult } from '@/domain/progression/endOfSeasonDelta';
 
@@ -56,6 +57,14 @@ interface CareerState {
   // face — populated by applyEosDelta so the EOS card shows real "+N" callouts.
   lastEosFaceDeltas: Record<string, number> | null;
 
+  // 02-02 (CAR-06 / D-01) — the open transfer window's offer batch (inbox).
+  // Empty when no window is open. Persisted as part of the runtime career slice
+  // so a force-quit mid-window resumes with the same batch (RESEARCH Open Q1).
+  transferInbox: TransferOfferV2T[];
+  // 02-02 (D-03) — set by requestTransfer; consumed by the NEXT openTransferWindow
+  // to boost offer odds/volume, then cleared. The image-cost hook is Phase 3.
+  requestedTransfer: boolean;
+
   // Funnel actions (01-03b expands semantics).
   setDraftCountry: (id: string) => void;
   setDraftPosition: (id: string) => void;
@@ -94,6 +103,18 @@ interface CareerState {
 
   // 01-04b — accept new terms: reset yearsRemaining + bump the weekly wage.
   renewContract: (terms: { length: number; weeklyWage: number }) => void;
+
+  // 02-02 (CAR-06) — transfer-window inbox mutators. The command layer
+  // (commands/transferWindow.ts) computes offers from rng.transfer and calls
+  // these; the UI dispatches accept/reject/counter through the same command.
+  /** Store a freshly-generated offer batch (D-01) and clear the request flag. */
+  setTransferInbox: (offers: TransferOfferV2T[]) => void;
+  /** Clear the inbox (window closed / all offers resolved). */
+  clearTransferInbox: () => void;
+  /** Move the player to a new club, writing the accepted offer into the contract. */
+  acceptTransferOffer: (offer: TransferOfferV2T) => void;
+  /** D-03 — flag a transfer request consumed by the next window. */
+  setRequestedTransfer: (v: boolean) => void;
 
   // 01-04b — reset the per-season individual stats at the season boundary.
   resetSeasonStats: () => void;
@@ -170,6 +191,8 @@ export const useCareerStore = create<CareerState>()(
       rngState: null,
       playerSeasonStats: EMPTY_SEASON_STATS,
       lastEosFaceDeltas: null,
+      transferInbox: [],
+      requestedTransfer: false,
 
       setDraftCountry: (id) => set((s) => ({ playerDraft: { ...s.playerDraft, countryId: id } })),
       setDraftPosition: (id) =>
@@ -195,6 +218,8 @@ export const useCareerStore = create<CareerState>()(
           playerSeasonStats: EMPTY_SEASON_STATS,
           lastEosFaceDeltas: null,
           playerDraft: INITIAL_DRAFT,
+          transferInbox: [],
+          requestedTransfer: false,
         }),
 
       setWorldPersisted: (world) => set({ world }),
@@ -262,6 +287,39 @@ export const useCareerStore = create<CareerState>()(
           };
         }),
 
+      setTransferInbox: (offers) => set({ transferInbox: offers }),
+
+      clearTransferInbox: () => set({ transferInbox: [] }),
+
+      setRequestedTransfer: (v) => set({ requestedTransfer: v }),
+
+      // 02-02 (CAR-06/CAR-07) — accept an offer: write ALL contract slots from
+      // the offer and move the player to the destination club. The persisted
+      // world's squad membership is the live world's concern (advanceMatchday
+      // rebuilds it from the player's contract.clubId via leagueOfClub +
+      // insertPlayerIntoSquad), so here we update the player's contract only —
+      // the next tick re-seats the player into the destination league's squad.
+      // The inbox is cleared (the window resolved) and the request flag dropped.
+      acceptTransferOffer: (offer) =>
+        set((s) => {
+          if (!s.player) return s;
+          return {
+            player: {
+              ...s.player,
+              contract: {
+                clubId: offer.clubId,
+                yearsRemaining: offer.length,
+                weeklyWage: offer.wage,
+                signingBonus: offer.signingBonus,
+                releaseClause: offer.releaseClause,
+                performanceClauses: offer.performanceClauses,
+              },
+            },
+            transferInbox: [],
+            requestedTransfer: false,
+          };
+        }),
+
       resetSeasonStats: () => set({ playerSeasonStats: EMPTY_SEASON_STATS }),
 
       setCurrentDate: (date) => set({ currentDate: date }),
@@ -299,6 +357,8 @@ export const useCareerStore = create<CareerState>()(
           rngState: null,
           playerSeasonStats: EMPTY_SEASON_STATS,
           lastEosFaceDeltas: null,
+          transferInbox: [],
+          requestedTransfer: false,
         }),
     }),
     {
