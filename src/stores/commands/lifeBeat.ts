@@ -8,6 +8,7 @@ import type { EventDefT } from '@/domain/events/eventDef';
 import { settleMonth, type LifestyleTag } from '@/domain/life/money/ledger';
 import { tickSponsors } from '@/domain/life/image/sponsors';
 import { loadLeague } from '@/content/leagueProvider';
+import { loadEventCorpus } from '@/content/events/eventCorpus';
 import type { LifeStateV3T } from '@/persistence/schema';
 import type { SelectedEvent } from '@/domain/events/select';
 
@@ -88,12 +89,15 @@ function leagueCountryFor(): string {
 }
 
 /**
- * For THIS plan the event corpus is 03-07; runLifeBeat must work with ZERO defs
- * (it simply settles the ledger / ticks sponsors / advances the beat index). When
- * the corpus lands, this loader returns the validated EventDef[].
+ * 03-08 (Gap 1) — load the authored, Zod-validated event corpus for the LIVE beat
+ * pipeline. The RN-safe loader (src/content/events/eventCorpus.ts) statically
+ * imports + parses the shipped 163-event corpus, so the running game fires real
+ * life events. The life sub-streams (rng.lifeRoll) are name-derived and draw ZERO
+ * base-stream values, so wiring the corpus does not perturb baseState (stays 3) or
+ * the SC5-pinned match/career/offers golden snapshots.
  */
 function loadEventDefs(): EventDefT[] {
-  return [];
+  return loadEventCorpus();
 }
 
 /** Map a runLifeBeat interrupt (SelectedEvent) into the store's PendingLifeEvent. */
@@ -158,7 +162,8 @@ export function runLifeBeatCommand(action?: LifeAction): void {
   };
 
   // (5) The shared engine beat (selects + auto-resolves minor, returns major
-  //     interrupts, increments beatIndex). Zero defs this plan → a quiet beat.
+  //     interrupts, increments beatIndex). The wired 163-event corpus (03-08) now
+  //     drives real authored life events on this live path.
   const defs = loadEventDefs();
   const beat = runLifeBeat(working, player, world, rng, defs);
 
