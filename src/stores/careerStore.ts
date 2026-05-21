@@ -13,8 +13,10 @@ import type {
   RngStateT,
   PlayerLineV1T,
   TransferOfferV2T,
+  MatchResultV1T,
 } from '@/persistence/schema';
 import type { EndOfSeasonDeltaResult } from '@/domain/progression/endOfSeasonDelta';
+import type { HistoryStore, ClosedSeasonRecord } from '@/persistence/historyStore';
 
 interface CurrentDate {
   season: number;
@@ -190,6 +192,12 @@ interface CareerState {
   /** 02-04 — store (or clear) the most recent end-of-season gala card (D-27). */
   setGala: (g: GalaView | null) => void;
 
+  // 02-05 (D-35/D-36) — after a closed season's history is flushed to SQLite,
+  // drop that season's player matches from the live MMKV world so the durable
+  // save blob stays small across decades. The in-progress season's matches (if
+  // any have started) are retained; closed seasons live only in SQLite.
+  dropClosedSeasonMatches: (season: number) => void;
+
   // 01-04b — reset the per-season individual stats at the season boundary.
   resetSeasonStats: () => void;
 
@@ -252,6 +260,109 @@ export function persistCareerSoon(): void {
 export async function persistCareerNow(): Promise<void> {
   persistCareerSoon();
   await flushCareerSave();
+}
+
+/**
+ * 02-05 (D-35/D-36) — the lazily-constructed SQLite history store. Held behind
+ * the `HistoryStore` port; the concrete `SqliteHistoryStore` is imported lazily
+ * so neither the careerStore module graph NOR any test that doesn't exercise the
+ * flush pulls in the native `expo-sqlite` module at import time. Tests inject a
+ * mock via `setHistoryStore`.
+ */
+let historyStore: HistoryStore | null = null;
+
+/** Inject a HistoryStore (tests pass an in-memory mock; the app lazy-loads SQLite). */
+export function setHistoryStore(store: HistoryStore | null): void {
+  historyStore = store;
+}
+
+async function getHistoryStore(): Promise<HistoryStore> {
+  if (!historyStore) {
+    // Lazy import keeps the native SQLite module out of the harness/test graph.
+    const { SqliteHistoryStore } = await import('@/persistence/sqliteHistoryStore');
+    historyStore = new SqliteHistoryStore();
+  }
+  return historyStore;
+}
+
+/**
+ * 02-05 (D-35/D-36) — build the closed-season record from the current career
+ * slice for `closedSeason`. The player's matches are taken match-by-match from
+ * the live world's matchHistory (D-35 — player's matches only); the summary
+ * aggregates the season's league champions + awards + the player's stat line.
+ * Pure read of the store state — does NOT mutate.
+ */
+export function buildClosedSeasonRecord(
+  s: CareerState,
+  closedSeason: number,
+): ClosedSeasonRecord | null {
+  if (!s.world) return null;
+  const seasonMatches: MatchResultV1T[] = s.world.matchHistory.filter(
+    (m) => m.season === closedSeason,
+  );
+  const playerMatches = seasonMatches.map((m) => ({
+    week: m.week,
+    fixtureId: m.fixtureId,
+    line: m,
+  }));
+
+  // League champions for the closed season = the gala's per-league champions if
+  // present, else empty (a season closed before the gala computed is degenerate).
+  const championPerLeague: Record<string, string> = {};
+  const awards: unknown[] = s.lastGala?.awards ?? [];
+  // The gala already carries the season's award winners + domestic-cup champions.
+  if (s.lastGala) {
+    for (const [lid, champ] of Object.entries(s.lastGala.domesticCupChampions)) {
+      // Record the domestic-cup champion as a per-league title line (D-13).
+      championPerLeague[lid] = champ;
+    }
+  }
+
+  const stats = s.playerSeasonStats;
+  const avgRating =
+    stats.ratings.length > 0
+      ? Math.round((stats.ratings.reduce((a, b) => a + b, 0) / stats.ratings.length) * 100) / 100
+      : 0;
+
+  return {
+    summary: {
+      championPerLeague,
+      awards,
+      playerStats: {
+        appearances: stats.appearances,
+        goals: stats.goals,
+        assists: stats.assists,
+        minutes: stats.minutes,
+        avgRating,
+      },
+    },
+    playerMatches,
+    transfers: [],
+  };
+}
+
+/**
+ * 02-05 (D-36) — flush a just-closed season's history to SQLite (append-only),
+ * then drop those matches from the live MMKV world so the durable save stays
+ * small. Called at the live season-close seam (advanceMatchday's EOS branch)
+ * BEFORE the season stats are reset. The `careerId` namespaces a career's rows
+ * in SQLite (the RNG seed is a stable per-career id). Idempotent on re-flush
+ * (INSERT OR REPLACE on the summary; player matches are append-only per season).
+ */
+export async function flushClosedSeasonToHistory(closedSeason: number): Promise<void> {
+  const s = useCareerStore.getState();
+  const careerId = s.rngSeed;
+  if (!careerId) return;
+  const record = buildClosedSeasonRecord(s, closedSeason);
+  if (!record) return;
+
+  const store = await getHistoryStore();
+  await store.appendClosedSeason(careerId, closedSeason, record);
+
+  // Drop the now-offloaded season's matches from the live world + persist the
+  // smaller blob. Closed-season history now lives ONLY in SQLite (D-36).
+  useCareerStore.getState().dropClosedSeasonMatches(closedSeason);
+  await persistCareerNow();
 }
 
 export const useCareerStore = create<CareerState>()(
@@ -402,6 +513,20 @@ export const useCareerStore = create<CareerState>()(
             },
             transferInbox: [],
             requestedTransfer: false,
+          };
+        }),
+
+      // 02-05 (D-36) — drop the just-closed season's matches from the live world
+      // (they now live append-only in SQLite). Keeps only the in-progress season's
+      // matches in MMKV so the durable blob stays well under ~500 KB across decades.
+      dropClosedSeasonMatches: (season) =>
+        set((s) => {
+          if (!s.world) return s;
+          return {
+            world: {
+              ...s.world,
+              matchHistory: s.world.matchHistory.filter((m) => m.season > season),
+            },
           };
         }),
 

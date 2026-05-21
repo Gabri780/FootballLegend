@@ -34,7 +34,8 @@
     },
     "plugins": [
       "expo-dev-client",
-      "expo-localization"
+      "expo-localization",
+      "expo-sqlite"
     ],
     "extra": {
       "eas": {
