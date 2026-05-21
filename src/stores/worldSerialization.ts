@@ -1,65 +1,89 @@
 import { Calendar } from '@/domain/time/calendar';
 import { emptyTable } from '@/domain/time/leagueTable';
 import { createWorld } from '@/domain/world/init';
-import type { WorldState } from '@/domain/entities';
+import type { LeagueState, WorldState } from '@/domain/entities';
 import type { Rng } from '@/domain/rng';
-import type { WorldStateV1T } from '@/persistence/schema';
+import type { WorldStateV2T } from '@/persistence/schema';
 
 /**
- * The (de)serialization seam between the LIVE domain `WorldState` (whose
- * `calendar` is a `Calendar` CLASS instance with `advance()`/`fixturesThisMatchday()`)
- * and the PERSISTED `WorldStateV1` (whose `calendar` is a plain
- * `{season, week, fixtures}` object). 01-04a flagged that 01-04b owns this seam.
+ * The (de)serialization seam between the LIVE multi-league domain `WorldState`
+ * (whose per-league `calendar` is a `Calendar` CLASS instance with
+ * `advance()`/`fixturesThisMatchday()`) and the PERSISTED `WorldStateV2` (whose
+ * per-league `calendar` is a plain `{season, week, fixtures}` object). 02-01
+ * generalized this from the single-league seam.
  *
  * The store layer is the only place that crosses this boundary: domain ticks
  * operate on the live shape; the careerStore + save envelope hold the plain shape.
  */
 
 /**
- * Rebuild the live `WorldState` from a persisted `WorldStateV1`.
+ * Rebuild the live multi-league `WorldState` from a persisted `WorldStateV2`.
  *
  * Two cases:
- * - The persisted world already carries the expanded fields (squads/calendar/
- *   table/matchHistory) — reconstruct the `Calendar` from the plain object and
- *   reuse the stored squads/table/history verbatim (no RNG, fully deterministic).
- * - The persisted world is the createCareer SEED shape (`{leagueId, clubs}` only,
- *   no squads/calendar) — expand it via `createWorld(rng.world-seeded)` and the
- *   caller inserts the user-player. This is the first-matchday expansion the
- *   01-03b funnel deferred to 01-04b.
+ * - The persisted world carries league season state (squads/calendar) —
+ *   reconstruct each `Calendar` from the plain object and reuse the stored
+ *   squads/table verbatim (no RNG, fully deterministic).
+ * - The persisted world has no populated leagues (a freshly-created career that
+ *   only stored seed pointers) — expand it via `createWorld(rng)` so the 6-league
+ *   world + ROW pool exist; the caller inserts the user-player.
  */
-export function toLiveWorld(persisted: WorldStateV1T, rng: Rng): WorldState {
-  const clubIds = persisted.clubs;
+export function toLiveWorld(persisted: WorldStateV2T, rng: Rng): WorldState {
+  const leagueIds = Object.keys(persisted.leagues);
+  const anyPopulated = leagueIds.some((id) => {
+    const l = persisted.leagues[id];
+    return l.squads && Object.keys(l.squads).length > 0;
+  });
 
-  // Already-expanded persisted world: rebuild the Calendar class, reuse the rest.
-  if (persisted.squads && persisted.calendar) {
-    const cal = persisted.calendar;
-    return {
-      leagueId: persisted.leagueId,
+  if (!anyPopulated) {
+    // Seed shape — expand to a full live world deterministically from the Rng.
+    return createWorld({ rng });
+  }
+
+  const leagues: Record<string, LeagueState> = {};
+  for (const id of leagueIds) {
+    const l = persisted.leagues[id];
+    const clubIds = l.clubs;
+    leagues[id] = {
+      leagueId: l.leagueId,
       clubs: clubIds,
-      squads: persisted.squads,
-      calendar: new Calendar(clubIds, cal.season, cal.week, cal.fixtures),
-      table: persisted.table ?? emptyTable(clubIds),
-      matchHistory: persisted.matchHistory ?? [],
+      squads: l.squads,
+      calendar: new Calendar(clubIds, l.calendar.season, l.calendar.week, l.calendar.fixtures),
+      table: l.table ?? emptyTable(clubIds),
     };
   }
 
-  // Seed shape (createCareer) — expand to a full live world. Squads come from the
-  // injected Rng so the expansion is deterministic and resumes the same stream.
-  return createWorld({ leagueId: persisted.leagueId, rng });
+  return {
+    leagues,
+    row: persisted.row,
+    competitions: persisted.competitions,
+    namedStars: persisted.namedStars,
+    clubOveralls: persisted.clubOveralls,
+    matchHistory: persisted.matchHistory ?? [],
+  };
 }
 
-/** Flatten the live `WorldState` to the persisted `WorldStateV1` (plain calendar). */
-export function toPersistedWorld(live: WorldState): WorldStateV1T {
+/** Flatten the live multi-league `WorldState` to the persisted `WorldStateV2`. */
+export function toPersistedWorld(live: WorldState): WorldStateV2T {
+  const leagues: WorldStateV2T['leagues'] = {};
+  for (const [id, l] of Object.entries(live.leagues)) {
+    leagues[id] = {
+      leagueId: l.leagueId,
+      clubs: l.clubs,
+      squads: l.squads,
+      calendar: {
+        season: l.calendar.season,
+        week: l.calendar.week,
+        fixtures: l.calendar.allFixtures,
+      },
+      table: l.table,
+    };
+  }
   return {
-    leagueId: live.leagueId,
-    clubs: live.clubs,
-    squads: live.squads,
-    calendar: {
-      season: live.calendar.season,
-      week: live.calendar.week,
-      fixtures: live.calendar.allFixtures,
-    },
-    table: live.table,
+    leagues,
+    row: live.row,
+    competitions: live.competitions,
+    namedStars: live.namedStars,
+    clubOveralls: live.clubOveralls,
     matchHistory: live.matchHistory,
   };
 }

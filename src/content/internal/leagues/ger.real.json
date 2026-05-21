@@ -1,0 +1,84 @@
+{
+  "id": "league.GER",
+  "name": "league.GER",
+  "country": "country.GER",
+  "tier": 1,
+  "calendar": {
+    "type": "double-round-robin",
+    "matchdays": 34
+  },
+  "clubs": [
+    {
+      "id": "club.ger.MUN",
+      "tier": 1
+    },
+    {
+      "id": "club.ger.DOR",
+      "tier": 1
+    },
+    {
+      "id": "club.ger.LEV",
+      "tier": 1
+    },
+    {
+      "id": "club.ger.LEI",
+      "tier": 2
+    },
+    {
+      "id": "club.ger.STU",
+      "tier": 2
+    },
+    {
+      "id": "club.ger.FRA",
+      "tier": 2
+    },
+    {
+      "id": "club.ger.WOB",
+      "tier": 3
+    },
+    {
+      "id": "club.ger.BRE",
+      "tier": 3
+    },
+    {
+      "id": "club.ger.FRE",
+      "tier": 3
+    },
+    {
+      "id": "club.ger.HOF",
+      "tier": 4
+    },
+    {
+      "id": "club.ger.MAI",
+      "tier": 4
+    },
+    {
+      "id": "club.ger.AUG",
+      "tier": 4
+    },
+    {
+      "id": "club.ger.GLA",
+      "tier": 4
+    },
+    {
+      "id": "club.ger.UNB",
+      "tier": 5
+    },
+    {
+      "id": "club.ger.BOC",
+      "tier": 5
+    },
+    {
+      "id": "club.ger.HEI",
+      "tier": 5
+    },
+    {
+      "id": "club.ger.KIE",
+      "tier": 5
+    },
+    {
+      "id": "club.ger.STP",
+      "tier": 5
+    }
+  ]
+}

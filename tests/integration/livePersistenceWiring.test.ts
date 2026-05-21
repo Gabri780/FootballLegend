@@ -57,7 +57,7 @@ function bootCareer(seed: string): void {
     rawName: 'Wiring Tester',
     rng,
   });
-  let world = createWorld({ leagueId: 'NL1', rng });
+  let world = createWorld({ rng });
   world = insertPlayerIntoSquad(world, player, clubId);
 
   useCareerStore.getState().clearAll();
@@ -81,12 +81,19 @@ function bootCareer(seed: string): void {
  */
 function durableSlice(): string {
   const c = useCareerStore.getState();
+  // 02-01 — the world is multi-league; the durable slice keys off the player's
+  // own league (calendar/table) plus the world-level matchHistory.
+  const clubId = c.player?.contract.clubId;
+  const league =
+    c.world && clubId
+      ? Object.values(c.world.leagues).find((l) => l.clubs.includes(clubId))
+      : undefined;
   return canonicalize({
     player: c.player,
-    leagueId: c.world?.leagueId,
-    clubs: c.world?.clubs,
-    calendar: c.world?.calendar,
-    table: c.world?.table,
+    leagueId: league?.leagueId,
+    clubs: league?.clubs,
+    calendar: league?.calendar,
+    table: league?.table,
     matchHistory: c.world?.matchHistory,
     currentDate: c.currentDate,
     rngSeed: c.rngSeed,
@@ -114,7 +121,7 @@ describe('live persistence wiring (INFRA-01) — careerStore <-> SaveEnvelope', 
       payload: unknown;
     } | null;
     expect(rawEnvelope).not.toBeNull();
-    expect(rawEnvelope!.schemaVersion).toBe(1);
+    expect(rawEnvelope!.schemaVersion).toBe(2);
     expect(typeof rawEnvelope!.checksum).toBe('string');
     // The durable envelope is a real, schema-valid SaveEnvelope (Zod-parseable).
     expect(() => SaveEnvelope.parse(rawEnvelope)).not.toThrow();

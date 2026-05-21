@@ -1,9 +1,10 @@
 import type { Rng } from '../rng';
-import type { MatchResult, Player, WorldState } from '../entities';
+import type { LeagueState, MatchResult, Player, WorldState } from '../entities';
 import { loadLeague } from '../../content/leagueProvider';
 import { tickMatchday } from './tickMatchday';
-import { MATCHDAYS_PER_SEASON } from './calendar';
 import { endOfSeasonDelta } from '../progression/endOfSeasonDelta';
+import { computeSquadRole, minutesForRole, type SquadRole } from '../career/squadRole';
+import { leagueOfClub } from '../world/leagues';
 
 export interface PlayerSeasonStats {
   appearances: number;
@@ -11,6 +12,10 @@ export interface PlayerSeasonStats {
   assists: number;
   avgRating: number;
   minutes: number;
+  /** D-19 — minutes derived from the player's squad role (the loans/call-ups signal). */
+  minutesPlayed: number;
+  /** D-19 — the role that produced minutesPlayed (starter/rotation/benchwarmer). */
+  squadRole: SquadRole;
 }
 
 export interface SeasonSummary {
@@ -18,8 +23,10 @@ export interface SeasonSummary {
   tableWinnerId: string;
   playerSeasonStats: PlayerSeasonStats;
   deltaCallouts: string[];
-  /** Mean age across ALL tier-1 club squads — 01-05's harness CSV column. */
+  /** Mean age across ALL tier-1 club squads — the harness CSV column. */
   avgAgeTopLeague: number;
+  /** Per-league final tables (winner = rows[0]) keyed by league id. */
+  leagueTables: Record<string, { rows: { clubId: string; points: number }[] }>;
 }
 
 export interface TickSeasonResult {
@@ -29,35 +36,87 @@ export interface TickSeasonResult {
   results: MatchResult[];
 }
 
-/** Mean age across the squads of every tier-1 club (consumed by 01-05's CSV). */
+/**
+ * Mean age across the squads of every tier-1 club, scanned across ALL modeled
+ * leagues (02-01 generalization — relaxed from the hard-coded NL1-only scan).
+ */
 function computeAvgAgeTopLeague(state: WorldState): number {
-  const league = loadLeague('league.NL1');
-  const tier1 = new Set(league.clubs.filter((c) => c.tier === 1).map((c) => c.id));
   let sum = 0;
   let count = 0;
-  for (const [clubId, squad] of Object.entries(state.squads)) {
-    if (!tier1.has(clubId)) continue;
-    for (const m of squad) {
-      sum += m.age;
-      count++;
+  for (const leagueId of Object.keys(state.leagues)) {
+    const meta = loadLeague(`league.${leagueId}`);
+    const tier1 = new Set(meta.clubs.filter((c) => c.tier === 1).map((c) => c.id));
+    const squads = state.leagues[leagueId].squads;
+    for (const [clubId, squad] of Object.entries(squads)) {
+      if (!tier1.has(clubId)) continue;
+      for (const m of squad) {
+        sum += m.age;
+        count++;
+      }
     }
   }
   return count === 0 ? 0 : Math.round((sum / count) * 100) / 100;
 }
 
 /**
- * Compose 34 matchday ticks into a full season, then apply the end-of-season
- * delta to the user-player (D-08), decrement the contract, and roll the calendar
- * over. Pure + deterministic (consumes rng.match per matchday, rng.world for the
- * EOS delta). The summary feeds SC2 (the season ranking card) and 01-05's CSV.
+ * Tick a single league through its full season (its own matchday count, derived
+ * from its club count). Folds any player-relevant result into the world history.
+ * Returns the league's final state + the player's accumulated match stats.
+ */
+function tickLeagueSeason(
+  league: LeagueState,
+  rng: Rng,
+  playerId: string,
+): {
+  league: LeagueState;
+  results: MatchResult[];
+  playerMatches: { appearances: number; goals: number; assists: number; minutes: number; ratingSum: number };
+} {
+  let current = league;
+  const results: MatchResult[] = [];
+  const pm = { appearances: 0, goals: 0, assists: 0, minutes: 0, ratingSum: 0 };
+
+  const matchdays = league.calendar.matchdaysPerSeason;
+  for (let md = 0; md < matchdays; md++) {
+    const tick = tickMatchday(current, rng, playerId);
+    current = tick.league;
+    results.push(...tick.results);
+    for (const r of tick.results) {
+      if (r.playerLine && r.playerLine.playerId === playerId) {
+        pm.appearances++;
+        pm.goals += r.playerLine.goals;
+        pm.assists += r.playerLine.assists;
+        pm.minutes += r.playerLine.minutes;
+        pm.ratingSum += r.playerLine.rating;
+      }
+    }
+  }
+
+  return { league: current, results, playerMatches: pm };
+}
+
+/**
+ * Compose a full season across ALL modeled leagues (02-01 multi-league
+ * generalization), then apply the end-of-season delta to the user-player (D-08),
+ * decrement the contract, and roll calendars over. The player's own league is
+ * the league of their contract club; their squad-role minutes (D-19) are derived
+ * there. Pure + deterministic (consumes rng.match per matchday, rng.world for
+ * the EOS delta).
+ *
+ * Phase-1 NL1 behavior is preserved: a player in NL1 ticks the same 34 matchdays
+ * through the same resolver as before. The squad-role minutes write is additive.
  */
 export function tickSeason(
   initialState: WorldState,
   player: Player,
   rng: Rng,
 ): TickSeasonResult {
-  let state = initialState;
+  const playerLeague = leagueOfClub(initialState, player.contract.clubId);
+  const playerLeagueId = playerLeague?.leagueId;
+
+  const nextLeagues: Record<string, LeagueState> = {};
   const allResults: MatchResult[] = [];
+  const leagueTables: SeasonSummary['leagueTables'] = {};
 
   let appearances = 0;
   let goals = 0;
@@ -65,26 +124,47 @@ export function tickSeason(
   let minutes = 0;
   let ratingSum = 0;
 
-  for (let md = 0; md < MATCHDAYS_PER_SEASON; md++) {
-    const tick = tickMatchday(state, rng, player.id);
-    state = tick.state;
-    allResults.push(...tick.results);
-    for (const r of tick.results) {
-      if (r.playerLine && r.playerLine.playerId === player.id) {
-        appearances++;
-        goals += r.playerLine.goals;
-        assists += r.playerLine.assists;
-        minutes += r.playerLine.minutes;
-        ratingSum += r.playerLine.rating;
-      }
+  for (const [lid, league] of Object.entries(initialState.leagues)) {
+    const ticked = tickLeagueSeason(league, rng, player.id);
+    nextLeagues[lid] = ticked.league;
+    allResults.push(...ticked.results);
+    leagueTables[lid] = {
+      rows: ticked.league.table.rows.map((r) => ({ clubId: r.clubId, points: r.points })),
+    };
+    if (lid === playerLeagueId) {
+      appearances += ticked.playerMatches.appearances;
+      goals += ticked.playerMatches.goals;
+      assists += ticked.playerMatches.assists;
+      minutes += ticked.playerMatches.minutes;
+      ratingSum += ticked.playerMatches.ratingSum;
     }
   }
 
-  // Top scorer (Phase 1 tracks only the user-player's individual goals; NPC
-  // scorers aren't individually modelled, so this reports the user's tally).
+  // D-19 — squad role from the player's OVR vs same-position teammates in their
+  // own club's squad → minutesPlayed (the single signal loans + call-ups read).
+  let squadRole: SquadRole = 'starter';
+  if (playerLeague) {
+    const squad = playerLeague.squads[player.contract.clubId] ?? [];
+    const samePositionOvrs = squad
+      .filter((m) => m.positionId === player.positionId && m.id !== player.id)
+      .map((m) => m.ovr);
+    squadRole = computeSquadRole(player.ovr, samePositionOvrs);
+  }
+  const minutesPlayed = minutesForRole(squadRole);
+
+  // Player-relevant match history (D-35) — only the user's own matches.
+  const playerHistory = allResults.filter(
+    (r) => r.playerLine && r.playerLine.playerId === player.id,
+  );
+
+  // Top scorer (Phase 1 tracks only the user-player's individual goals).
   const topScorerGoals = Math.max(goals, 0);
 
-  const tableWinnerId = state.table.rows[0]?.clubId ?? '';
+  // Winner of the player's own league table (or the first league if none).
+  const winnerTable = playerLeagueId
+    ? nextLeagues[playerLeagueId].table
+    : Object.values(nextLeagues)[0]?.table;
+  const tableWinnerId = winnerTable?.rows[0]?.clubId ?? '';
 
   // End-of-season delta on the user-player (D-08).
   const eos = endOfSeasonDelta({ player, seasonMinutes: minutes, rng: rng.world });
@@ -97,15 +177,21 @@ export function tickSeason(
     ...player,
     attributes: eos.newAttributes,
     ovr: eos.newOvr,
+    minutesPlayed,
     contract: {
       ...player.contract,
       yearsRemaining: player.contract.yearsRemaining - 1,
     },
   };
 
-  const avgAgeTopLeague = computeAvgAgeTopLeague(state);
+  const nextState: WorldState = {
+    ...initialState,
+    leagues: nextLeagues,
+    matchHistory: [...initialState.matchHistory, ...playerHistory],
+  };
 
-  // Reset the table for the new season (calendar already rolled past week 34).
+  const avgAgeTopLeague = computeAvgAgeTopLeague(nextState);
+
   const summary: SeasonSummary = {
     topScorerGoals,
     tableWinnerId,
@@ -114,11 +200,14 @@ export function tickSeason(
       goals,
       assists,
       minutes,
+      minutesPlayed,
+      squadRole,
       avgRating: appearances > 0 ? Math.round((ratingSum / appearances) * 100) / 100 : 0,
     },
     deltaCallouts,
     avgAgeTopLeague,
+    leagueTables,
   };
 
-  return { state, player: newPlayer, summary, results: allResults };
+  return { state: nextState, player: newPlayer, summary, results: allResults };
 }

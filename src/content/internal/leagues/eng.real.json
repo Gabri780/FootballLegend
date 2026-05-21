@@ -1,0 +1,92 @@
+{
+  "id": "league.ENG",
+  "name": "league.ENG",
+  "country": "country.ENG",
+  "tier": 1,
+  "calendar": {
+    "type": "double-round-robin",
+    "matchdays": 38
+  },
+  "clubs": [
+    {
+      "id": "club.eng.LON",
+      "tier": 1
+    },
+    {
+      "id": "club.eng.MNC",
+      "tier": 1
+    },
+    {
+      "id": "club.eng.MRS",
+      "tier": 1
+    },
+    {
+      "id": "club.eng.LVP",
+      "tier": 1
+    },
+    {
+      "id": "club.eng.NLD",
+      "tier": 2
+    },
+    {
+      "id": "club.eng.CHE",
+      "tier": 2
+    },
+    {
+      "id": "club.eng.TOT",
+      "tier": 2
+    },
+    {
+      "id": "club.eng.NCS",
+      "tier": 2
+    },
+    {
+      "id": "club.eng.AST",
+      "tier": 3
+    },
+    {
+      "id": "club.eng.WHM",
+      "tier": 3
+    },
+    {
+      "id": "club.eng.BRI",
+      "tier": 3
+    },
+    {
+      "id": "club.eng.FUL",
+      "tier": 3
+    },
+    {
+      "id": "club.eng.CRY",
+      "tier": 4
+    },
+    {
+      "id": "club.eng.WOL",
+      "tier": 4
+    },
+    {
+      "id": "club.eng.EVT",
+      "tier": 4
+    },
+    {
+      "id": "club.eng.BRE",
+      "tier": 4
+    },
+    {
+      "id": "club.eng.NOT",
+      "tier": 5
+    },
+    {
+      "id": "club.eng.BOU",
+      "tier": 5
+    },
+    {
+      "id": "club.eng.LEI",
+      "tier": 5
+    },
+    {
+      "id": "club.eng.SOU",
+      "tier": 5
+    }
+  ]
+}

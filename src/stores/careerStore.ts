@@ -9,7 +9,7 @@ import {
 import type {
   PlayerV1T,
   PlayerDraftV1T,
-  WorldStateV1T,
+  WorldStateV2T,
   RngStateT,
   PlayerLineV1T,
 } from '@/persistence/schema';
@@ -44,7 +44,7 @@ interface CareerState {
   playerDraft: PlayerDraftV1T;
   // Committed career state.
   player: PlayerV1T | null;
-  world: WorldStateV1T | null;
+  world: WorldStateV2T | null;
   currentDate: CurrentDate;
   rngSeed: string | null;
   // Deterministic-resume state — persisted after EACH tick (INFRA-02).
@@ -70,7 +70,7 @@ interface CareerState {
   commitCareer: (payload: {
     seed: string;
     player: PlayerV1T;
-    world: WorldStateV1T;
+    world: WorldStateV2T;
     rngState: RngStateT;
   }) => void;
 
@@ -79,7 +79,7 @@ interface CareerState {
 
   // 01-04b — persist the flattened world after each tick (the plain WorldStateV1
   // shape mirrored from the live worldStore; survives the save envelope).
-  setWorldPersisted: (world: WorldStateV1T) => void;
+  setWorldPersisted: (world: WorldStateV2T) => void;
 
   // 01-04b — fold the user-player's line for one match into the running season
   // stats (no-op when the player didn't feature, i.e. line === null).
@@ -107,7 +107,7 @@ interface CareerState {
   // Hydration from a migrated save payload.
   rehydrateFromPayload: (payload: {
     player: PlayerV1T;
-    world: WorldStateV1T;
+    world: WorldStateV2T;
     currentDate: CurrentDate;
     rngSeed: string;
     rngState: RngStateT;

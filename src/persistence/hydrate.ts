@@ -3,15 +3,18 @@ import { MmkvSaveStore } from './mmkvSaveStore';
 import { CURRENT_SCHEMA_VERSION, SaveEnvelope, type SaveEnvelopeT } from './schema';
 import type { SaveStore } from './saveStore';
 
-export type HydrateResult =
-  | { fresh: true }
-  | { fresh: false; payload: SaveEnvelopeT['payload'] };
+// After migration the payload is ALWAYS the current (v2) shape — narrow the
+// discriminated union to the v2 variant so callers get a concrete world type
+// (02-01: WorldStateV2 with the multi-league `leagues` record).
+type CurrentPayload = Extract<SaveEnvelopeT, { schemaVersion: 2 }>['payload'];
+
+export type HydrateResult = { fresh: true } | { fresh: false; payload: CurrentPayload };
 
 /**
  * Validate one raw envelope candidate: Zod-parse → forward-migrate → re-validate.
  * Throws on any failure so the caller can fall through to backup / failure UI.
  */
-function validateAndMigrate(raw: unknown): SaveEnvelopeT['payload'] {
+function validateAndMigrate(raw: unknown): CurrentPayload {
   // Migrate first using only the discriminant + payload, then validate the
   // final shape against the current schema (catches bad migration logic too).
   const candidate = raw as { schemaVersion: number; payload: unknown };
@@ -24,7 +27,12 @@ function validateAndMigrate(raw: unknown): SaveEnvelopeT['payload'] {
     checksum: (raw as { checksum?: unknown }).checksum,
     payload: migrated.payload,
   });
-  return validated.payload;
+  // runMigrations walked the version up to CURRENT_SCHEMA_VERSION (2), so the
+  // parsed envelope is always the v2 variant.
+  if (validated.schemaVersion !== CURRENT_SCHEMA_VERSION) {
+    throw new Error(`hydrate: expected v${CURRENT_SCHEMA_VERSION}, got v${validated.schemaVersion}`);
+  }
+  return validated.payload as CurrentPayload;
 }
 
 /**

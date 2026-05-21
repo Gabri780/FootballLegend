@@ -3,14 +3,12 @@ import * as path from 'node:path';
 import { Rng } from '@/domain/rng';
 import { createWorld, insertPlayerIntoSquad } from '@/domain/world/init';
 import { tickMatchday } from '@/domain/time/tickMatchday';
-import { MATCHDAYS_PER_SEASON } from '@/domain/time/calendar';
 import { endOfSeasonDelta } from '@/domain/progression/endOfSeasonDelta';
 import { generatePlayer } from '@/domain/creation/generatePlayer';
-import { loadLeague } from '@/content/leagueProvider';
 import { toPersistedWorld } from '@/stores/worldSerialization';
 import { canonicalize } from '@/persistence/checksum';
 import { SaveEnvelope, CURRENT_SCHEMA_VERSION } from '@/persistence/schema';
-import type { WorldState } from '@/domain/entities';
+import type { LeagueState, MatchResult, WorldState } from '@/domain/entities';
 import type { SaveEnvelopeT } from '@/persistence/schema';
 
 /**
@@ -52,8 +50,10 @@ function checksumOf(payload: unknown): string {
 function simulateFullSeason(seed: string): SaveEnvelopeT {
   const rng = new Rng(seed);
 
-  // (1) Build the world (consumes rng.world for NPC squads).
-  let state: WorldState = createWorld({ leagueId: 'NL1', rng });
+  // (1) Build the multi-league world (consumes rng.world for NPC squads — NL1 is
+  //     generated first, so its squads + the rng.match stream are byte-identical
+  //     to the Phase-1 single-league path).
+  let state: WorldState = createWorld({ rng });
 
   // (2) Generate the user-player deterministically + insert into their club.
   const clubId = 'club.eredivisie.AJX';
@@ -68,16 +68,27 @@ function simulateFullSeason(seed: string): SaveEnvelopeT {
   });
   state = insertPlayerIntoSquad(state, player, clubId);
 
-  // (3) Tick all 34 matchdays of one full season.
-  for (let week = 0; week < MATCHDAYS_PER_SEASON; week++) {
-    state = tickMatchday(state, rng, player.id).state;
+  // (3) Tick all 34 matchdays of NL1's season (the player's league), folding the
+  //     player-relevant results into the world-level matchHistory (D-35).
+  let nl1: LeagueState = state.leagues.NL1;
+  const playerMatches: MatchResult[] = [];
+  const matchdays = nl1.calendar.matchdaysPerSeason;
+  for (let week = 0; week < matchdays; week++) {
+    const tick = tickMatchday(nl1, rng, player.id);
+    nl1 = tick.league;
+    for (const r of tick.results) {
+      if (r.playerLine && r.playerLine.playerId === player.id) playerMatches.push(r);
+    }
   }
+  state = {
+    ...state,
+    leagues: { ...state.leagues, NL1: nl1 },
+    matchHistory: [...state.matchHistory, ...playerMatches],
+  };
 
   // (4) Apply the end-of-season aging delta + decrement the contract — the same
   //     season-boundary work advanceMatchday performs at week 34.
-  const playerMinutes = state.matchHistory
-    .filter((r) => r.playerLine && r.playerLine.playerId === player.id)
-    .reduce((sum, r) => sum + (r.playerLine?.minutes ?? 0), 0);
+  const playerMinutes = playerMatches.reduce((sum, r) => sum + (r.playerLine?.minutes ?? 0), 0);
   const eos = endOfSeasonDelta({ player, seasonMinutes: playerMinutes, rng: rng.world });
   const finalPlayer = {
     ...player,
@@ -93,10 +104,10 @@ function simulateFullSeason(seed: string): SaveEnvelopeT {
     player: finalPlayer,
     world: toPersistedWorld(state),
     careerLog: [],
-    currentDate: { season: state.calendar.season, week: state.calendar.week },
+    currentDate: { season: nl1.calendar.season, week: nl1.calendar.week },
   };
   const envelope: SaveEnvelopeT = {
-    schemaVersion: CURRENT_SCHEMA_VERSION as 1,
+    schemaVersion: CURRENT_SCHEMA_VERSION as 2,
     checksum: checksumOf(payload),
     payload,
   };

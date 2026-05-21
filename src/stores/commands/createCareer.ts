@@ -5,7 +5,7 @@ import type { Specialty } from '@/domain/creation/specialty';
 import { Rng } from '@/domain/rng';
 import { loadLeague } from '@/content/leagueProvider';
 import { resetTo } from '@/platform/navigationRef';
-import type { WorldStateV1T } from '@/persistence/schema';
+import type { WorldStateV2T } from '@/persistence/schema';
 
 export interface CreateCareerPayload {
   /** The validated raw player name (Confirm screen ran RawPlayerName already). */
@@ -62,12 +62,27 @@ export function createCareer({ rawName }: CreateCareerPayload): void {
     rng,
   });
 
-  // Initial world — the 18-club roster only. 01-04b's createWorld expands this
-  // with NPC squads + the double-round-robin fixture list at first matchday.
-  const league = loadLeague('league.NL1');
-  const world: WorldStateV1T = {
-    leagueId: 'NL1',
-    clubs: league.clubs.map((c) => c.id),
+  // Initial world — a SEED-shape v2 world: the player's chosen league registered
+  // with its club roster but EMPTY squads. toLiveWorld detects the unpopulated
+  // squads and expands the full 6-league world (+ ROW) via createWorld(rng) at
+  // first matchday, then inserts the user-player. (02-01 multi-league seed.)
+  const seedLeagueId = 'NL1';
+  const league = loadLeague(`league.${seedLeagueId}`);
+  const world: WorldStateV2T = {
+    leagues: {
+      [seedLeagueId]: {
+        leagueId: seedLeagueId,
+        clubs: league.clubs.map((c) => c.id),
+        squads: {},
+        calendar: { season: 1, week: 1, fixtures: [] },
+        table: { rows: [] },
+      },
+    },
+    row: { clubs: [] },
+    competitions: {},
+    namedStars: [],
+    clubOveralls: {},
+    matchHistory: [],
   };
 
   store.commitCareer({

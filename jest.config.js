@@ -24,6 +24,14 @@ if (USE_REAL) {
     ['realNames.json', 'realNames.private.json'],
     ['countries.json', 'countries.private.json'],
     [path.join('leagues', 'eredivisie.real.json'), path.join('leagues', 'eredivisie.real.private.json')],
+    // 02-01 — the 5 new Big-5 leagues + the ROW pool follow the same stub/sidecar
+    // redirect (mirrors metro.config.js's generic internal/<x>.json -> sidecar).
+    [path.join('leagues', 'eng.real.json'), path.join('leagues', 'eng.real.private.json')],
+    [path.join('leagues', 'esp.real.json'), path.join('leagues', 'esp.real.private.json')],
+    [path.join('leagues', 'ita.real.json'), path.join('leagues', 'ita.real.private.json')],
+    [path.join('leagues', 'ger.real.json'), path.join('leagues', 'ger.real.private.json')],
+    [path.join('leagues', 'fra.real.json'), path.join('leagues', 'fra.real.private.json')],
+    ['rowClubs.real.json', 'rowClubs.real.private.json'],
   ];
   const internalDir = path.resolve(__dirname, 'src', 'content', 'internal');
   for (const [stub, sidecar] of stubs) {

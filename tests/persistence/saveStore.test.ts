@@ -1,5 +1,6 @@
 import { MmkvSaveStore } from '@/persistence/mmkvSaveStore';
 import { computeChecksum } from '@/persistence/checksum';
+import { CURRENT_SCHEMA_VERSION } from '@/persistence/schema';
 import goldenV1 from '../fixtures/golden-career-v1.json';
 
 const payload = goldenV1.payload;
@@ -19,7 +20,8 @@ describe('MmkvSaveStore — INFRA-01 round-trip', () => {
       checksum: string;
       payload: unknown;
     };
-    expect(read.schemaVersion).toBe(1);
+    // The store stamps the CURRENT schema version on write (02-01 bumped to 2).
+    expect(read.schemaVersion).toBe(CURRENT_SCHEMA_VERSION);
     expect(typeof read.checksum).toBe('string');
     expect(read.payload).toEqual(payload);
   });

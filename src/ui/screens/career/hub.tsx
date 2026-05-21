@@ -48,7 +48,12 @@ export function HubScreen() {
 
   const week = currentDate.week < 1 ? 1 : currentDate.week;
   const clubId = player.contract.clubId;
-  const rows = world?.table?.rows ?? [];
+  // 02-01 — the table is per-league: pick the league whose clubs contain the
+  // user's club (their own league's table).
+  const playerLeague = world
+    ? Object.values(world.leagues).find((l) => l.clubs.includes(clubId))
+    : undefined;
+  const rows = playerLeague?.table?.rows ?? [];
   const selfIdx = rows.findIndex((r) => r.clubId === clubId);
   const windowRows =
     selfIdx >= 0

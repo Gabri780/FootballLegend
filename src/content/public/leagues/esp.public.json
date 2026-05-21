@@ -1,0 +1,29 @@
+{
+  "id": "league.ESP",
+  "name": "Spanish Primera Division",
+  "country": "country.ESP",
+  "tier": 1,
+  "calendar": { "type": "double-round-robin", "matchdays": 38 },
+  "clubs": [
+    { "id": "club.esp.MAD", "tier": 1 },
+    { "id": "club.esp.BCN", "tier": 1 },
+    { "id": "club.esp.ATM", "tier": 1 },
+    { "id": "club.esp.SEV", "tier": 2 },
+    { "id": "club.esp.VAL", "tier": 2 },
+    { "id": "club.esp.VIL", "tier": 2 },
+    { "id": "club.esp.BIL", "tier": 2 },
+    { "id": "club.esp.SOC", "tier": 3 },
+    { "id": "club.esp.BET", "tier": 3 },
+    { "id": "club.esp.GIR", "tier": 3 },
+    { "id": "club.esp.OSA", "tier": 3 },
+    { "id": "club.esp.CEL", "tier": 4 },
+    { "id": "club.esp.RAY", "tier": 4 },
+    { "id": "club.esp.MLL", "tier": 4 },
+    { "id": "club.esp.GET", "tier": 4 },
+    { "id": "club.esp.ALA", "tier": 5 },
+    { "id": "club.esp.CAD", "tier": 5 },
+    { "id": "club.esp.LPA", "tier": 5 },
+    { "id": "club.esp.LEG", "tier": 5 },
+    { "id": "club.esp.VLD", "tier": 5 }
+  ]
+}

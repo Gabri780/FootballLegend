@@ -1,4 +1,4 @@
-import { migration001NoOp } from './001_initial_noop';
+import { migration002WorldV2 } from './002_world_v2';
 
 export interface Migration<From, To> {
   from: number;
@@ -6,7 +6,12 @@ export interface Migration<From, To> {
   run(s: From): To;
 }
 
-export const migrations: Migration<unknown, unknown>[] = [migration001NoOp];
+// 02-01 — migration001NoOp (from:1, to:1) was the Phase-1 placeholder. It is now
+// SUPERSEDED by the real v1->v2 migration: the runner finds the migration whose
+// `from` matches the current version, and a from:1/to:1 no-op alongside a
+// from:1/to:2 migration would either be ambiguous or stall the forward walk at
+// v1. The `from: 1` slot is now owned exclusively by migration002WorldV2.
+export const migrations: Migration<unknown, unknown>[] = [migration002WorldV2];
 
 /**
  * Forward-only migration runner. Walks `parsed.schemaVersion` up to `current`,

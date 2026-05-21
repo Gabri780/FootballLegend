@@ -47,7 +47,7 @@ function buildInitialState(seed: string, rng: Rng): { state: WorldState; player:
   // Build the world first (consumes rng.world for NPC squads), then a stub
   // user-player. The harness doesn't need a "real" career — just SOMETHING in the
   // player slot so tickSeason has a player to apply the EOS delta to.
-  let state = createWorld({ leagueId: 'NL1', rng });
+  let state = createWorld({ rng });
   const clubId = 'club.eredivisie.AJX';
   const player = generatePlayer({
     seed,

@@ -57,7 +57,7 @@ function bootCareer(seed: string): void {
     rawName: 'Resume Tester',
     rng,
   });
-  let world = createWorld({ leagueId: 'NL1', rng });
+  let world = createWorld({ rng });
   world = insertPlayerIntoSquad(world, player, clubId);
 
   useCareerStore.getState().clearAll();
@@ -84,11 +84,17 @@ function bootCareer(seed: string): void {
  */
 function determinismSlice(): string {
   const c = useCareerStore.getState();
+  // 02-01 — the table is per-league; key off the player's own league table.
+  const clubId = c.player?.contract.clubId;
+  const league =
+    c.world && clubId
+      ? Object.values(c.world.leagues).find((l) => l.clubs.includes(clubId))
+      : undefined;
   return canonicalize({
     playerAttributes: c.player?.attributes,
     playerOvr: c.player?.ovr,
     contract: c.player?.contract,
-    table: c.world?.table,
+    table: league?.table,
     matchHistory: c.world?.matchHistory,
     currentDate: c.currentDate,
     rngState: c.rngState,
@@ -135,7 +141,10 @@ describe('save round-trip determinism (SC3 ∩ SC5)', () => {
 
     // RELOAD from MMKV: read + validate the envelope, then rehydrate the store.
     const raw = await store.read();
-    const env = SaveEnvelope.parse(raw);
+    const parsed = SaveEnvelope.parse(raw);
+    // The written payload was the current (v2) shape — narrow the union.
+    if (parsed.schemaVersion !== 2) throw new Error('expected v2 envelope');
+    const env = parsed;
     const reconstructedRng = Rng.fromSnapshot(env.payload.rngState);
     // The resume snapshot must round-trip exactly through the SaveEnvelope.
     expect(reconstructedRng.snapshot()).toEqual(env.payload.rngState);

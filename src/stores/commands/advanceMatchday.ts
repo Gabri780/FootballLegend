@@ -2,9 +2,9 @@ import { useCareerStore, persistCareerNow } from '@/stores/careerStore';
 import { useWorldStore } from '@/stores/worldStore';
 import { toLiveWorld, toPersistedWorld } from '@/stores/worldSerialization';
 import { tickMatchday } from '@/domain/time/tickMatchday';
-import { MATCHDAYS_PER_SEASON } from '@/domain/time/calendar';
 import { endOfSeasonDelta } from '@/domain/progression/endOfSeasonDelta';
 import { insertPlayerIntoSquad } from '@/domain/world/init';
+import { leagueOfClub } from '@/domain/world/leagues';
 import { Rng } from '@/domain/rng';
 import type { Player, WorldState } from '@/domain/entities';
 import type { MatchResultV1T, PlayerLineV1T } from '@/persistence/schema';
@@ -88,9 +88,10 @@ function ensureLiveWorld(rng: Rng, player: Player): WorldState {
   let live = toLiveWorld(persisted, rng);
   // Insert the user-player if the rebuilt world doesn't already contain them
   // (the seed-shape expansion produces NPC-only squads; an already-expanded save
-  // already has the player inserted).
+  // already has the player inserted). The player's club may live in any league.
   const clubId = player.contract.clubId;
-  const inSquad = (live.squads[clubId] ?? []).some((m) => m.id === player.id);
+  const playerLeague = leagueOfClub(live, clubId);
+  const inSquad = (playerLeague?.squads[clubId] ?? []).some((m) => m.id === player.id);
   if (!inSquad) {
     live = insertPlayerIntoSquad(live, player, clubId);
   }
@@ -121,11 +122,15 @@ export function advanceMatchday(): AdvanceMatchdayResult | null {
   // (1) Resume the deterministic stream from the persisted snapshot.
   const rng = Rng.fromSnapshot(rngState);
 
-  // (2) Rebuild / fetch the live world and tick the current matchday.
+  // (2) Rebuild / fetch the live world, locate the player's league, tick its
+  // current matchday (02-01 — the live tick operates on the player's own league).
   const live = ensureLiveWorld(rng, player);
-  const weekResolved = live.calendar.week;
-  const seasonResolved = live.calendar.season;
-  const tick = tickMatchday(live, rng, player.id);
+  const playerLeague = leagueOfClub(live, player.contract.clubId);
+  if (!playerLeague) return null;
+  const weekResolved = playerLeague.calendar.week;
+  const seasonResolved = playerLeague.calendar.season;
+  const matchdaysThisSeason = playerLeague.calendar.matchdaysPerSeason;
+  const tick = tickMatchday(playerLeague, rng, player.id);
 
   // (3) Extract the user-player's match + line for this matchday.
   const userMatch =
@@ -138,10 +143,10 @@ export function advanceMatchday(): AdvanceMatchdayResult | null {
   const flavorKey = `flavor:match.${klass}.${n}`;
 
   // (5) Commit the tick to the live world store + fold the line into season stats.
-  useWorldStore.getState().applyTickResult(tick);
+  useWorldStore.getState().applyTickResult(tick, player.id);
   useCareerStore.getState().applyMatchResult(userLine);
 
-  const isSeasonEnd = weekResolved >= MATCHDAYS_PER_SEASON;
+  const isSeasonEnd = weekResolved >= matchdaysThisSeason;
 
   if (isSeasonEnd) {
     // (6a) End-of-season: aging delta on the user-player (D-08), decrement the
@@ -164,7 +169,10 @@ export function advanceMatchday(): AdvanceMatchdayResult | null {
   // and flushes the debounced write so a force-quit mid-season resumes at the exact
   // week. Fire-and-forget keeps the matchday tap responsive (no UI hitch, D-13);
   // the underlying flush is synchronous up to the awaited durable write.
-  useCareerStore.getState().setWorldPersisted(toPersistedWorld(tick.state));
+  const updatedLive = useWorldStore.getState().live;
+  if (updatedLive) {
+    useCareerStore.getState().setWorldPersisted(toPersistedWorld(updatedLive));
+  }
   useCareerStore.getState().setRngState(rng.snapshot());
   void persistCareerNow();
 

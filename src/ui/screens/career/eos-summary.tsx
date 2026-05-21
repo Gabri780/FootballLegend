@@ -28,7 +28,13 @@ export function EosSummaryScreen() {
   const currentDate = useCareerStore((s) => s.currentDate);
 
   const seasonJustEnded = Math.max(1, currentDate.season - 1);
-  const rows = world?.table?.rows ?? [];
+  // 02-01 — per-league table: the user's own league (whose clubs include theirs).
+  const playerClubId = player?.contract.clubId;
+  const playerLeague =
+    world && playerClubId
+      ? Object.values(world.leagues).find((l) => l.clubs.includes(playerClubId))
+      : undefined;
+  const rows = playerLeague?.table?.rows ?? [];
   const avgRating =
     stats.ratings.length > 0
       ? stats.ratings.reduce((a, b) => a + b, 0) / stats.ratings.length

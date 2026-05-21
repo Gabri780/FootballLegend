@@ -1,0 +1,84 @@
+{
+  "id": "league.FRA",
+  "name": "league.FRA",
+  "country": "country.FRA",
+  "tier": 1,
+  "calendar": {
+    "type": "double-round-robin",
+    "matchdays": 34
+  },
+  "clubs": [
+    {
+      "id": "club.fra.PAR",
+      "tier": 1
+    },
+    {
+      "id": "club.fra.MRS",
+      "tier": 1
+    },
+    {
+      "id": "club.fra.MON",
+      "tier": 2
+    },
+    {
+      "id": "club.fra.LIL",
+      "tier": 2
+    },
+    {
+      "id": "club.fra.LYO",
+      "tier": 2
+    },
+    {
+      "id": "club.fra.NIC",
+      "tier": 3
+    },
+    {
+      "id": "club.fra.REN",
+      "tier": 3
+    },
+    {
+      "id": "club.fra.LEN",
+      "tier": 3
+    },
+    {
+      "id": "club.fra.STR",
+      "tier": 4
+    },
+    {
+      "id": "club.fra.NAN",
+      "tier": 4
+    },
+    {
+      "id": "club.fra.TLS",
+      "tier": 4
+    },
+    {
+      "id": "club.fra.BRS",
+      "tier": 4
+    },
+    {
+      "id": "club.fra.REI",
+      "tier": 5
+    },
+    {
+      "id": "club.fra.MTP",
+      "tier": 5
+    },
+    {
+      "id": "club.fra.AUX",
+      "tier": 5
+    },
+    {
+      "id": "club.fra.ANG",
+      "tier": 5
+    },
+    {
+      "id": "club.fra.NAT",
+      "tier": 5
+    },
+    {
+      "id": "club.fra.HAV",
+      "tier": 5
+    }
+  ]
+}

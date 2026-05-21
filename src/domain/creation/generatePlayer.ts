@@ -102,5 +102,8 @@ export function generatePlayer(input: GeneratePlayerInput): PlayerV1T {
       yearsRemaining: 2,
       weeklyWage: 1000,
     },
+    // D-19 (02-01) — accrued season minutes; 0 at career start, populated by
+    // tickSeason from the player's squad role each season.
+    minutesPlayed: 0,
   };
 }

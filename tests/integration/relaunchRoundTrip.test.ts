@@ -42,7 +42,7 @@ function bootCareer(seed: string): void {
     rawName: 'Round Trip',
     rng,
   });
-  let world = createWorld({ leagueId: 'NL1', rng });
+  let world = createWorld({ rng });
   world = insertPlayerIntoSquad(world, player, clubId);
 
   // Commit exactly as createCareer would: persist the plain world + the rngState
@@ -72,7 +72,10 @@ describe('relaunch round-trip (SC3)', () => {
     // After 10 matchday taps the persisted currentDate is week 11, season 1.
     expect(career.currentDate).toEqual({ season: 1, week: 11 });
     expect(career.rngState).not.toBeNull();
-    expect(career.world?.calendar?.week).toBe(11);
+    // 02-01 — the player's own league calendar advanced to week 11.
+    const clubId = career.player!.contract.clubId;
+    const league = Object.values(career.world!.leagues).find((l) => l.clubs.includes(clubId));
+    expect(league?.calendar?.week).toBe(11);
 
     // Snapshot the full persisted payload (the fields the save envelope carries).
     const persistedSnapshot = JSON.stringify({
