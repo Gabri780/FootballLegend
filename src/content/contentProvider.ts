@@ -48,12 +48,19 @@ export function displayName(id: string): string {
 }
 
 /**
- * All country IDs present in the active name dictionary (dev real-names or
- * release fictional-names), sorted by display name. The Origin funnel screen
- * (01-01b) lists these; 01-03a fills the full ~30-40 country baseline.
+ * Player-origin/nationality country IDs, sorted by display name. The Origin funnel
+ * screen (01-01b) lists these; 01-03a fills the full ~30-40 country baseline.
+ *
+ * Restricted to the 2-letter ISO origin scheme (`country.GB`, `country.AR`, …).
+ * The dictionary also holds non-origin country IDs that must NOT appear in the
+ * picker: the 3-letter league/national-team nations (`country.ENG`, `country.ESP`,
+ * …), synthetic tournament fillers (`country.NAT00`…), and ROW star nationalities
+ * derived from club suffixes (`country.POR`…). Those resolve via displayName() but
+ * are not selectable origins, so we match exactly two uppercase letters here.
  */
+const ORIGIN_COUNTRY_RE = /^country\.[A-Z]{2}$/;
 export function countryIds(): string[] {
   return Object.keys(dict)
-    .filter((id) => id.startsWith('country.'))
+    .filter((id) => ORIGIN_COUNTRY_RE.test(id))
     .sort((a, b) => displayName(a).localeCompare(displayName(b)));
 }

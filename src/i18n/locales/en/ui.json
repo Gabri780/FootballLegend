@@ -121,7 +121,7 @@
     "stubBody": "Hub coming soon"
   },
   "career": {
-    "matchdayLabel": "Matchday {{week}} / 34",
+    "matchdayLabel": "Matchday {{week}} / {{total}}",
     "seasonLabel": "Season {{season}}",
     "tableTitle": "League table",
     "viewCard": "View player card",

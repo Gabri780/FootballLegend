@@ -24,6 +24,13 @@ import { dismissEos } from '@/stores/commands/advanceMatchday';
 export function SeasonGalaScreen() {
   const { t } = useTranslation(['common', 'ui']);
   const gala = useCareerStore((s) => s.lastGala);
+  const player = useCareerStore((s) => s.player);
+
+  // Award winner IDs resolve via the content dictionary (NPC stars = star.NNN),
+  // but the human player's id (player.user.<hash>) is not in the dict — fall back
+  // to the player's own rawName so a player win shows their name, not the raw id.
+  const resolveWinner = (id: string): string =>
+    player && id === player.id ? player.rawName : displayName(id);
 
   // No gala computed (e.g. resumed mid-flow, or after dismiss clears lastGala) —
   // fall through to the EOS dismiss. 02-GAP: this MUST run in an effect, not in the
@@ -66,7 +73,7 @@ export function SeasonGalaScreen() {
             <View style={styles.winnerRow}>
               <Trophy size={18} color={colors.accent} />
               <Text variant="body" color={ballonDor.winnerId.startsWith('player.') ? 'accent' : 'textPrimary'}>
-                {displayName(ballonDor.winnerId)}
+                {resolveWinner(ballonDor.winnerId)}
               </Text>
             </View>
           </Card>
@@ -79,7 +86,7 @@ export function SeasonGalaScreen() {
             </Text>
             <View style={styles.row}>
               <Text variant="body" color={goldenBoot.winnerId.startsWith('player.') ? 'accent' : 'textPrimary'}>
-                {displayName(goldenBoot.winnerId)}
+                {resolveWinner(goldenBoot.winnerId)}
               </Text>
               <Text variant="label" tabular>
                 {t('ui:career.gala.goals', { count: goldenBoot.value ?? 0 })}
@@ -99,7 +106,7 @@ export function SeasonGalaScreen() {
                   {m.leagueId ? displayName(`league.${m.leagueId}`) : ''}
                 </Text>
                 <Text variant="body" color={m.winnerId.startsWith('player.') ? 'accent' : 'textPrimary'}>
-                  {displayName(m.winnerId)}
+                  {resolveWinner(m.winnerId)}
                 </Text>
               </View>
             ))}
@@ -142,7 +149,7 @@ export function SeasonGalaScreen() {
               const [kind, id] = h.replace('headline.', '').split(':');
               return (
                 <Text key={h} variant="body" color="textMuted">
-                  {t(`ui:career.gala.headline.${kind}`, { name: displayName(id) })}
+                  {t(`ui:career.gala.headline.${kind}`, { name: resolveWinner(id) })}
                 </Text>
               );
             })}

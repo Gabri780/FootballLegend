@@ -10,6 +10,7 @@ import { Pill } from '@/ui/primitives/Pill';
 import { spacing, colors } from '@/ui/theme/tokens';
 import { useCareerStore } from '@/stores/careerStore';
 import { displayName } from '@/content/contentProvider';
+import { matchdaysFor } from '@/domain/time/calendar';
 import { advanceMatchday, goToMatchday } from '@/stores/commands/advanceMatchday';
 
 const FACE_KEYS = ['pace', 'shooting', 'passing', 'dribbling', 'defending', 'physical'] as const;
@@ -53,6 +54,10 @@ export function HubScreen() {
   const playerLeague = world
     ? Object.values(world.leagues).find((l) => l.clubs.includes(clubId))
     : undefined;
+  // Matchdays are per-league: an N-club double round-robin runs (N-1)*2 — 38 for
+  // a 20-club league, 34 for 18 — so the label must follow the player's league,
+  // not a hardcoded total.
+  const matchdaysPerSeason = playerLeague ? matchdaysFor(playerLeague.clubs.length) : 34;
   const rows = playerLeague?.table?.rows ?? [];
   const selfIdx = rows.findIndex((r) => r.clubId === clubId);
   const windowRows =
@@ -130,7 +135,7 @@ export function HubScreen() {
 
       <View style={styles.footer}>
         <Text variant="label" color="textMuted" style={styles.matchdayLabel}>
-          {t('ui:career.matchdayLabel', { week })}
+          {t('ui:career.matchdayLabel', { week, total: matchdaysPerSeason })}
         </Text>
         <Button label={t('common:cta.advanceMatchday')} variant="accent" onPress={onAdvance} />
       </View>
