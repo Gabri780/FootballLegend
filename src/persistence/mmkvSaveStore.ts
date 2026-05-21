@@ -1,7 +1,20 @@
 import { createMMKV } from 'react-native-mmkv';
 import { computeChecksum } from './checksum';
-import { CURRENT_SCHEMA_VERSION } from './schema';
 import type { SaveStore } from './saveStore';
+
+/**
+ * Stamp the schemaVersion that matches the payload SHAPE actually being written,
+ * not a blanket CURRENT_SCHEMA_VERSION. 03-01 bumped CURRENT to 3 (the four life
+ * systems) and defined SaveEnvelopeV3 with a REQUIRED `life` key, but the live
+ * careerStore does not yet build a `life` block (03-05 owns that wiring). Stamping
+ * v3 onto a v2-shaped payload would fail SaveEnvelopeV3.parse on the very next
+ * hydrate. So: stamp v3 only once the payload carries `life`; otherwise stamp v2.
+ * A v2 save read back by this v3 build forward-migrates through 003_life_v3, which
+ * stamps the complete empty life block — the additive, forward-only contract.
+ */
+function versionForPayload(payload: unknown): number {
+  return payload !== null && typeof payload === 'object' && 'life' in payload ? 3 : 2;
+}
 
 // Dedicated MMKV instance for the durable career save (D-15 — MMKV-only in
 // Phase 1; SQLite deferred). Separate id from the Zustand instance so the two
@@ -21,7 +34,7 @@ export class MmkvSaveStore implements SaveStore {
 
   async write(payload: unknown): Promise<void> {
     const envelope = {
-      schemaVersion: CURRENT_SCHEMA_VERSION,
+      schemaVersion: versionForPayload(payload),
       checksum: await computeChecksum(payload),
       payload,
     };
@@ -35,7 +48,7 @@ export class MmkvSaveStore implements SaveStore {
 
   async writeBackup(payload: unknown): Promise<void> {
     const envelope = {
-      schemaVersion: CURRENT_SCHEMA_VERSION,
+      schemaVersion: versionForPayload(payload),
       checksum: await computeChecksum(payload),
       payload,
     };

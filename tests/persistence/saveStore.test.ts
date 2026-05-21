@@ -1,6 +1,5 @@
 import { MmkvSaveStore } from '@/persistence/mmkvSaveStore';
 import { computeChecksum } from '@/persistence/checksum';
-import { CURRENT_SCHEMA_VERSION } from '@/persistence/schema';
 import goldenV1 from '../fixtures/golden-career-v1.json';
 
 const payload = goldenV1.payload;
@@ -20,10 +19,35 @@ describe('MmkvSaveStore — INFRA-01 round-trip', () => {
       checksum: string;
       payload: unknown;
     };
-    // The store stamps the CURRENT schema version on write (02-01 bumped to 2).
-    expect(read.schemaVersion).toBe(CURRENT_SCHEMA_VERSION);
+    // 03-01 — the store stamps the version matching the PAYLOAD SHAPE, not a
+    // blanket CURRENT. This life-less (v2) payload is stamped v2; on the next
+    // hydrate it forward-migrates to v3 (003_life_v3) which adds the life block.
+    expect(read.schemaVersion).toBe(2);
     expect(typeof read.checksum).toBe('string');
     expect(read.payload).toEqual(payload);
+  });
+
+  it('stamps schemaVersion 3 when the payload already carries a life block (03-01)', async () => {
+    const v3Payload = {
+      ...payload,
+      life: {
+        relationships: { partner: null, children: [], family: {} },
+        money: { netWorth: 0, weeklyWage: 1000, assets: [], investments: [], sponsors: [] },
+        image: { reputation: 50 },
+        health: {
+          injury: null,
+          mental: 70,
+          lifestyle: { diet: 'normal', training: 'normal' },
+          proneness: 0.5,
+        },
+        arcs: {},
+        flags: {},
+        beatIndex: 0,
+      },
+    };
+    await store.write(v3Payload);
+    const read = (await store.read()) as { schemaVersion: number };
+    expect(read.schemaVersion).toBe(3);
   });
 
   it('stamps a checksum that matches computeChecksum(payload)', async () => {

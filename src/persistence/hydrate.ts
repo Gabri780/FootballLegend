@@ -3,10 +3,12 @@ import { MmkvSaveStore } from './mmkvSaveStore';
 import { CURRENT_SCHEMA_VERSION, SaveEnvelope, type SaveEnvelopeT } from './schema';
 import type { SaveStore } from './saveStore';
 
-// After migration the payload is ALWAYS the current (v2) shape — narrow the
-// discriminated union to the v2 variant so callers get a concrete world type
-// (02-01: WorldStateV2 with the multi-league `leagues` record).
-type CurrentPayload = Extract<SaveEnvelopeT, { schemaVersion: 2 }>['payload'];
+// After migration the payload is ALWAYS the current (v3) shape — narrow the
+// discriminated union to the v3 variant so callers get a concrete world type
+// (02-01: WorldStateV2 with the multi-league `leagues` record) PLUS the new v3
+// `life` block (03-01). A v2-shaped live save forward-migrates through
+// 003_life_v3 before this returns, so the payload always carries `life`.
+type CurrentPayload = Extract<SaveEnvelopeT, { schemaVersion: 3 }>['payload'];
 
 export type HydrateResult = { fresh: true } | { fresh: false; payload: CurrentPayload };
 
@@ -27,8 +29,8 @@ function validateAndMigrate(raw: unknown): CurrentPayload {
     checksum: (raw as { checksum?: unknown }).checksum,
     payload: migrated.payload,
   });
-  // runMigrations walked the version up to CURRENT_SCHEMA_VERSION (2), so the
-  // parsed envelope is always the v2 variant.
+  // runMigrations walked the version up to CURRENT_SCHEMA_VERSION (3), so the
+  // parsed envelope is always the v3 variant.
   if (validated.schemaVersion !== CURRENT_SCHEMA_VERSION) {
     throw new Error(`hydrate: expected v${CURRENT_SCHEMA_VERSION}, got v${validated.schemaVersion}`);
   }
