@@ -1,4 +1,8 @@
-import { useCareerStore, persistCareerNow } from '@/stores/careerStore';
+import {
+  useCareerStore,
+  persistCareerNow,
+  flushClosedSeasonToHistory,
+} from '@/stores/careerStore';
 import { useWorldStore } from '@/stores/worldStore';
 import { toLiveWorld, toPersistedWorld } from '@/stores/worldSerialization';
 import { tickMatchday } from '@/domain/time/tickMatchday';
@@ -166,6 +170,13 @@ export function advanceMatchday(): AdvanceMatchdayResult | null {
     useCareerStore.getState().applyEosDelta(eos);
     useCareerStore.getState().decrementContract();
     useCareerStore.getState().setCurrentDate({ season: seasonResolved + 1, week: 1 });
+    // 02-05 (D-35/D-36) — flush the just-closed season's player matches + summary
+    // to SQLite (append-only) and drop them from the live MMKV world so the
+    // durable blob stays well under ~500 KB across decades. The gala (just
+    // computed) supplies the season's champions + awards. Fire-and-forget: the
+    // SQLite write is off the matchday-tap hot path; a failed flush leaves the
+    // matches in MMKV (safe — they re-flush next close).
+    void flushClosedSeasonToHistory(seasonResolved);
     // Keep the just-finished season's stats available for the EOS card render;
     // the EosSummary screen reads playerSeasonStats then dismisses to the Hub,
     // which is when the next tick's applyMatchResult starts a fresh tally. We

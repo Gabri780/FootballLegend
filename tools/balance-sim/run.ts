@@ -3,22 +3,30 @@ import { Rng } from '../../src/domain/rng';
 import { createWorld, insertPlayerIntoSquad } from '../../src/domain/world/init';
 import { tickSeason } from '../../src/domain/time/tickSeason';
 import { generatePlayer } from '../../src/domain/creation/generatePlayer';
+import { resolveContinental } from '../../src/domain/competitions/continental';
+import { deriveClubOveralls } from '../../src/domain/world/clubStrength';
 import type { Player, WorldState } from '../../src/domain/entities';
-import { assertInvariants } from './invariants';
+import {
+  assertInvariants,
+  createInvariantContext,
+  ballonDorWinnerFromAwards,
+} from './invariants';
 
 /**
- * Headless balance harness (CD-05 / SC4). A pure-Node CLI — it imports ONLY from
- * `src/domain/` (never `src/ui`, `src/stores`, or `src/persistence/mmkv*`), which
- * structurally proves the domain core runs outside React Native. CI invokes it via
- * `npm run harness:smoke`; see ./README.md for usage, exit codes, and the Phase-2
- * invariant additions deferred to INFRA-05.
+ * Headless balance harness (INFRA-05 / SC4). A pure-Node CLI — it imports ONLY from
+ * `src/domain/` + `src/content/` (NEVER `src/ui`, `src/stores`, or
+ * `src/persistence/historyStore` — SQLite breaks Node, Pitfall 5). This structurally
+ * proves the domain core + the world simulation run outside React Native. CI invokes
+ * it via `npm run harness:smoke` (short) and `npm run harness:long` (30y, full set).
  *
- * Per simulated year: tick one full season, append a CSV row, assert the three
- * Phase-1 smoke invariants. Any violation throws, exiting non-zero — the longest-
- * running Phase-1 protection against world-model drift (PITFALLS.md #4).
+ * Per simulated year: tick one full season of the 6-league world (Big-5 + NL1),
+ * resolve the continental champion, append a CSV row, and assert the FULL 7-invariant
+ * INFRA-05 set. Any violation throws, exiting non-zero — the longest-running
+ * protection against world-model drift (PITFALLS.md #4).
  */
 
-const CSV_HEADER = 'year,top_scorer_goals,table_winner_id,player_avg_age_top_league';
+const CSV_HEADER =
+  'year,top_scorer_goals,table_winner_id,player_avg_age_top_league,ballon_dor_winner,continental_champion,league_order';
 
 interface Args {
   seed: string;
@@ -27,7 +35,8 @@ interface Args {
 
 function parseArgs(argv: string[]): Args {
   let seed = 'phase1-smoke';
-  let years = 10;
+  // INFRA-05 (D-38): the harness fast-forwards 30 in-game years by default.
+  let years = 30;
   for (let i = 0; i < argv.length; i++) {
     if (argv[i] === '--seed' && argv[i + 1] !== undefined) {
       seed = argv[i + 1];
@@ -44,9 +53,9 @@ function parseArgs(argv: string[]): Args {
 }
 
 function buildInitialState(seed: string, rng: Rng): { state: WorldState; player: Player } {
-  // Build the world first (consumes rng.world for NPC squads), then a stub
-  // user-player. The harness doesn't need a "real" career — just SOMETHING in the
-  // player slot so tickSeason has a player to apply the EOS delta to.
+  // Build the FULL 6-league world (Big-5 + retained NL1) — createWorld builds all
+  // modeled leagues + the ROW pool + the named-star roster (02-01/02-04). Then a
+  // stub user-player in NL1's AJX so tickSeason has a player to age each season.
   let state = createWorld({ rng });
   const clubId = 'club.eredivisie.AJX';
   const player = generatePlayer({
@@ -67,6 +76,7 @@ function main(): void {
   const rng = new Rng(seed);
 
   let { state, player } = buildInitialState(seed, rng);
+  const ctx = createInvariantContext();
 
   const rows: string[] = [CSV_HEADER];
   for (let y = 0; y < years; y++) {
@@ -74,8 +84,41 @@ function main(): void {
     state = tick.state;
     player = tick.player;
     const r = tick.summary;
-    rows.push(`${y},${r.topScorerGoals},${r.tableWinnerId},${r.avgAgeTopLeague}`);
-    assertInvariants(state, player, y);
+
+    // The Ballon d'Or winner for the just-finished season (invariant 5 input).
+    const ballonDorWinnerId = ballonDorWinnerFromAwards(r.awards);
+
+    // Resolve the continental champion of the season that just finished (D-15) so
+    // invariant 7 has a champion to plausibility-check. Uses rng.cont (the shared
+    // continental sub-stream) on the post-tick world — harness-only, never persisted.
+    const continentalSeason = y + 1; // the finished season (createWorld starts at 1)
+    const continental = resolveContinental(state, continentalSeason, rng.cont);
+    const continentalChampionId = continental.champion;
+
+    // Per-league strength order (descending mean club overall) for the CSV.
+    const overalls = deriveClubOveralls(state);
+    const order = Object.entries(state.leagues)
+      .map(([id, l]) => {
+        const vals = l.clubs.map((c) => overalls[c] ?? 0);
+        const mean = vals.length ? vals.reduce((a, b) => a + b, 0) / vals.length : 0;
+        return { id, mean };
+      })
+      .sort((a, b) => (b.mean !== a.mean ? b.mean - a.mean : a.id.localeCompare(b.id)))
+      .map((m) => m.id)
+      .join('|');
+
+    rows.push(
+      `${y},${r.topScorerGoals},${r.tableWinnerId},${r.avgAgeTopLeague},${ballonDorWinnerId},${continentalChampionId},${order}`,
+    );
+
+    assertInvariants({
+      state,
+      player,
+      year: y,
+      ballonDorWinnerId,
+      continentalChampionId,
+      ctx,
+    });
   }
 
   writeFileSync(`balance-sim-${seed}-${years}y.csv`, rows.join('\n'));
