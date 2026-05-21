@@ -122,5 +122,11 @@ export function generatePlayer(input: GeneratePlayerInput): PlayerV1T {
     // retire in Phase 2 (D-34); retiresAtAge is carried for parity + Phase 6.
     peakAge,
     retiresAtAge,
+    // 02-GAP (SC3 / CR-02) — the player's Ballon d'Or recency ledger starts empty
+    // at debut; tickSeason / advanceMatchday increment it on a win so the player is
+    // subject to the same >3-consecutive rotation cap as NPC stars.
+    ballonDorWins: 0,
+    lastBallonDorSeason: 0,
+    consecutiveBallonDor: 0,
   };
 }

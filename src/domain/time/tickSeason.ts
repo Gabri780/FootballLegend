@@ -312,9 +312,13 @@ export function tickSeason(
     ovr: newPlayer.ovr,
     goals,
     assists,
-    ballonDorWins: 0,
-    consecutiveBallonDor: 0,
-    lastBallonDorSeason: 0,
+    // 02-GAP (SC3 / CR-02) — read the player's ACCRUED Ballon d'Or ledger so the
+    // recency-penalty rotation applies to the player exactly as it does to NPC
+    // stars. Previously hardcoded to 0, which exempted the player from the
+    // >3-consecutive cap (SC3 violated for an elite player).
+    ballonDorWins: newPlayer.ballonDorWins,
+    consecutiveBallonDor: newPlayer.consecutiveBallonDor,
+    lastBallonDorSeason: newPlayer.lastBallonDorSeason,
   });
   const awardResult = computeAwards({
     candidates,
@@ -324,6 +328,24 @@ export function tickSeason(
     rng: rng.award,
   });
   const awards: Award[] = awardResult.awards;
+
+  // 02-GAP (SC3 / CR-02) — apply the SAME Ballon d'Or recency-ledger update to the
+  // player as the named-star loop below applies to NPC winners: if the player won
+  // this season's Ballon d'Or, increment lifetime wins, stamp the season, and
+  // extend (or reset to 1) the consecutive streak. Threaded into the returned
+  // player so next season's candidate carries the accrued penalty.
+  const playerWithLedger: Player =
+    awardResult.ballonDorWinnerId === newPlayer.id
+      ? {
+          ...newPlayer,
+          ballonDorWins: newPlayer.ballonDorWins + 1,
+          lastBallonDorSeason: cupSeason,
+          consecutiveBallonDor:
+            newPlayer.lastBallonDorSeason === cupSeason - 1
+              ? newPlayer.consecutiveBallonDor + 1
+              : 1,
+        }
+      : newPlayer;
 
   // 02-04 (WORLD-05 / D-16 / CD-05) — evolve every modeled club's overall (inertia
   // + mean-reversion toward squad strength), then update world.clubOveralls + the
@@ -451,5 +473,5 @@ export function tickSeason(
     },
   };
 
-  return { state: stateWithCups, player: newPlayer, summary, results: allResults };
+  return { state: stateWithCups, player: playerWithLedger, summary, results: allResults };
 }

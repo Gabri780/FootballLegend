@@ -167,6 +167,12 @@ export function advanceMatchday(): AdvanceMatchdayResult | null {
     // NOT advance the persisted resume cursor. Store it for the gala screen.
     const gala = computeSeasonGala(player, seasonResolved);
     useCareerStore.getState().setGala(gala);
+    // 02-GAP (SC3 / CR-02) — if the player won THIS season's Ballon d'Or, record it
+    // in their recency ledger so next season's gala candidate carries the
+    // >3-consecutive penalty (mirrors tickSeason's named-star ledger update).
+    if (gala?.awards.some((a) => a.kind === 'ballonDor' && a.winnerId === player.id)) {
+      useCareerStore.getState().applyBallonDorWin(seasonResolved);
+    }
     useCareerStore.getState().applyEosDelta(eos);
     useCareerStore.getState().decrementContract();
     useCareerStore.getState().setCurrentDate({ season: seasonResolved + 1, week: 1 });

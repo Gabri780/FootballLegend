@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "checksum": "ba3485a5ba3485a5ba3485a5ba3485a5ba3485a5ba3485a5ba3485a5ba3485a5",
+  "checksum": "c9e0731fc9e0731fc9e0731fc9e0731fc9e0731fc9e0731fc9e0731fc9e0731f",
   "payload": {
     "rngSeed": "phase1-career-golden",
     "rngState": {
@@ -65,7 +65,10 @@
       "agentQuality": 0.5,
       "peakAge": 28,
       "retiresAtAge": 36,
-      "minutesPlayed": 0
+      "minutesPlayed": 0,
+      "ballonDorWins": 0,
+      "lastBallonDorSeason": 0,
+      "consecutiveBallonDor": 0
     },
     "world": {
       "leagues": {

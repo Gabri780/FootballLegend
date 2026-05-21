@@ -99,6 +99,16 @@ export const PlayerV1 = z.object({
   // (02-03 / CAR-09) consume. NOT extended into the contract object here —
   // 02-02 owns the CAR-07 contract levers.
   minutesPlayed: z.number().int().default(0),
+  // 02-GAP (SC3 / WORLD-04 / CR-02) — the player's Ballon d'Or recency ledger,
+  // mirroring NamedStarV2's three fields so the player is subject to the SAME
+  // >3-consecutive rotation penalty as NPC stars. Before this, tickSeason built
+  // the player's award candidate with hardcoded zeros, so a player could win the
+  // Ballon d'Or every season with no recency penalty (SC3 violated for the player).
+  // Additive with 0 defaults so every prior v2 fixture validates with NO
+  // schemaVersion bump — this stays v2 (same pattern as agentQuality/peakAge).
+  ballonDorWins: z.number().int().min(0).default(0),
+  lastBallonDorSeason: z.number().int().min(0).default(0),
+  consecutiveBallonDor: z.number().int().min(0).default(0),
 });
 export type PlayerV1T = z.infer<typeof PlayerV1>;
 

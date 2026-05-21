@@ -191,6 +191,14 @@ interface CareerState {
   setTournamentSummary: (s: TournamentSummaryView | null) => void;
   /** 02-04 — store (or clear) the most recent end-of-season gala card (D-27). */
   setGala: (g: GalaView | null) => void;
+  /**
+   * 02-GAP (SC3 / CR-02) — record a player Ballon d'Or win in the LIVE path,
+   * mirroring tickSeason's named-star ledger update: increment lifetime wins,
+   * stamp the season, and extend (or reset to 1) the consecutive streak. The
+   * next season's gala candidate reads this so the player is subject to the SAME
+   * >3-consecutive recency penalty as NPC stars.
+   */
+  applyBallonDorWin: (season: number) => void;
 
   // 02-05 (D-35/D-36) — after a closed season's history is flushed to SQLite,
   // drop that season's player matches from the live MMKV world so the durable
@@ -488,6 +496,21 @@ export const useCareerStore = create<CareerState>()(
 
       setTournamentSummary: (s) => set({ lastTournamentSummary: s }),
       setGala: (g) => set({ lastGala: g }),
+
+      applyBallonDorWin: (season) =>
+        set((s) => {
+          if (!s.player) return s;
+          const p = s.player;
+          return {
+            player: {
+              ...p,
+              ballonDorWins: p.ballonDorWins + 1,
+              lastBallonDorSeason: season,
+              consecutiveBallonDor:
+                p.lastBallonDorSeason === season - 1 ? p.consecutiveBallonDor + 1 : 1,
+            },
+          };
+        }),
 
       // 02-02 (CAR-06/CAR-07) — accept an offer: write ALL contract slots from
       // the offer and move the player to the destination club. The persisted

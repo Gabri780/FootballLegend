@@ -137152,6 +137152,9 @@
               "agentQuality": 0.5,
               "peakAge": 26,
               "retiresAtAge": 31,
+              "ballonDorWins": 0,
+              "lastBallonDorSeason": 0,
+              "consecutiveBallonDor": 0,
               "clubId": "club.eredivisie.AJX"
             },
             {
@@ -169770,7 +169773,10 @@
     "minutesPlayed": 450,
     "agentQuality": 0.5,
     "peakAge": 26,
-    "retiresAtAge": 31
+    "retiresAtAge": 31,
+    "ballonDorWins": 0,
+    "lastBallonDorSeason": 0,
+    "consecutiveBallonDor": 0
   },
   "summary": {
     "topScorerGoals": 22,

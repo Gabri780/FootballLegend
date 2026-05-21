@@ -132,6 +132,56 @@ describe('computeAwards (WORLD-04)', () => {
     expect(maxConsecutive).toBeLessThanOrEqual(3);
   });
 
+  it('the PLAYER is subject to the same Ballon d\'Or recency cap as NPC stars (SC3 / CR-02)', () => {
+    // Regression for the 02 gap: tickSeason/seasonGala used to build the player's
+    // award candidate with hardcoded consecutiveBallonDor:0, so an elite player
+    // could win the Ballon d'Or forever with no rotation penalty. Now the player's
+    // accrued ledger is threaded into the candidate. Here an elite player who has
+    // ALREADY won 3 in a row carries that ledger; a comparable rival must take the
+    // 4th — exactly as the NPC rotation guarantees.
+    const player = cand({
+      id: 'player.user',
+      ovr: 93,
+      goals: 34,
+      assists: 12,
+      clubId: 'club.eng.LON',
+      leagueId: 'ENG',
+      ballonDorWins: 3,
+      consecutiveBallonDor: 3,
+      lastBallonDorSeason: 5,
+    });
+    const rival = cand({
+      id: 'rival',
+      ovr: 92,
+      goals: 33,
+      assists: 12,
+      clubId: 'club.esp.MAD',
+      leagueId: 'ESP',
+      countryId: 'country.ESP',
+    });
+    // Season 6 = the player's 4th consecutive bid. The recency penalty must drop
+    // the player below the (penalty-free) rival.
+    const { ballonDorWinnerId } = computeAwards({
+      candidates: [player, rival],
+      leagueChampions: {},
+      domesticCupChampions: {},
+      season: 6,
+      rng: new Prando('cap'),
+    });
+    expect(ballonDorWinnerId).toBe('rival');
+    // Sanity: with NO prior ledger the same elite player WOULD win (proving it's
+    // the recency cap doing the work, not a raw scoring gap).
+    const freshPlayer = cand({ ...player, ballonDorWins: 0, consecutiveBallonDor: 0, lastBallonDorSeason: 0 });
+    const fresh = computeAwards({
+      candidates: [freshPlayer, rival],
+      leagueChampions: {},
+      domesticCupChampions: {},
+      season: 6,
+      rng: new Prando('cap'),
+    });
+    expect(fresh.ballonDorWinnerId).toBe('player.user');
+  });
+
   it('recencyPenalty grows with consecutive wins (the rotation lever)', () => {
     const fresh = cand({ id: 'a', consecutiveBallonDor: 0, lastBallonDorSeason: 0 });
     const repeat = cand({ id: 'a', consecutiveBallonDor: 3, lastBallonDorSeason: 5 });
