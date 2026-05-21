@@ -125,6 +125,8 @@
     "seasonLabel": "Season {{season}}",
     "tableTitle": "League table",
     "viewCard": "View player card",
+    "lifeEntry": "Life",
+    "lifeBadge": "{{count}} new",
     "playerCard": {
       "title": "Player card",
       "ovrLabel": "OVR",

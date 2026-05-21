@@ -38,6 +38,7 @@ export function HubScreen() {
   const player = useCareerStore((s) => s.player);
   const world = useCareerStore((s) => s.world);
   const currentDate = useCareerStore((s) => s.currentDate);
+  const lifeBadgeQueue = useCareerStore((s) => s.lifeBadgeQueue);
 
   if (!player) {
     return (
@@ -111,6 +112,21 @@ export function HubScreen() {
                 label={t(`ui:career.playerCard.faceLabels.${FACE_LABEL_KEY[face]}`)}
               />
             ))}
+          </Card>
+        </Pressable>
+
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={t('ui:career.lifeEntry')}
+          onPress={() => nav.navigate('Life' as never)}
+        >
+          <Card accent style={styles.card}>
+            <View style={styles.headerRow}>
+              <Text variant="heading">{t('ui:career.lifeEntry')}</Text>
+              {lifeBadgeQueue.length > 0 ? (
+                <Pill label={t('ui:career.lifeBadge', { count: lifeBadgeQueue.length })} />
+              ) : null}
+            </View>
           </Card>
         </Pressable>
 
