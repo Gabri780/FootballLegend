@@ -28,7 +28,7 @@ import Prando from 'prando';
  */
 
 /** Stable string -> 32-bit number hash so a string seed yields a numeric seed. */
-function hashSeed(seed: string | number): number {
+export function hashSeed(seed: string | number): number {
   if (typeof seed === 'number') return seed >>> 0;
   let h = 0x811c9dc5;
   for (let i = 0; i < seed.length; i++) {
@@ -37,6 +37,25 @@ function hashSeed(seed: string | number): number {
   }
   return h >>> 0;
 }
+
+/**
+ * The 8 Phase-2 named sub-streams. Declared as a fixed-order constant so the
+ * derivation is auditable and stable. Each is seeded by NAME from the numeric
+ * seed (`hashSeed(`${numericSeed}:${name}`)`) — consuming ZERO base-stream draws
+ * so `baseState` semantics and every committed golden fixture stay valid
+ * (RESEARCH Pitfall 1 — the #1 determinism trap).
+ */
+export const PHASE2_SUBSTREAMS = [
+  'transfer',
+  'negotiate',
+  'award',
+  'intl',
+  'callup',
+  'cont',
+  'clubeval',
+  'regen',
+] as const;
+export type Phase2SubStream = (typeof PHASE2_SUBSTREAMS)[number];
 
 export interface RngSnapshot {
   seed: number;
@@ -54,6 +73,18 @@ export class Rng {
   world: Prando;
   flavor: Prando;
 
+  // Phase-2 named sub-streams — derived BY NAME from the numeric seed (NOT from
+  // base draws), so they consume zero base draws and leave baseState semantics +
+  // the locked resume contract untouched. See PHASE2_SUBSTREAMS above + Pitfall 1.
+  transfer: Prando;
+  negotiate: Prando;
+  award: Prando;
+  intl: Prando;
+  callup: Prando;
+  cont: Prando;
+  clubeval: Prando;
+  regen: Prando;
+
   constructor(seed: string | number) {
     this.numericSeed = hashSeed(seed);
     this.base = new Prando(this.numericSeed);
@@ -65,6 +96,19 @@ export class Rng {
     this.match = new Prando(this.drawBase());
     this.world = new Prando(this.drawBase());
     this.flavor = new Prando(this.drawBase());
+
+    // Phase-2 sub-streams: name-derived, consuming NO base draws. Each gets a
+    // distinct integer seed from hashSeed(`${numericSeed}:${name}`), so they are
+    // mutually independent AND independent of match/world/flavor, while the base
+    // resume cursor (baseState) stays at exactly 3.
+    this.transfer = new Prando(hashSeed(`${this.numericSeed}:transfer`));
+    this.negotiate = new Prando(hashSeed(`${this.numericSeed}:negotiate`));
+    this.award = new Prando(hashSeed(`${this.numericSeed}:award`));
+    this.intl = new Prando(hashSeed(`${this.numericSeed}:intl`));
+    this.callup = new Prando(hashSeed(`${this.numericSeed}:callup`));
+    this.cont = new Prando(hashSeed(`${this.numericSeed}:cont`));
+    this.clubeval = new Prando(hashSeed(`${this.numericSeed}:clubeval`));
+    this.regen = new Prando(hashSeed(`${this.numericSeed}:regen`));
   }
 
   /** Draw one value from the base stream and advance the resume cursor. */
@@ -101,5 +145,24 @@ export class Rng {
   }
 }
 
-/** The randomness surface the simulation layer consumes. */
-export type RngBundle = Pick<Rng, 'match' | 'world' | 'flavor'>;
+/**
+ * The randomness surface the simulation layer consumes. Includes the original
+ * three streams plus the 8 Phase-2 season-boundary sub-streams (transfers,
+ * negotiation, awards, internationals, call-ups, continental, club-eval, regen).
+ * Each new subsystem reads from its own named stream so it never perturbs the
+ * match outcomes the SC5 golden test pins.
+ */
+export type RngBundle = Pick<
+  Rng,
+  | 'match'
+  | 'world'
+  | 'flavor'
+  | 'transfer'
+  | 'negotiate'
+  | 'award'
+  | 'intl'
+  | 'callup'
+  | 'cont'
+  | 'clubeval'
+  | 'regen'
+>;

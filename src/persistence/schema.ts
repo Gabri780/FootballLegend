@@ -4,7 +4,10 @@ import { subStatsZodObject } from '../domain/attributes/schema';
 // INFRA-01 — the schema version the current build writes and migrates UP to.
 // Bump alongside a new migration entry in src/persistence/migrations when the
 // persisted shape changes (Phase 2+).
-export const CURRENT_SCHEMA_VERSION = 1;
+//
+// Phase 2 (02-01) bumped this 1 -> 2: the v1 single-league world is wrapped into
+// a multi-league `leagues` record (see WorldStateV2 + migration 002_world_v2).
+export const CURRENT_SCHEMA_VERSION = 2;
 
 // Security V5 (RESEARCH.md L1434) — applied to user-typed player names at the
 // character-creation Confirm screen (01-03b) BEFORE the value is committed to
@@ -53,6 +56,14 @@ export const PlayerV1 = z.object({
     yearsRemaining: z.number().int(),
     weeklyWage: z.number().int(),
   }),
+  // D-19 (02-01) — the player's accrued season minutes, derived by tickSeason
+  // from their squad role (computeSquadRole). Additive with a 0 default so every
+  // Phase-1 fixture (which has no minutesPlayed) still validates with NO
+  // migration, and the v1->v2 migration stamps it to 0 on the migrated player.
+  // This is the single minutes signal loans (02-02 / D-04) and call-ups
+  // (02-03 / CAR-09) consume. NOT extended into the contract object here —
+  // 02-02 owns the CAR-07 contract levers.
+  minutesPlayed: z.number().int().default(0),
 });
 export type PlayerV1T = z.infer<typeof PlayerV1>;
 
@@ -188,5 +199,85 @@ const SaveEnvelopeV1 = z.object({
   }),
 });
 
-export const SaveEnvelope = z.discriminatedUnion('schemaVersion', [SaveEnvelopeV1]);
+// ---------------------------------------------------------------------------
+// Schema v2 (02-01) — multi-league world (WORLD-01 / D-10..D-14).
+//
+// The v1 single-league `WorldStateV1` (leagueId: z.literal('NL1')) generalizes to
+// a `leagues` record. The four previously-optional fields (squads/calendar/table/
+// matchHistory) become REQUIRED per-league, and `tableState` is DROPPED. A flat
+// ROW pool (clubs with tier/overall only — NO calendar/table/squads, D-14) and
+// placeholder competitions/namedStars/clubOveralls scaffolds round out the world.
+// ---------------------------------------------------------------------------
+
+/** A single fully-modeled league's persisted season state (squads/calendar/table required). */
+export const LeagueStateV2 = z.object({
+  leagueId: z.string(),
+  clubs: z.array(z.string()),
+  squads: z.record(z.string(), z.array(NpcPlayerV1)),
+  calendar: z.object({
+    season: z.number().int(),
+    week: z.number().int(),
+    fixtures: z.array(FixtureV1),
+  }),
+  table: z.object({ rows: z.array(LeagueTableRowV1) }),
+});
+export type LeagueStateV2T = z.infer<typeof LeagueStateV2>;
+
+/** A rest-of-world club — tier/overall only, NO table/calendar/squads (D-14). */
+export const RowClubV2 = z.object({
+  id: z.string(),
+  tier: z.number().int().min(1).max(5),
+  overall: z.number().int().min(1).max(99),
+});
+export type RowClubV2T = z.infer<typeof RowClubV2>;
+
+/** The rest-of-world pool: a flat list of tier/overall-only clubs (D-14). */
+export const RowStateV2 = z.object({
+  clubs: z.array(RowClubV2),
+});
+export type RowStateV2T = z.infer<typeof RowStateV2>;
+
+/**
+ * Competition state — a minimal placeholder for now. The continental + national
+ * tournament brackets (D-15/D-23) land in 02-03/02-04; this keeps the v2 shape
+ * forward-compatible without locking the bracket schema yet.
+ */
+export const CompetitionStateV2 = z.record(z.string(), z.unknown());
+export type CompetitionStateV2T = z.infer<typeof CompetitionStateV2>;
+
+export const WorldStateV2 = z.object({
+  leagues: z.record(z.string(), LeagueStateV2),
+  row: RowStateV2,
+  competitions: CompetitionStateV2,
+  namedStars: z.array(z.unknown()).default([]),
+  clubOveralls: z.record(z.string(), z.number()),
+  // Player-relevant matches only (D-35) — promoted to the world level so the
+  // history view (Phase 4) reads one stream rather than scanning every league.
+  matchHistory: z.array(MatchResultV1),
+});
+export type WorldStateV2T = z.infer<typeof WorldStateV2>;
+
+const SaveEnvelopeV2 = z.object({
+  schemaVersion: z.literal(2),
+  checksum: z.string(),
+  payload: z.object({
+    rngSeed: z.string(),
+    rngState: RngStateV1,
+    player: PlayerV1,
+    world: WorldStateV2,
+    careerLog: z.array(
+      z.object({
+        kind: z.string(),
+        ts: z.object({ season: z.number(), week: z.number() }),
+        data: z.unknown(),
+      }),
+    ),
+    currentDate: z.object({ season: z.number().int(), week: z.number().int() }),
+  }),
+});
+
+export const SaveEnvelope = z.discriminatedUnion('schemaVersion', [
+  SaveEnvelopeV1,
+  SaveEnvelopeV2,
+]);
 export type SaveEnvelopeT = z.infer<typeof SaveEnvelope>;

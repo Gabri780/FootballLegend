@@ -9,6 +9,7 @@ import type {
   PlayerLineV1,
   MatchResultV1,
   LeagueTableRowV1,
+  RowClubV2,
 } from '../../persistence/schema';
 
 /**
@@ -26,6 +27,7 @@ export type Fixture = z.infer<typeof FixtureV1>;
 export type PlayerLine = z.infer<typeof PlayerLineV1>;
 export type MatchResult = z.infer<typeof MatchResultV1>;
 export type LeagueTableRow = z.infer<typeof LeagueTableRowV1>;
+export type RowClub = z.infer<typeof RowClubV2>;
 
 export type LeagueTable = { rows: LeagueTableRow[] };
 
@@ -34,16 +36,35 @@ export type { Faces } from '../attributes/ovr';
 export type { Specialty } from '../creation/specialty';
 
 /**
- * Live, in-memory world state the domain ticks operate on. The `calendar` is a
- * Calendar CLASS instance (with `advance()`/`fixturesThisMatchday()`), distinct
- * from the SERIALIZED `WorldStatePersisted.calendar` plain object. 01-04b's
- * command layer is responsible for (de)serializing between the two at save/load.
+ * A single fully-modeled league's LIVE state (one of the 6 in WorldState.leagues).
+ * The `calendar` is a Calendar CLASS instance (with `advance()`/
+ * `fixturesThisMatchday()`), distinct from the SERIALIZED plain object the save
+ * envelope holds. The store layer (de)serializes between the two.
+ *
+ * `clubs` is the per-league club pool the 02-03 domestic cup draws its knockout
+ * entrants from (D-13/WORLD-01 precondition).
  */
-export interface WorldState {
-  leagueId: 'NL1';
+export interface LeagueState {
+  leagueId: string;
   clubs: string[];
   squads: Record<string, NpcPlayer[]>;
   calendar: import('../time/calendar').Calendar;
   table: LeagueTable;
+}
+
+/**
+ * Live, in-memory MULTI-LEAGUE world state the domain ticks operate on (02-01,
+ * WORLD-01 / RESEARCH Pattern 1). Generalized from the Phase-1 single-league
+ * shape: 6 modeled leagues keyed by id, a rest-of-world pool (tier/overall only,
+ * D-14), and the placeholder world scaffolds (competitions/namedStars/
+ * clubOveralls) the later Phase-2 slices populate. `matchHistory` holds only
+ * player-relevant matches (D-35).
+ */
+export interface WorldState {
+  leagues: Record<string, LeagueState>;
+  row: { clubs: RowClub[] };
+  competitions: Record<string, unknown>;
+  namedStars: unknown[];
+  clubOveralls: Record<string, number>;
   matchHistory: MatchResult[];
 }
