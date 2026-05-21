@@ -294,10 +294,75 @@ export const RowStateV2 = z.object({
 });
 export type RowStateV2T = z.infer<typeof RowStateV2>;
 
+// ---------------------------------------------------------------------------
+// 02-03 (WORLD-03 / WORLD-01 / D-15 / D-23 / D-13) — competition bracket schema.
+//
+// The continental + national tournament brackets AND the per-league domestic
+// cups store the FULL bracket tree (rounds → ties → results → advancing team)
+// per RESEARCH Pattern 3, so Phase 5 can hang live KO presentation on the same
+// stored structure. All additive — the prior `competitions: {}` placeholder
+// still validates because every field has a default, so this stays schema v2.
+// ---------------------------------------------------------------------------
+
+/** A single resolved tie within a knockout round (one team advances). */
+export const BracketTieV2 = z.object({
+  homeId: z.string(),
+  awayId: z.string(),
+  homeGoals: z.number().int(),
+  awayGoals: z.number().int(),
+  advancerId: z.string(),
+});
+export type BracketTieV2T = z.infer<typeof BracketTieV2>;
+
+/** One knockout round (R16 / QF / SF / F) — a labelled list of ties. */
+export const BracketRoundV2 = z.object({
+  /** Round label: 'R16' | 'QF' | 'SF' | 'F' (or 'KO' for a generic single-elim). */
+  round: z.string(),
+  ties: z.array(BracketTieV2),
+});
+export type BracketRoundV2T = z.infer<typeof BracketRoundV2>;
+
+/** A group-stage group: its team ids + the resolved standings (points-ordered). */
+export const TournamentGroupV2 = z.object({
+  groupId: z.string(),
+  teamIds: z.array(z.string()),
+  standings: z.array(
+    z.object({
+      teamId: z.string(),
+      played: z.number().int(),
+      won: z.number().int(),
+      drawn: z.number().int(),
+      lost: z.number().int(),
+      goalsFor: z.number().int(),
+      goalsAgainst: z.number().int(),
+      points: z.number().int(),
+    }),
+  ),
+});
+export type TournamentGroupV2T = z.infer<typeof TournamentGroupV2>;
+
 /**
- * Competition state — a minimal placeholder for now. The continental + national
- * tournament brackets (D-15/D-23) land in 02-03/02-04; this keeps the v2 shape
- * forward-compatible without locking the bracket schema yet.
+ * A fully-resolved competition: its kind, the season it belongs to, the optional
+ * league id (set for a domestic cup), the group stage (empty for a straight
+ * single-elimination domestic cup), the knockout rounds (the bracket TREE), and
+ * the champion. Phase 5 walks `groups` + `knockout` for live presentation.
+ */
+export const TournamentV2 = z.object({
+  kind: z.enum(['worldCup', 'euros', 'copa', 'continental', 'domesticCup']),
+  season: z.number().int(),
+  leagueId: z.string().optional(),
+  groups: z.array(TournamentGroupV2).default([]),
+  knockout: z.array(BracketRoundV2).default([]),
+  champion: z.string(),
+});
+export type TournamentV2T = z.infer<typeof TournamentV2>;
+
+/**
+ * Competition state stored on the world. Each value is a resolved Tournament
+ * (or unknown for forward-compat), keyed by a stable competition id (e.g.
+ * `worldCup.s4`, `continental.s2`, `domesticCup.NL1.s3`). The prior placeholder
+ * was `z.record(z.string(), z.unknown())`; this loosens to accept the typed
+ * Tournament while still validating an empty `{}` from a 02-01/02-02 save.
  */
 export const CompetitionStateV2 = z.record(z.string(), z.unknown());
 export type CompetitionStateV2T = z.infer<typeof CompetitionStateV2>;

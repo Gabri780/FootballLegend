@@ -5,6 +5,11 @@ import { tickMatchday } from './tickMatchday';
 import { endOfSeasonDelta } from '../progression/endOfSeasonDelta';
 import { computeSquadRole, minutesForRole, type SquadRole } from '../career/squadRole';
 import { leagueOfClub } from '../world/leagues';
+import { resolveDomesticCup } from '../competitions/domesticCup';
+import { tournamentForSeason } from '../competitions/worldClock';
+import { deriveClubOveralls } from '../world/clubStrength';
+import type { TournamentTeam } from '../competitions/tournament';
+import type { TournamentV2T } from '../../persistence/schema';
 
 export interface PlayerSeasonStats {
   appearances: number;
@@ -27,7 +32,15 @@ export interface PlayerSeasonStats {
  */
 export type SeasonEvent =
   | { kind: 'transfer-window-open'; window: 'summer' }
-  | { kind: 'contract-expiry' };
+  | { kind: 'contract-expiry' }
+  // 02-03 (D-25/D-26) — the summer between seasons hosts an international
+  // tournament when the world clock says so. Batched at this milestone, NOT
+  // interleaved as per-match FIFA breaks (D-26). The command layer reacts by
+  // evaluating a call-up + running qualifiers + the tournament.
+  | { kind: 'summer-tournament'; tournaments: ('worldCup' | 'euros' | 'copa')[] }
+  // 02-03 — every summer is an international WINDOW the call-up flow consults
+  // (qualifiers run even in an off-tournament summer, D-24).
+  | { kind: 'intl-window' };
 
 export interface SeasonSummary {
   topScorerGoals: number;
@@ -38,6 +51,18 @@ export interface SeasonSummary {
   avgAgeTopLeague: number;
   /** Per-league final tables (winner = rows[0]) keyed by league id. */
   leagueTables: Record<string, { rows: { clubId: string; points: number }[] }>;
+  /**
+   * 02-03 (D-13 / WORLD-01) — the domestic-cup champion club id for EACH of the
+   * 6 modeled leagues, keyed by league id. Recorded every season as a title the
+   * 02-04 awards engine reads for the "titles won" signal + the player's palmarès
+   * (and the contract's 'title' performance-clause trigger, D-07).
+   */
+  domesticCupChampions: Record<string, string>;
+  /**
+   * 02-03 — the full resolved domestic-cup bracket trees per league (D-23 — the
+   * structure Phase 5 reuses for live KO presentation). Keyed by league id.
+   */
+  domesticCups: Record<string, TournamentV2T>;
   /** 02-02 — season-boundary events (summer window open; contract expiry). */
   events: SeasonEvent[];
 }
@@ -205,6 +230,31 @@ export function tickSeason(
 
   const avgAgeTopLeague = computeAvgAgeTopLeague(nextState);
 
+  // 02-03 (D-13 / WORLD-01) — resolve each modeled league's domestic cup at the
+  // season boundary, after the league tables are final. A single-league aggregate
+  // KNOCKOUT over that league's clubs (reusing the ONE shared bracket helper),
+  // consuming ONLY rng.cont (the shared club-competition stream). Every league
+  // gets a deterministic champion recorded in the summary so 02-04's awards
+  // "titles won" signal + the player's palmarès can consume it. Iterate leagues
+  // in a stable id order so the rng.cont draw sequence is reproducible (SC5).
+  const cupOveralls = deriveClubOveralls(nextState);
+  const domesticCupChampions: Record<string, string> = {};
+  const domesticCups: Record<string, TournamentV2T> = {};
+  // The season that JUST finished — read from the INITIAL leagues (the next
+  // leagues already rolled their calendar to season+1). The summer/world-clock
+  // event keys off this finished season.
+  const cupSeason = Object.values(initialState.leagues)[0]?.calendar.season ?? 1;
+  for (const lid of Object.keys(nextLeagues).sort()) {
+    const league = nextLeagues[lid];
+    const entrants: TournamentTeam[] = league.clubs.map((clubId) => ({
+      id: clubId,
+      overall: cupOveralls[clubId] ?? 50,
+    }));
+    const cup = resolveDomesticCup(lid, entrants, cupSeason, rng.cont);
+    domesticCups[lid] = cup;
+    domesticCupChampions[lid] = cup.champion;
+  }
+
   // 02-02 — season-boundary events: the summer transfer window opens between
   // seasons (D-26), and the contract-expiry event fires when the just-decremented
   // contract has reached 0 years (the CAR-07 EOS decision flow). Offers are NOT
@@ -212,6 +262,15 @@ export function tickSeason(
   const events: SeasonEvent[] = [{ kind: 'transfer-window-open', window: 'summer' }];
   if (newPlayer.contract.yearsRemaining <= 0) {
     events.push({ kind: 'contract-expiry' });
+  }
+  // 02-03 (D-25/D-26) — the summer after this season is always an international
+  // window (qualifiers, D-24); when the world clock schedules a tournament for
+  // this season's summer, also emit the summer-tournament event. Batched here at
+  // the season boundary, NOT interleaved per matchday.
+  events.push({ kind: 'intl-window' });
+  const summerTournaments = tournamentForSeason(cupSeason);
+  if (summerTournaments.length > 0) {
+    events.push({ kind: 'summer-tournament', tournaments: summerTournaments });
   }
 
   const summary: SeasonSummary = {
@@ -229,8 +288,23 @@ export function tickSeason(
     deltaCallouts,
     avgAgeTopLeague,
     leagueTables,
+    domesticCupChampions,
+    domesticCups,
     events,
   };
 
-  return { state: nextState, player: newPlayer, summary, results: allResults };
+  // Store the resolved domestic-cup bracket trees on the world's competitions
+  // (the structure Phase 5 reuses for live presentation, D-23) under a stable
+  // per-league key. Additive — the prior competitions placeholder is preserved.
+  const stateWithCups: WorldState = {
+    ...nextState,
+    competitions: {
+      ...nextState.competitions,
+      ...Object.fromEntries(
+        Object.entries(domesticCups).map(([lid, cup]) => [`domesticCup.${lid}.s${cup.season}`, cup]),
+      ),
+    },
+  };
+
+  return { state: stateWithCups, player: newPlayer, summary, results: allResults };
 }
