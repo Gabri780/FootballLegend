@@ -9,7 +9,7 @@ import { ThemeProvider } from './src/ui/theme/ThemeContext';
 import { hydrateFromSave } from './src/persistence/hydrate';
 import { flushCareerSave } from './src/persistence/careerSaveWriter';
 import { useCareerStore, mmkvZustandStorage } from './src/stores/careerStore';
-import { FunnelStack, TabShell, type FunnelRoute } from './src/ui/navigation';
+import { FunnelStack, Shell, type FunnelRoute } from './src/ui/navigation';
 import { SaveUnreadableScreen } from './src/ui/screens/system/save-unreadable';
 import { navigationRef } from './src/platform/navigationRef';
 
@@ -78,7 +78,7 @@ export default function App() {
         <SafeAreaProvider>
           <StatusBar style="light" />
           <NavigationContainer ref={navigationRef}>
-            {player != null ? <TabShell /> : <FunnelStack initialRouteName={resumeFunnelRoute()} />}
+            {player != null ? <Shell /> : <FunnelStack initialRouteName={resumeFunnelRoute()} />}
           </NavigationContainer>
         </SafeAreaProvider>
       </ThemeProvider>

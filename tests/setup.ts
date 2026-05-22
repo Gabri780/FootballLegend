@@ -90,3 +90,35 @@ jest.mock('expo-crypto', () => {
   };
   return { CryptoDigestAlgorithm, digestStringAsync };
 });
+
+// react-native-reanimated (D-07 — the €/reputation header tick-up). The worklet/
+// UI-thread runtime has no jest binding under jest-expo, so mock the hooks used by
+// the PersistentHeader with a synchronous passthrough: shared values are plain
+// holders, `withTiming` resolves immediately to its target, and the animated
+// components render as their underlying RN components. This keeps the header's
+// final €/reputation values assertable in tests while exercising the same hook API
+// the device runs on the native driver. (The animation timing/flash is verified
+// on-device, not in jest — UI-SPEC motion budget.)
+jest.mock('react-native-reanimated', () => {
+  const React = require('react');
+  const { View, Text } = require('react-native');
+  const useSharedValue = (initial: unknown) => ({ value: initial });
+  const withTiming = (toValue: unknown) => toValue;
+  const useAnimatedStyle = (factory: () => object) => factory();
+  const useDerivedValue = (factory: () => unknown) => ({ value: factory() });
+  const useAnimatedProps = (factory: () => object) => factory();
+  const createAnimatedComponent = (Comp: unknown) => Comp;
+  return {
+    __esModule: true,
+    default: { View, Text, createAnimatedComponent },
+    View,
+    Text,
+    useSharedValue,
+    withTiming,
+    useAnimatedStyle,
+    useDerivedValue,
+    useAnimatedProps,
+    createAnimatedComponent,
+    Easing: { inOut: () => undefined, ease: undefined },
+  };
+});
