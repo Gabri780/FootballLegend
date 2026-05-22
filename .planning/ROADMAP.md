@@ -22,7 +22,7 @@ Spectator-only live matches (the project's highest design risk) get a dedicated 
 - [x] **Phase 1: Foundations & First Playable Career** - Player creates a footballer and lives one full season-by-season career on hardened infrastructure (save schema, seeded RNG, i18n, ID-only content + dual-name CI sweep, headless harness scaffold). (completed 2026-05-20)
 - [x] **Phase 2: Living Football World & Career Backbone** - Career deepens with a breathing world: transfers, contracts, agents, awards, national teams, all 5 top leagues, WorldSim invariants enforced in CI. (completed 2026-05-21)
 - [x] **Phase 3: Four Life Systems — Thin Integrated Slice** - Career stops being only about football. Relationships, money, image, and health launch together at ~20% depth, driven by a data-driven event pipeline with condition DSL. (completed 2026-05-21)
-- [ ] **Phase 4: Persistence Hardening & BitLife UI Shell** - Game becomes shippable shape: multiple save slots survive updates, virtualized career history, full menu-driven UI, accessibility, low-end Android validated. (verification 2026-05-22: GAPS FOUND — 4/5 must-haves; 3 blockers incl PERS-01 multi-slot write-path isolation broken. See 04-VERIFICATION.md. NOT complete — gap closure required.)
+- [ ] **Phase 4: Persistence Hardening & BitLife UI Shell** - Game becomes shippable shape: multiple save slots survive updates, virtualized career history, full menu-driven UI, accessibility, low-end Android validated. (verification 2026-05-22: GAPS FOUND — 3 blockers. GAP CLOSURE COMPLETE 2026-05-22: 04-09 closed CR-01 (multi-slot write isolation) + CR-03 (checksum verify on read); 04-10 closed CR-02 (HistoryTimeline scroll-guard + load idempotency). All 10 plans complete — awaiting re-verification via /gsd:verify-work 04.)
 - [ ] **Phase 5: Spectator Drama — Live Match Engine** - Late-knockout matches transform from one-line results into 8–15 dramatized beats with persistent header, penalty shootout micro-mode, and pre/post-match agency hooks.
 - [ ] **Phase 6: Endgame, Coaching & Content Depth** - Career ends meaningfully: post-retirement life, lightweight coaching, final summary; life systems deepened via ≥800 authored events.
 - [ ] **Phase 7: Monetization, Platform Integration & Submission Readiness** - Build is store-ready: ads with correct consent order, premium upgrade, cloud save, observability, rename-pass verified zero real-name leakage, sensitive content audited, soft launch in 1–2 markets.
@@ -102,7 +102,7 @@ Spectator-only live matches (the project's highest design risk) get a dedicated 
   3. The entire UI is text + icons + menus (no avatars, no 2D/3D characters) and any common task (advance, view stats, view contract, settle a decision) is reachable in ≤3 menu taps from the hub.
   4. Player can enable large-text mode and complete a full session using screen-reader labels on every interactive element.
   5. The build runs smoothly (cold start ≤3s, ≥50fps menu/scroll, no major-event jank) on the agreed low-end Android validation device, verified weekly.
-**Plans:** 10 plans (9 executed; 1 gap-closure pending — 04-10/CR-02)
+**Plans:** 10/10 plans complete (8 original + 2 gap-closure: 04-09 CR-01/CR-03, 04-10 CR-02 — all 3 review/verification blockers closed; ready for re-verification)
   - [x] 04-01-PLAN.md (Wave 1) — Install the 6 UI deps + expo-font (bottom-tabs/flash-list/reanimated+worklets/gesture-handler/vector-icons), worklets babel plugin, fresh dev-client build (package-legitimacy checkpoint; autonomous:false)
   - [x] 04-02-PLAN.md (Wave 1) — Theme-through-context (dark+light, OS-follow), lucide→@expo/vector-icons migration (15 files), a11y ESLint gate
   - [x] 04-03-PLAN.md (Wave 1) — Persistence hardening: slot-keyed MmkvSaveStore + slotIndex + hydrateSlot, deleteCareer + life_beat table + flush, versioned golden-save corpus (PERS-01/02)
@@ -112,7 +112,7 @@ Spectator-only live matches (the project's highest design risk) get a dedicated 
   - [x] 04-07-PLAN.md (Wave 5, depends 04-06) — Equipo-Mundo (Liga/Copas/Selección) + forward-filling Palmarés + real-name-safety test (UI-01/PERS-02)
   - [x] 04-08-PLAN.md (Wave 6, depends 04-07) — Composite a11y labels + full screen-reader session + SC5 emulator-proxy perf (PARTIAL flag) (UI-02/UI-03)
   - [x] 04-09-PLAN.md (Wave 1, gap closure) — CR-01+CR-03: repoint the durable save writer to the active slot (setActiveSlot + new-career funnel slot assignment) so playing slot N no longer clobbers slot 0; verify the checksum on read in validateAndMigrate so value corruption engages the D-16 backup path (PERS-01) (completed 2026-05-22 — slotWriteIsolation A/B/C + checksumVerify D/E/F green; 516 tests)
-  - [ ] 04-10-PLAN.md (Wave 1, gap closure) — CR-02: guard HistoryTimeline scrollToIndex (try/catch + retain pendingJump for retry) and make loadGroupsUpTo race-safe (in-flight guard + season de-dupe, no duplicate keys) (UI-03/PERS-02)
+  - [x] 04-10-PLAN.md (Wave 1, gap closure) — CR-02: guard HistoryTimeline scrollToIndex (try/catch + retain pendingJump for retry) and make loadGroupsUpTo race-safe (in-flight guard + season de-dupe, no duplicate keys) (UI-03/PERS-02) (completed 2026-05-22 — scroll-guard + idempotency tests green; 518 tests; tsc 0, lint 0, sweep leak=0)
 **UI hint:** yes
 
 ### Phase 5: Spectator Drama — Live Match Engine
