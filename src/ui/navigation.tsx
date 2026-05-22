@@ -27,6 +27,8 @@ import { LifeEventModal } from './screens/life/LifeEventModal';
 import { View, StyleSheet } from 'react-native';
 import { AppTabBar } from './shell/AppTabBar';
 import { PersistentHeader } from './shell/PersistentHeader';
+import { InterruptLayer } from './shell/InterruptLayer';
+import { BackHandlerProvider } from './shell/BackHandler';
 
 /**
  * Phase-4 navigation (D-01/D-02). The flat 23-route stack is restructured into the
@@ -173,20 +175,27 @@ export function TabShell() {
 }
 
 /**
- * The shell root mounted once a committed player exists: the `PersistentHeader`
- * (CD-05) above the tab navigator. The header is a SIBLING of the tabs (not a nav
- * header) so it persists across tab switches and is suppressed during interrupts.
- * The global blocking `InterruptLayer` (D-08) + hardware-back rules (CD-01) are
- * layered in by `Shell` once built (Task 3).
+ * The shell root mounted once a committed player exists. Layering (CD-01/D-08):
+ *   - `BackHandlerProvider` wires the Android hardware-back rules + hosts the
+ *     confirm-exit modal for its whole subtree.
+ *   - `PersistentHeader` (CD-05) sits above the tab navigator as a SIBLING (not a
+ *     nav header) so it persists across tab switches; it suppresses itself during
+ *     an interrupt.
+ *   - `TabShell` is the 5-tab body.
+ *   - `InterruptLayer` (D-08) is the LAST sibling so it paints over any tab; while
+ *     mounted the BackHandler consumes hardware back (non-dismissable).
  */
 export function Shell() {
   return (
-    <View style={styles.shellRoot}>
-      <PersistentHeader />
-      <View style={styles.shellBody}>
-        <TabShell />
+    <BackHandlerProvider>
+      <View style={styles.shellRoot}>
+        <PersistentHeader />
+        <View style={styles.shellBody}>
+          <TabShell />
+        </View>
+        <InterruptLayer />
       </View>
-    </View>
+    </BackHandlerProvider>
   );
 }
 
