@@ -1,3 +1,4 @@
+import React from 'react';
 import { render, act, waitFor, fireEvent } from '@testing-library/react-native';
 import { I18nextProvider } from 'react-i18next';
 import { NavigationContainer } from '@react-navigation/native';
@@ -15,6 +16,63 @@ import type {
   ClosedSeasonLifeBeat,
 } from '@/persistence/historyStore';
 import type { MatchResultV1T } from '@/persistence/schema';
+
+/**
+ * 04-10 (CR-02 / UI-03 / PERS-02) — a controllable FlashList mock that lets the
+ * scroll-guard regression tests drive `scrollToIndex` (program it to throw once,
+ * simulating an unmeasured out-of-window index on low-end Android) and inspect the
+ * `data` prop the timeline feeds the list (to assert no duplicate React keys under
+ * concurrent loads). The mock renders EVERY row via `renderItem` (jsdom has no
+ * virtualization), preserving the text-based assertions the 04-06 tests rely on, and
+ * forwards a ref exposing `scrollToIndex` exactly like `FlashListRef`.
+ */
+const mockFlashListSpy: {
+  scrollToIndex: jest.Mock;
+  /** The most recent `data` prop the timeline passed to the list. */
+  lastData: Array<{ key: string }>;
+  /** The most recent `onEndReached` the timeline passed (drives a lazy page load). */
+  onEndReached?: () => void;
+} = {
+  scrollToIndex: jest.fn(),
+  lastData: [],
+  onEndReached: undefined,
+};
+
+jest.mock('@shopify/flash-list', () => {
+  const ReactLib = require('react');
+  const { View } = require('react-native');
+  const FlashList = ReactLib.forwardRef(
+    (
+      props: {
+        data?: Array<{ key: string }>;
+        renderItem?: (info: { item: unknown; index: number }) => React.ReactNode;
+        keyExtractor?: (item: { key: string }, index: number) => string;
+        onEndReached?: () => void;
+      },
+      ref: React.Ref<{ scrollToIndex: (opts: { index: number; animated?: boolean }) => void }>,
+    ) => {
+      const data = props.data ?? [];
+      mockFlashListSpy.lastData = data;
+      mockFlashListSpy.onEndReached = props.onEndReached;
+      ReactLib.useImperativeHandle(ref, () => ({
+        scrollToIndex: (opts: { index: number; animated?: boolean }) =>
+          mockFlashListSpy.scrollToIndex(opts),
+      }));
+      return ReactLib.createElement(
+        View,
+        null,
+        data.map((item, index) =>
+          ReactLib.createElement(
+            View,
+            { key: props.keyExtractor ? props.keyExtractor(item, index) : index },
+            props.renderItem ? props.renderItem({ item, index }) : null,
+          ),
+        ),
+      );
+    },
+  );
+  return { __esModule: true, FlashList };
+});
 
 /**
  * 04-06 (PERS-02 / UI-03) — the History timeline component test:
@@ -101,6 +159,10 @@ function provider(node: React.ReactNode) {
 
 beforeEach(() => {
   act(() => useCareerStore.setState({ rngSeed: CAREER_ID }));
+  mockFlashListSpy.scrollToIndex.mockReset();
+  mockFlashListSpy.scrollToIndex.mockImplementation(() => undefined);
+  mockFlashListSpy.lastData = [];
+  mockFlashListSpy.onEndReached = undefined;
 });
 
 afterEach(() => {
@@ -155,6 +217,114 @@ function historyStack() {
     </Stack.Navigator>
   );
 }
+
+describe('HistoryTimeline scroll-jump guard (CR-02, UI-03)', () => {
+  it('does not throw when scrollToIndex fails on an out-of-window jump, and retries on the next rows change', async () => {
+    const { store } = makeStore([1, 2, 3, 4, 5, 6]);
+    setHistoryStore(store);
+
+    // FlashList's scrollToIndex throws the FIRST time (an unmeasured/out-of-window
+    // index on low-end Android), then succeeds on every subsequent call.
+    let calls = 0;
+    mockFlashListSpy.scrollToIndex.mockImplementation(() => {
+      calls += 1;
+      if (calls === 1) throw new Error('scrollToIndex out of range');
+    });
+
+    const screen = render(provider(<HistoryTimeline />));
+
+    // Initial window (PAGE_SIZE = 3) loads seasons 6,5,4 newest-first.
+    await waitFor(() => {
+      expect(screen.getAllByText(i18n.t('ui:history.seasonLabel', { season: 6 })).length).toBeGreaterThanOrEqual(1);
+    });
+
+    // Jump to season 4 (its header is in the loaded window). The scroll effect fires
+    // and the FIRST scrollToIndex THROWS — this must NOT crash the render/effect.
+    const jumpChip = screen.getByLabelText(i18n.t('ui:history.jumpToA11y', { season: 4 }));
+    expect(() => {
+      fireEvent.press(jumpChip);
+    }).not.toThrow();
+
+    await waitFor(() => {
+      expect(mockFlashListSpy.scrollToIndex).toHaveBeenCalledTimes(1);
+    });
+
+    // The jump must be RETAINED after the throw and retried on the next rows change.
+    // Drive a lazy page load (loads seasons 3,2,1) to mutate `rows`; the effect must
+    // re-run and call scrollToIndex AGAIN, this time succeeding.
+    await act(async () => {
+      mockFlashListSpy.onEndReached?.();
+      await Promise.resolve();
+    });
+
+    await waitFor(() => {
+      expect(mockFlashListSpy.scrollToIndex.mock.calls.length).toBeGreaterThanOrEqual(2);
+    });
+  });
+});
+
+describe('HistoryTimeline load idempotency (CR-02, PERS-02)', () => {
+  it('produces no duplicate row keys when loadGroupsUpTo passes interleave', async () => {
+    // A history store whose readSeason resolves on a deferred queue so two
+    // loadGroupsUpTo passes (the initial-load effect racing a jump) can interleave
+    // and both observe the same stale loadedCount.
+    const seasons = [1, 2, 3, 4, 5];
+    const calls = { list: 0, read: 0, beats: 0 };
+    const pending: Array<() => void> = [];
+    const store: HistoryStore = {
+      appendClosedSeason: async () => undefined,
+      readSeason: (_c: string, season: number) => {
+        calls.read += 1;
+        return new Promise<ReadSeasonResult | null>((resolve) => {
+          pending.push(() => resolve(seasons.includes(season) ? seasonResult(season) : null));
+        });
+      },
+      listSeasons: async () => {
+        calls.list += 1;
+        return [...seasons].sort((a, b) => a - b);
+      },
+      appendLifeBeats: async () => undefined,
+      readLifeBeats: async (): Promise<ClosedSeasonLifeBeat[]> => {
+        calls.beats += 1;
+        return [];
+      },
+      deleteCareer: async () => undefined,
+    };
+    setHistoryStore(store);
+
+    const screen = render(provider(<HistoryTimeline />));
+
+    // Let the index resolve and both the initial-load effect and a programmatic jump
+    // kick off overlapping loadGroupsUpTo passes, then drain the deferred reads in an
+    // interleaved order so a stale loadedCount would double-append the same groups.
+    await waitFor(() => {
+      expect(calls.list).toBeGreaterThanOrEqual(1);
+    });
+
+    const jumpChip = await waitFor(() =>
+      screen.getByLabelText(i18n.t('ui:history.jumpToA11y', { season: 1 })),
+    );
+    await act(async () => {
+      fireEvent.press(jumpChip); // jumpToSeason(1) -> loadGroupsUpTo(5), racing the initial load
+      await Promise.resolve();
+    });
+
+    // Flush every deferred readSeason promise (in FIFO order) until the queue drains.
+    for (let guard = 0; guard < 100 && pending.length > 0; guard += 1) {
+      const next = pending.shift();
+      await act(async () => {
+        next?.();
+        await Promise.resolve();
+        await Promise.resolve();
+      });
+    }
+
+    // Every loaded season group must appear exactly once — no duplicate `h:`/`s:`/`r:`
+    // React keys from a double-append race.
+    const keys = mockFlashListSpy.lastData.map((d) => d.key);
+    expect(new Set(keys).size).toBe(keys.length);
+  });
+});
 
 describe('SeasonDrillDown (D-15, PERS-02)', () => {
   it('tapping a season opens the drill-down rendering one row per stored match', async () => {
