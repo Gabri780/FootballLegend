@@ -4,8 +4,33 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { i18n } from '@/i18n';
 import { ThemeProvider } from '@/ui/theme/ThemeContext';
 import { SlotPicker } from '@/ui/screens/slots/SlotPicker';
-import { writeSlotIndex, type SlotCardT, type SlotIndexT } from '@/persistence/slotIndex';
+import {
+  writeSlotIndex,
+  readSlotIndex,
+  type SlotCardT,
+  type SlotIndexT,
+} from '@/persistence/slotIndex';
 import { createMMKV } from 'react-native-mmkv';
+
+// MmkvSaveStore(slotId).clear() — spy on the per-slot save+backup purge (CD-03).
+const mockClear = jest.fn(async (_slotId: number) => undefined);
+jest.mock('@/persistence/mmkvSaveStore', () => ({
+  MmkvSaveStore: jest.fn().mockImplementation((slotId: number) => ({
+    slotId,
+    clear: () => mockClear(slotId),
+  })),
+}));
+import { MmkvSaveStore } from '@/persistence/mmkvSaveStore';
+
+// deleteCareerHistory(seed) — spy on the SQLite four-table purge (CD-03).
+const mockDeleteCareer = jest.fn(async (_seed: string) => undefined);
+jest.mock('@/stores/careerStore', () => {
+  const actual = jest.requireActual('@/stores/careerStore');
+  return {
+    ...actual,
+    deleteCareerHistory: (seed: string) => mockDeleteCareer(seed),
+  };
+});
 
 // hydrateSlot is the seam the picker calls on a slot tap — mock it so the test is
 // about the picker's wiring (the hydrate path is verified in the persistence tests).
@@ -57,6 +82,9 @@ function renderPicker(onNewCareer = jest.fn(), onSlotPicked = jest.fn()) {
 
 beforeEach(() => {
   mockHydrateSlot.mockClear();
+  mockClear.mockClear();
+  mockDeleteCareer.mockClear();
+  (MmkvSaveStore as unknown as jest.Mock).mockClear();
   // Reset the shared MMKV save instance so each test starts from a clean index.
   mmkv.clearAll();
   act(() => useCareerStore.getState().clearAll());
@@ -128,5 +156,49 @@ describe('SlotPicker boot entry (D-11/D-12, PERS-01)', () => {
     const { getByLabelText, onNewCareer } = renderPicker();
     fireEvent.press(getByLabelText(i18n.t('ui:slots.newCareer')));
     expect(onNewCareer).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('SlotPicker destructive slot-delete (CD-03, T-04-05-01/02)', () => {
+  it('confirming Delete career purges save+backup+history+index for that slot only', async () => {
+    seedIndex({
+      slots: {
+        0: card({ rawName: 'Keep Me', seed: 'seed-keep' }),
+        1: card({ rawName: 'Delete Me', seed: 'seed-del' }),
+      },
+      lastActive: 1,
+    });
+    const { getByLabelText, getByText } = renderPicker();
+
+    // Open the dedicated destructive confirm step (NOT a swipe).
+    fireEvent.press(getByLabelText(i18n.t('ui:slots.deleteA11y', { name: 'Delete Me' })));
+    // The confirm copy names the exact career (UI-SPEC interpolation).
+    expect(getByText(i18n.t('ui:slots.delete.heading'))).toBeTruthy();
+
+    await act(async () => {
+      fireEvent.press(getByText(i18n.t('ui:slots.delete.confirm')));
+    });
+
+    // Slot-scoped save+backup purge + career-id history purge.
+    await waitFor(() => expect(mockClear).toHaveBeenCalledWith(1));
+    expect(mockDeleteCareer).toHaveBeenCalledWith('seed-del');
+
+    // The deleted slot is gone from the index; the other slot is untouched.
+    const index = readSlotIndex();
+    expect(index.slots[1]).toBeUndefined();
+    expect(index.slots[0]?.rawName).toBe('Keep Me');
+    expect(index.lastActive).toBeNull();
+  });
+
+  it('"Keep it" cancels — no clear, no deleteCareer, the slot stays', async () => {
+    seedIndex({ slots: { 0: card({ rawName: 'Safe', seed: 'seed-safe' }) }, lastActive: 0 });
+    const { getByLabelText, getByText } = renderPicker();
+
+    fireEvent.press(getByLabelText(i18n.t('ui:slots.deleteA11y', { name: 'Safe' })));
+    fireEvent.press(getByText(i18n.t('ui:slots.delete.keep')));
+
+    expect(mockClear).not.toHaveBeenCalled();
+    expect(mockDeleteCareer).not.toHaveBeenCalled();
+    expect(readSlotIndex().slots[0]?.rawName).toBe('Safe');
   });
 });

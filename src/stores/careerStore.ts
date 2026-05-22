@@ -43,6 +43,11 @@ export function setActiveSlot(slotId: number): void {
   activeSlot = slotId;
 }
 
+/** The slot the live career currently occupies (the slot-manager delete target). */
+export function getActiveSlot(): number {
+  return activeSlot;
+}
+
 interface CurrentDate {
   season: number;
   week: number;

@@ -402,7 +402,8 @@
     "locale": "Language",
     "localeValue": "en-US",
     "version": "App version",
-    "resetSave": "Reset save"
+    "resetSave": "Reset save",
+    "deleteCareer": "Delete this career"
   },
   "confirm": {
     "startNewCareer": {
