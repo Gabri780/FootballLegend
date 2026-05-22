@@ -103,6 +103,7 @@
   "a11y": {
     "header": "{{competition}} {{round}}. {{home}} {{homeGoals}}, {{away}} {{awayGoals}}, minute {{minute}}. Your rating {{rating}} out of 10.",
     "beat": "Minute {{minute}}. {{copy}}",
-    "skip": "Skip to result"
+    "skip": "Skip to result",
+    "watchLive": "Watch this match live"
   }
 }
