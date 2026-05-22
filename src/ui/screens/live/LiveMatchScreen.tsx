@@ -1,0 +1,154 @@
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { AccessibilityInfo, StyleSheet, View } from 'react-native';
+import { useRoute, type RouteProp } from '@react-navigation/native';
+import { FlashList } from '@shopify/flash-list';
+import { Screen } from '@/ui/primitives/Screen';
+import { resetTo } from '@/platform/navigationRef';
+import { useTheme } from '@/ui/theme/ThemeContext';
+import { LiveHeader } from './LiveHeader';
+import { BeatRow } from './BeatRow';
+import { SkipControl } from './SkipControl';
+import type { LiveBeat, LiveTimeline } from '@/domain/match/liveBeat';
+
+/**
+ * 05-01 (CD-04 / D-06 / D-07 / UI-SPEC Surface 1) — the dedicated full-screen live
+ * route. Reads the STATIC timeline route param (built in watchLive from
+ * rng.liveMatch — render NEVER samples RNG). Composition: pinned LiveHeader (top) +
+ * a FlashList of BeatRow (auto-paced, newest at the bottom) + pinned SkipControl
+ * (bottom, always visible).
+ *
+ * Auto-pacing (D-06): a timer in the screen CONTROLLER (NOT per-frame render work)
+ * reveals beats one at a time — base dwell scaled by big/standard tier, and
+ * screen-reader-aware (Pitfall 3): when a screen reader is active, beats advance on
+ * a longer dwell so each announcement completes before the next plays. Skip jumps
+ * to the final-whistle beat + reveals all remaining (full recap deferred to 05-02).
+ * Both watch-to-end and Skip apply identical consequences (D-07) — here the
+ * outcome is already persisted by watchLive, so completion simply returns to the
+ * Carrera feed.
+ */
+
+type LiveMatchParams = { LiveMatch: { timeline: LiveTimeline } };
+
+/** Base auto-pace dwell per tier (D-06 — length-scaled, screen-reader-extended). */
+const DWELL_STANDARD_MS = 2200;
+const DWELL_BIG_MS = 3000;
+const DWELL_SCREEN_READER_BONUS_MS = 1500;
+
+function dwellFor(beat: LiveBeat, screenReader: boolean): number {
+  const base = beat.tier === 'big' ? DWELL_BIG_MS : DWELL_STANDARD_MS;
+  return base + (screenReader ? DWELL_SCREEN_READER_BONUS_MS : 0);
+}
+
+export function LiveMatchScreen() {
+  const route = useRoute<RouteProp<LiveMatchParams, 'LiveMatch'>>();
+  const timeline = route.params?.timeline;
+  const { colors } = useTheme();
+
+  // Stable reference so the auto-pace effects don't re-run every render (the
+  // timeline is a static route param — its beats never change after mount).
+  const beats = useMemo(() => timeline?.beats ?? [], [timeline]);
+  // The count of beats revealed so far (1 = only the first). The newest revealed
+  // beat is `revealed - 1`; only IT animates in.
+  const [revealed, setRevealed] = useState(1);
+  const [screenReader, setScreenReader] = useState(false);
+  const doneRef = useRef(false);
+
+  useEffect(() => {
+    let mounted = true;
+    AccessibilityInfo.isScreenReaderEnabled().then((on) => {
+      if (mounted) setScreenReader(on);
+    });
+    const sub = AccessibilityInfo.addEventListener('screenReaderChanged', (on) =>
+      setScreenReader(on),
+    );
+    return () => {
+      mounted = false;
+      sub.remove();
+    };
+  }, []);
+
+  // Auto-pace: schedule the next reveal after the current beat's dwell. The timer
+  // lives in the controller (a single setTimeout per step), never per-frame work.
+  useEffect(() => {
+    if (beats.length === 0) return;
+    if (revealed >= beats.length) return;
+    const current = beats[revealed - 1];
+    const ms = dwellFor(current, screenReader);
+    const id = setTimeout(() => setRevealed((r) => Math.min(beats.length, r + 1)), ms);
+    return () => clearTimeout(id);
+  }, [revealed, beats, screenReader]);
+
+  const finish = useCallback(() => {
+    if (doneRef.current) return;
+    doneRef.current = true;
+    // Consequences are already applied + persisted by watchLive; return to the feed.
+    resetTo('Hub');
+  }, []);
+
+  // When the last beat is revealed, allow a short settle then complete. (05-02
+  // upgrades this to the KeyMomentsRecap "Continue" surface.)
+  useEffect(() => {
+    if (beats.length === 0) {
+      // Defensive: a timeline with no beats should never block the player — the
+      // result is already resolved by the aggregate engine (UI-SPEC error path).
+      finish();
+      return;
+    }
+    if (revealed >= beats.length) {
+      const id = setTimeout(finish, dwellFor(beats[beats.length - 1], screenReader));
+      return () => clearTimeout(id);
+    }
+  }, [revealed, beats, screenReader, finish]);
+
+  // Skip (D-07): reveal all remaining beats at once (jumps to the final whistle),
+  // then complete. Consequences are identical to watching in full.
+  const onSkip = useCallback(() => {
+    if (beats.length > 0) setRevealed(beats.length);
+    finish();
+  }, [beats, finish]);
+
+  if (!timeline) {
+    // No timeline param — fall through to the feed (the outcome is already safe).
+    finish();
+    return <Screen>{null}</Screen>;
+  }
+
+  const visibleBeats = beats.slice(0, revealed);
+  // The current minute drives the header clock (the latest revealed beat's minute).
+  const minute = visibleBeats.length > 0 ? visibleBeats[visibleBeats.length - 1].minute : 0;
+  const newestId = visibleBeats.length > 0 ? visibleBeats[visibleBeats.length - 1].id : null;
+
+  return (
+    <View style={[styles.root, { backgroundColor: colors.bgInk }]}>
+      <LiveHeader
+        tie={timeline.tie}
+        competitionKey={timeline.competitionKey}
+        round={timeline.round}
+        minute={minute}
+        rating={timeline.line.rating}
+      />
+      <View style={styles.body}>
+        <FlashList
+          data={visibleBeats}
+          keyExtractor={(item) => item.id}
+          renderItem={({ item }) => <BeatRow beat={item} animateIn={item.id === newestId} />}
+          contentContainerStyle={styles.listContent}
+        />
+      </View>
+      <SkipControl onSkip={onSkip} />
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  root: {
+    flex: 1,
+  },
+  body: {
+    flex: 1,
+  },
+  listContent: {
+    paddingHorizontal: 16,
+    paddingBottom: 16,
+  },
+});

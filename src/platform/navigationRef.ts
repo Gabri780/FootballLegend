@@ -28,6 +28,9 @@ export type RootRouteName =
   | 'CallUp'
   | 'TournamentSummary'
   | 'SeasonGala'
+  // 05-01 (CD-04) — the dedicated full-screen live-match route (modal over the
+  // Carrera stack, gestures disabled). watchLive navigates here with the timeline.
+  | 'LiveMatch'
   // 03-05 (D-06) — the life-event interrupt modal (03-06 builds the screen; this
   // route name is the seam advanceMatchday's routeToHubOrLifeEvent navigates to).
   | 'LifeEvent'

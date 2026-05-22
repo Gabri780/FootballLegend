@@ -4,6 +4,8 @@ import { toLiveWorld, toPersistedWorld } from '@/stores/worldSerialization';
 import { evaluateCallup, formFromMinutes, runQualifiers, type IntlWindow } from '@/domain/career/callup';
 import { resolveTournament, FORMATS, type TournamentTeam } from '@/domain/competitions/tournament';
 import { resolveContinental } from '@/domain/competitions/continental';
+import { playerLiveTie } from '@/domain/competitions/liveTrigger';
+import { watchLive } from '@/stores/commands/watchLive';
 import { deriveClubOveralls } from '@/domain/world/clubStrength';
 import { leagueOfClub, SIX_LEAGUE_IDS } from '@/domain/world/leagues';
 import { loadLeague } from '@/content/leagueProvider';
@@ -188,7 +190,38 @@ export function acceptCallup(): void {
   useCareerStore.getState().setRngState(rng.snapshot());
   void persistCareerNow();
 
+  // 05-01 (D-01 / D-04 — auto-live late KO). The continental club cup resolved
+  // above at the SINGLE canonical site (Open Q2 RESOLVED — NOT in tickSeason). If
+  // the player's club reaches a qualifying continental KO (R16 onward, CAR-03) AND
+  // the player is fit to play (D-04 player-must-play gate), route the SAME resolved
+  // tie through the live presentation instead of the aggregate summary. The bracket
+  // stays batched and the aggregate outcome (continental.champion) is UNCHANGED —
+  // watchLive only ADDS texture from rng.liveMatch (zero base draws, SC5 holds).
+  const liveTie = playerLiveTie(continental, player.contract.clubId, 'continental');
+  if (liveTie && isPlayerFit()) {
+    watchLive(liveTie.tie, {
+      teamId: player.contract.clubId,
+      competitionKey: `continental.s${season}`,
+      round: liveTie.round,
+      kind: 'continental',
+    });
+    return; // Live route shown — skip the aggregate TournamentSummary.
+  }
+
   navigateTo('TournamentSummary', undefined);
+}
+
+/**
+ * 05-01 (D-04 player-must-play gate) — the player plays a continental club KO only
+ * if fit. Reuse the SAME injury-availability signal the league path uses
+ * (life.health.injury.recoveryMatchdaysRemaining): a player mid-recovery is NOT in
+ * their squad and would resolve in aggregate, so they get no live presentation
+ * (no protagonist → aggregate, the cut "spectator from the bench" idea). A null
+ * injury (or zero recovery) means fit.
+ */
+function isPlayerFit(): boolean {
+  const injury = useCareerStore.getState().life?.health.injury ?? null;
+  return (injury?.recoveryMatchdaysRemaining ?? 0) === 0;
 }
 
 /** Decline the call-up (D-20): clear the pending decision, persist, no run. */

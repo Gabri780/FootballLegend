@@ -75,6 +75,20 @@ export const PHASE3_SUBSTREAMS = [
 ] as const;
 export type Phase3SubStream = (typeof PHASE3_SUBSTREAMS)[number];
 
+/**
+ * The Phase-5 named sub-stream — the live-match texture surface (05-01). The live
+ * presentation layer (goal-minute distribution, non-goal beat synthesis, the
+ * synthesized continental/national player line, the penalty shootout) draws ONLY
+ * from this stream. Seeded BY NAME exactly like the Phase-2/Phase-3 streams
+ * (`hashSeed(`${numericSeed}:liveMatch`)`) so it consumes ZERO base-stream draws —
+ * `baseState` stays at 3 and every committed golden fixture remains byte-identical
+ * (RESEARCH Pitfall 1, the #1 determinism trap). The aggregate scoreline is
+ * computed FIRST from rng.cont/rng.intl; the live layer only adds texture, so it
+ * can never perturb the SC5-pinned match outcomes.
+ */
+export const PHASE5_SUBSTREAMS = ['liveMatch'] as const;
+export type Phase5SubStream = (typeof PHASE5_SUBSTREAMS)[number];
+
 export interface RngSnapshot {
   seed: number;
   baseState: number;
@@ -114,6 +128,11 @@ export class Rng {
   sponsor: Prando;
   mental: Prando;
 
+  // Phase-5 named sub-stream — the live-match texture surface (05-01). Derived BY
+  // NAME from the numeric seed (NOT from base draws), so it consumes zero base
+  // draws and leaves baseState at 3. See PHASE5_SUBSTREAMS above + Pitfall 1.
+  liveMatch: Prando;
+
   constructor(seed: string | number) {
     this.numericSeed = hashSeed(seed);
     this.base = new Prando(this.numericSeed);
@@ -148,6 +167,11 @@ export class Rng {
     this.investment = new Prando(hashSeed(`${this.numericSeed}:investment`));
     this.sponsor = new Prando(hashSeed(`${this.numericSeed}:sponsor`));
     this.mental = new Prando(hashSeed(`${this.numericSeed}:mental`));
+
+    // Phase-5 sub-stream: name-derived, consuming NO base draws. Independent of
+    // every Phase-1/Phase-2/Phase-3 stream; baseState stays at exactly 3 (Pitfall
+    // 1 — the live texture layer can never perturb the SC5-pinned match outcomes).
+    this.liveMatch = new Prando(hashSeed(`${this.numericSeed}:liveMatch`));
   }
 
   /** Draw one value from the base stream and advance the resume cursor. */
@@ -211,4 +235,6 @@ export type RngBundle = Pick<
   | 'investment'
   | 'sponsor'
   | 'mental'
+  // Phase-5 live-match texture sub-stream (05-01).
+  | 'liveMatch'
 >;

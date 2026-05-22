@@ -4,10 +4,11 @@ import common from '@/i18n/locales/en/common.json';
 import ui from '@/i18n/locales/en/ui.json';
 import events from '@/i18n/locales/en/events.json';
 import flavor from '@/i18n/locales/en/flavor.json';
+import live from '@/i18n/locales/en/live.json';
 
 const SRC_ROOT = path.resolve(__dirname, '..', '..', 'src');
 
-const resources: Record<string, unknown> = { common, ui, events, flavor };
+const resources: Record<string, unknown> = { common, ui, events, flavor, live };
 
 /** Recursively collect all .ts/.tsx files under src/. */
 function walk(dir: string): string[] {
@@ -40,8 +41,8 @@ const T_CALL = /\bt\(\s*['"]([a-zA-Z]+):([a-zA-Z0-9_.]+)['"]/g;
 describe('i18n missing-key audit — INFRA-03', () => {
   const files = fs.existsSync(SRC_ROOT) ? walk(SRC_ROOT) : [];
 
-  it('has the four namespaces loaded', () => {
-    expect(Object.keys(resources).sort()).toEqual(['common', 'events', 'flavor', 'ui']);
+  it('has the five namespaces loaded', () => {
+    expect(Object.keys(resources).sort()).toEqual(['common', 'events', 'flavor', 'live', 'ui']);
   });
 
   it('every t("ns:key") reference in src resolves to a string in its namespace', () => {
