@@ -351,7 +351,7 @@ this.liveMatch = new Prando(hashSeed(`${this.numericSeed}:liveMatch`)); // ZERO 
 
 **These are the decisions that need user/planner confirmation before becoming locked.** A1, A2, A3 in particular are design choices within Claude's discretion (CD-01/CD-03) that the planner should pin precisely.
 
-## Open Questions
+## Open Questions (RESOLVED)
 
 1. **Persist the live timeline, or treat it as ephemeral?**
    - What we know: the aggregate engine already resolved the outcome, so the result is never lost. The synthesized `PlayerLineV1` MUST be persisted (it's the history record).
