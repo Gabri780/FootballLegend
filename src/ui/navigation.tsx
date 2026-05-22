@@ -25,6 +25,7 @@ import { MoneyView } from './screens/life/MoneyView';
 import { ImageView } from './screens/life/ImageView';
 import { HealthView } from './screens/life/HealthView';
 import { LifeEventModal } from './screens/life/LifeEventModal';
+import { HistoryTimeline } from './screens/history/HistoryTimeline';
 import { View, StyleSheet } from 'react-native';
 import { AppTabBar } from './shell/AppTabBar';
 import { PersistentHeader } from './shell/PersistentHeader';
@@ -142,13 +143,14 @@ function MundoStack() {
 }
 
 /**
- * HistorialStack (D-14) — the unified career-history timeline lands in 04-06; the
- * tab roots on the hub for now so the 5-tab shell is complete and navigable.
+ * HistorialStack (D-14/D-15/D-16) — the unified career-history timeline (04-06):
+ * the reverse-chronological season-grouped `HistoryTimeline` is the tab home; a
+ * season tap opens the per-season match-by-match `SeasonDrillDown`.
  */
 function HistorialStack() {
   return (
     <HistorialNav.Navigator screenOptions={stackOptions}>
-      <HistorialNav.Screen name="History" component={HubScreen} />
+      <HistorialNav.Screen name="History" component={HistoryTimeline} />
     </HistorialNav.Navigator>
   );
 }

@@ -17,7 +17,12 @@ import type {
   LifeStateV3T,
 } from '@/persistence/schema';
 import type { EndOfSeasonDeltaResult } from '@/domain/progression/endOfSeasonDelta';
-import type { HistoryStore, ClosedSeasonRecord } from '@/persistence/historyStore';
+import type {
+  HistoryStore,
+  ClosedSeasonRecord,
+  ReadSeasonResult,
+  ClosedSeasonLifeBeat,
+} from '@/persistence/historyStore';
 import { readSlotIndex, writeSlotIndex, type SlotCardT } from '@/persistence/slotIndex';
 import { seedLifeState } from '@/domain/life/createLife';
 import type { EffectT } from '@/domain/events/dsl';
@@ -545,6 +550,39 @@ export async function flushClosedSeasonToHistory(closedSeason: number): Promise<
 export async function deleteCareerHistory(careerId: string): Promise<void> {
   const store = await getHistoryStore();
   await store.deleteCareer(careerId);
+}
+
+/**
+ * 04-06 (PERS-02 / D-14/D-16) — read-side history seams for the History timeline.
+ * Routed through the SAME lazily-loaded `getHistoryStore()` seam as the season-close
+ * flush + slot-delete so the UI (HistoryTimeline) never imports the native
+ * `SqliteHistoryStore` directly (keeping `expo-sqlite` out of the history-screen
+ * module graph), and tests inject an in-memory store via `setHistoryStore`.
+ *
+ * `readCareerSeasons` is the cheap INDEX read (drives the jump-by-season affordance
+ * + lazy group loading); `readCareerSeason`/`readCareerLifeBeats` are the per-season
+ * group reads the timeline issues ONLY for season groups near the viewport — never
+ * the whole career into one array (Pitfall 5 / T-04-06-01).
+ */
+export async function readCareerSeasons(careerId: string): Promise<number[]> {
+  const store = await getHistoryStore();
+  return store.listSeasons(careerId);
+}
+
+export async function readCareerSeason(
+  careerId: string,
+  season: number,
+): Promise<ReadSeasonResult | null> {
+  const store = await getHistoryStore();
+  return store.readSeason(careerId, season);
+}
+
+export async function readCareerLifeBeats(
+  careerId: string,
+  season: number,
+): Promise<ClosedSeasonLifeBeat[]> {
+  const store = await getHistoryStore();
+  return store.readLifeBeats(careerId, season);
 }
 
 export const useCareerStore = create<CareerState>()(

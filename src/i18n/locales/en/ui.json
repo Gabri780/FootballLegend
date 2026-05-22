@@ -445,6 +445,34 @@
       "keep": "Keep it"
     }
   },
+  "history": {
+    "seasonLabel": "Season {{season}}",
+    "jumpA11y": "Jump to a season",
+    "jumpToA11y": "Jump to season {{season}}",
+    "viewMatches": "View all matches",
+    "viewMatchesA11y": "View all matches from season {{season}}",
+    "summary": {
+      "title": "Season {{season}}",
+      "apps": "Apps",
+      "goals": "Goals",
+      "assists": "Assists",
+      "rating": "Rating"
+    },
+    "category": {
+      "match": "Match",
+      "transfer": "Transfer",
+      "life": "Life"
+    },
+    "drilldown": {
+      "title": "Season {{season}} matches",
+      "empty": "No matches recorded for this season.",
+      "matchLine": "{{min}}′ · {{g}}G {{a}}A · {{rat}}"
+    },
+    "empty": {
+      "heading": "Nothing to look back on yet",
+      "body": "Play a few matches and your career history will fill in here."
+    }
+  },
   "shell": {
     "tab": {
       "career": {
