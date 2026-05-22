@@ -11,6 +11,14 @@ import { subStatsZodObject } from '../domain/attributes/schema';
 // Phase 3 (03-01) bumps this 2 -> 3: the four life systems (relationships, money,
 // image, health) add a net-new top-level `life` payload key (LifeStateV3). The
 // v2->v3 migration stamps a complete empty life block (see migration 003_life_v3).
+//
+// 04-03 GOLDEN-CORPUS MAINTENANCE RULE (CD-02 / PERS-01 SC1 — MANDATORY):
+// Every bump of CURRENT_SCHEMA_VERSION MUST, before merge, add a frozen OLD-version
+// envelope fixture at `src/persistence/migrations/__fixtures__/v{N}-save.json` for
+// the version being superseded. `tests/persistence/crossVersionGolden.test.ts`
+// feeds the whole corpus through the live `hydrate()` on every PR and asserts
+// coverage of every version 1..CURRENT — so a forgotten fixture FAILS CI rather
+// than silently letting an old save become unloadable after the bump.
 export const CURRENT_SCHEMA_VERSION = 3;
 
 // Security V5 (RESEARCH.md L1434) — applied to user-typed player names at the
