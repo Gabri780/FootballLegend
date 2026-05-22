@@ -1,6 +1,7 @@
 import { StyleSheet, View } from 'react-native';
 import { Text } from './Text';
-import { colors, spacing } from '@/ui/theme/tokens';
+import { spacing } from '@/ui/theme/tokens';
+import { useTheme } from '@/ui/theme/ThemeContext';
 
 interface PillProps {
   /** Already-resolved string — caller does t() (no raw literals reach here). */
@@ -14,10 +15,11 @@ interface PillProps {
  * specialty sub-stat boost previews. Elevated surface chip with a label-variant
  * Text child.
  */
-export function Pill({ label, color = colors.textMuted }: PillProps) {
+export function Pill({ label, color }: PillProps) {
+  const { colors } = useTheme();
   return (
-    <View style={styles.pill}>
-      <Text variant="label" style={{ color }}>
+    <View style={[styles.pill, { backgroundColor: colors.surfaceElevated }]}>
+      <Text variant="label" style={{ color: color ?? colors.textMuted }}>
         {label}
       </Text>
     </View>
@@ -26,7 +28,6 @@ export function Pill({ label, color = colors.textMuted }: PillProps) {
 
 const styles = StyleSheet.create({
   pill: {
-    backgroundColor: colors.surfaceElevated,
     paddingHorizontal: spacing.sm,
     paddingVertical: spacing.xs,
     borderRadius: 12,

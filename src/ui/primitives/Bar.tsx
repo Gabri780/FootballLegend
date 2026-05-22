@@ -1,6 +1,7 @@
 import { StyleSheet, View } from 'react-native';
 import { Text } from './Text';
-import { colors, spacing } from '@/ui/theme/tokens';
+import { spacing, type ColorTheme } from '@/ui/theme/tokens';
+import { useTheme } from '@/ui/theme/ThemeContext';
 
 interface BarProps {
   value: number;
@@ -16,8 +17,9 @@ interface BarProps {
  * Used by the Confirm screen's FIFA-card face preview.
  */
 export function Bar({ value, max = 99, label }: BarProps) {
+  const { colors } = useTheme();
   const ratio = Math.max(0, Math.min(1, value / max));
-  const fillColor = colorForValue(value);
+  const fillColor = colorForValue(value, colors);
   return (
     <View style={styles.container}>
       <View style={styles.labelRow}>
@@ -28,15 +30,15 @@ export function Bar({ value, max = 99, label }: BarProps) {
           {String(value)}
         </Text>
       </View>
-      <View style={styles.track}>
+      <View style={[styles.track, { backgroundColor: colors.surfaceElevated }]}>
         <View style={[styles.fill, { width: `${ratio * 100}%`, backgroundColor: fillColor }]} />
       </View>
     </View>
   );
 }
 
-/** Map a 1-99 attribute value to its UI-SPEC band color. */
-function colorForValue(value: number): string {
+/** Map a 1-99 attribute value to its UI-SPEC band color (theme-aware). */
+function colorForValue(value: number, colors: ColorTheme): string {
   if (value >= 80) return colors.bar.legend;
   if (value >= 70) return colors.bar.high;
   if (value >= 60) return colors.bar.mid;
@@ -56,7 +58,6 @@ const styles = StyleSheet.create({
   track: {
     height: 6,
     borderRadius: 3,
-    backgroundColor: colors.surfaceElevated,
     overflow: 'hidden',
   },
   fill: {

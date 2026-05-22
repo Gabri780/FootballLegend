@@ -1,7 +1,8 @@
 import type { ReactNode } from 'react';
 import type { LucideIcon } from 'lucide-react-native';
 import { Pressable, StyleSheet, View } from 'react-native';
-import { colors, spacing } from '@/ui/theme/tokens';
+import { spacing } from '@/ui/theme/tokens';
+import { useTheme } from '@/ui/theme/ThemeContext';
 
 interface ListRowProps {
   children: ReactNode;
@@ -24,18 +25,24 @@ export function ListRow({
   onPress,
   selected = false,
   icon: Icon,
-  iconColor = colors.textMuted,
+  iconColor,
   accessibilityLabel,
 }: ListRowProps) {
+  const { colors } = useTheme();
+  const resolvedIconColor = iconColor ?? colors.textMuted;
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel}
       accessibilityState={{ selected }}
       onPress={onPress}
-      style={[styles.row, selected ? styles.selected : null]}
+      style={[
+        styles.row,
+        { borderBottomColor: colors.surface },
+        selected ? { borderLeftColor: colors.accent, backgroundColor: colors.surfaceElevated } : null,
+      ]}
     >
-      {Icon ? <Icon size={20} strokeWidth={1.75} color={iconColor} /> : null}
+      {Icon ? <Icon size={20} strokeWidth={1.75} color={resolvedIconColor} /> : null}
       <View style={styles.content}>{children}</View>
     </Pressable>
   );
@@ -48,13 +55,8 @@ const styles = StyleSheet.create({
     height: 48,
     paddingHorizontal: spacing.md,
     borderBottomWidth: 1,
-    borderBottomColor: colors.surface,
     borderLeftWidth: 4,
     borderLeftColor: 'transparent',
-  },
-  selected: {
-    borderLeftColor: colors.accent,
-    backgroundColor: colors.surfaceElevated,
   },
   content: {
     flex: 1,

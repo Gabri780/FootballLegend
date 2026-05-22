@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { StyleSheet, View, type ViewStyle } from 'react-native';
-import { colors, spacing } from '@/ui/theme/tokens';
+import { spacing } from '@/ui/theme/tokens';
+import { useTheme } from '@/ui/theme/ThemeContext';
 
 interface CardProps {
   children: ReactNode;
@@ -17,12 +18,13 @@ interface CardProps {
  * never renders raw text (callers compose Text inside).
  */
 export function Card({ children, elevated = false, accent = false, style }: CardProps) {
+  const { colors } = useTheme();
   return (
     <View
       style={[
         styles.base,
-        elevated ? styles.elevated : null,
-        accent ? styles.accent : null,
+        { backgroundColor: elevated ? colors.surfaceElevated : colors.surface },
+        accent ? { borderLeftWidth: 1, borderLeftColor: colors.accent } : null,
         style,
       ]}
     >
@@ -33,15 +35,7 @@ export function Card({ children, elevated = false, accent = false, style }: Card
 
 const styles = StyleSheet.create({
   base: {
-    backgroundColor: colors.surface,
     borderRadius: 12,
     padding: spacing.md,
-  },
-  elevated: {
-    backgroundColor: colors.surfaceElevated,
-  },
-  accent: {
-    borderLeftWidth: 1,
-    borderLeftColor: colors.accent,
   },
 });

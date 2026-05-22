@@ -1,6 +1,7 @@
 import type { LucideIcon } from 'lucide-react-native';
 import { Pressable, StyleSheet } from 'react-native';
-import { colors, TOUCH_TARGET_MIN } from '@/ui/theme/tokens';
+import { TOUCH_TARGET_MIN } from '@/ui/theme/tokens';
+import { useTheme } from '@/ui/theme/ThemeContext';
 
 type IconButtonVariant = 'neutral' | 'accent';
 type IconSize = 20 | 24 | 32;
@@ -28,6 +29,7 @@ export function IconButton({
   size = 24,
   disabled = false,
 }: IconButtonProps) {
+  const { colors } = useTheme();
   const color = variant === 'accent' ? colors.accent : colors.textPrimary;
   return (
     <Pressable

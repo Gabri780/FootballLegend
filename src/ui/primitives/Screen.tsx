@@ -1,7 +1,8 @@
 import type { ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { colors, spacing } from '@/ui/theme/tokens';
+import { spacing } from '@/ui/theme/tokens';
+import { useTheme } from '@/ui/theme/ThemeContext';
 
 interface ScreenProps {
   children: ReactNode;
@@ -13,8 +14,9 @@ interface ScreenProps {
  * padding per UI-SPEC L49); dark ink background; md horizontal + xl top padding.
  */
 export function Screen({ children }: ScreenProps) {
+  const { colors } = useTheme();
   return (
-    <SafeAreaView style={styles.safe}>
+    <SafeAreaView style={[styles.safe, { backgroundColor: colors.bgInk }]}>
       <View style={styles.inner}>{children}</View>
     </SafeAreaView>
   );
@@ -23,7 +25,6 @@ export function Screen({ children }: ScreenProps) {
 const styles = StyleSheet.create({
   safe: {
     flex: 1,
-    backgroundColor: colors.bgInk,
   },
   inner: {
     flex: 1,

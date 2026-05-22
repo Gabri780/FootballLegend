@@ -1,5 +1,6 @@
 import { Pressable, StyleSheet, Text, type ViewStyle } from 'react-native';
-import { colors, spacing, typography, TOUCH_TARGET_MIN } from '@/ui/theme/tokens';
+import { spacing, typography, TOUCH_TARGET_MIN, type ColorTheme } from '@/ui/theme/tokens';
+import { useTheme } from '@/ui/theme/ThemeContext';
 
 type ButtonVariant = 'accent' | 'outline' | 'destructive-outline' | 'neutral';
 
@@ -16,7 +17,8 @@ interface ButtonProps {
  * primary CTA per screen). Minimum 44pt touch target (UI-SPEC L48).
  */
 export function Button({ label, onPress, variant = 'accent', disabled = false }: ButtonProps) {
-  const { container, text } = variantStyles[variant];
+  const { colors } = useTheme();
+  const { container, text } = variantStylesFor(colors)[variant];
   return (
     <Pressable
       accessibilityRole="button"
@@ -51,21 +53,25 @@ const styles = StyleSheet.create({
   },
 });
 
-const variantStyles: Record<ButtonVariant, { container: ViewStyle; text: { color: string } }> = {
-  accent: {
-    container: { backgroundColor: colors.accent },
-    text: { color: colors.textPrimary },
-  },
-  outline: {
-    container: { backgroundColor: 'transparent', borderWidth: 1, borderColor: colors.textPrimary },
-    text: { color: colors.textPrimary },
-  },
-  'destructive-outline': {
-    container: { backgroundColor: 'transparent', borderWidth: 1, borderColor: colors.destructive },
-    text: { color: colors.destructive },
-  },
-  neutral: {
-    container: { backgroundColor: colors.surface },
-    text: { color: colors.textPrimary },
-  },
-};
+function variantStylesFor(
+  colors: ColorTheme,
+): Record<ButtonVariant, { container: ViewStyle; text: { color: string } }> {
+  return {
+    accent: {
+      container: { backgroundColor: colors.accent },
+      text: { color: colors.textPrimary },
+    },
+    outline: {
+      container: { backgroundColor: 'transparent', borderWidth: 1, borderColor: colors.textPrimary },
+      text: { color: colors.textPrimary },
+    },
+    'destructive-outline': {
+      container: { backgroundColor: 'transparent', borderWidth: 1, borderColor: colors.destructive },
+      text: { color: colors.destructive },
+    },
+    neutral: {
+      container: { backgroundColor: colors.surface },
+      text: { color: colors.textPrimary },
+    },
+  };
+}

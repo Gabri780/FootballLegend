@@ -1,5 +1,6 @@
 import { Text as RNText, type TextProps as RNTextProps } from 'react-native';
-import { colors, typography } from '@/ui/theme/tokens';
+import { typography } from '@/ui/theme/tokens';
+import { useTheme } from '@/ui/theme/ThemeContext';
 
 type Variant = 'body' | 'label' | 'heading' | 'display';
 type ColorKey = 'textPrimary' | 'textMuted' | 'accent' | 'destructive';
@@ -23,6 +24,7 @@ export function Text({
   style,
   ...rest
 }: TextProps) {
+  const { colors } = useTheme();
   const spec = typography[variant];
   const forceTabular = tabular || 'fontVariant' in spec;
   return (

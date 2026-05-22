@@ -5,6 +5,7 @@ import { NavigationContainer } from '@react-navigation/native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { I18nextProvider } from 'react-i18next';
 import { i18n } from './src/i18n';
+import { ThemeProvider } from './src/ui/theme/ThemeContext';
 import { hydrateFromSave } from './src/persistence/hydrate';
 import { flushCareerSave } from './src/persistence/careerSaveWriter';
 import { useCareerStore, mmkvZustandStorage } from './src/stores/careerStore';
@@ -55,10 +56,12 @@ export default function App() {
   if (hydration === 'failed') {
     return (
       <I18nextProvider i18n={i18n}>
-        <SafeAreaProvider>
-          <StatusBar style="light" />
-          <SaveUnreadableScreen onRecovered={() => setHydration('ok')} />
-        </SafeAreaProvider>
+        <ThemeProvider>
+          <SafeAreaProvider>
+            <StatusBar style="light" />
+            <SaveUnreadableScreen onRecovered={() => setHydration('ok')} />
+          </SafeAreaProvider>
+        </ThemeProvider>
       </I18nextProvider>
     );
   }
@@ -83,12 +86,14 @@ export default function App() {
 
   return (
     <I18nextProvider i18n={i18n}>
-      <SafeAreaProvider>
-        <StatusBar style="light" />
-        <NavigationContainer ref={navigationRef}>
-          <Stack initialRouteName={initialRoute} />
-        </NavigationContainer>
-      </SafeAreaProvider>
+      <ThemeProvider>
+        <SafeAreaProvider>
+          <StatusBar style="light" />
+          <NavigationContainer ref={navigationRef}>
+            <Stack initialRouteName={initialRoute} />
+          </NavigationContainer>
+        </SafeAreaProvider>
+      </ThemeProvider>
     </I18nextProvider>
   );
 }
