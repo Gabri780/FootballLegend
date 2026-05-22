@@ -3,13 +3,13 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: executing
-last_updated: "2026-05-22T08:26:19.475Z"
+last_updated: "2026-05-22T08:42:10.308Z"
 progress:
   total_phases: 7
   completed_phases: 3
   total_plans: 30
-  completed_plans: 26
-  percent: 45
+  completed_plans: 27
+  percent: 43
 ---
 
 # STATE: FootballLegend
@@ -28,13 +28,13 @@ progress:
 ## Current Position
 
 Phase: 04 (persistence-hardening-bitlife-ui-shell) — EXECUTING
-Plan: 3 of 8 (04-01 + 04-02 complete; Wave 1)
+Plan: 4 of 8 (04-01 + 04-02 + 04-03 complete; Wave 1 done)
 
 - **Milestone:** v1
 - **Phase:** 4
-- **Plan:** 04-02 complete — next is 04-03
+- **Plan:** 04-03 complete — next is 04-04 (Wave 2)
 - **Status:** Executing Phase 04
-- **Progress:** [██░░░░░░░░] 2/8 Phase-4 plans complete; 442 tests green (+3 themeContext, +3 a11yLintGate vs 04-01's 434, +icon mock), tsc 0, lint 0. Primitives are now theme-aware (dark+light via useTheme, OS-following + MMKV override), the project ships ONE icon library (@expo/vector-icons via the Glyph primitive; lucide removed), and an a11y ESLint gate fails on unlabeled interactive controls (CD-04, teeth proven)
+- **Progress:** [███░░░░░░░] 3/8 Phase-4 plans complete; 460 tests green (+18 vs 04-02's 442: slotIsolation/slotDelete/lifeBeatFlush/crossVersionGolden), tsc 0, lint 0, sweep leak=0. Persistence is now slot-hardened: MmkvSaveStore(slotId) isolates each career's save+backup (clear() slot-scoped), slotIndex.ts is the Zod-validated picker directory (fail-safe to empty), hydrateSlot(n) wires each slot through the verbatim D-16 path, a legacy save.active is adopted into slot 0 (A3), HistoryStore.deleteCareer purges all 4 tables for one career_id, a life_beat SQLite table fed by a season-close flush gives unlimited scroll-back (PERS-02), and a frozen v1/v2/v3 golden corpus + cross-version hydrate test proves PERS-01 SC1 on every PR. The SaveStore interface stayed byte-unchanged (Phase-7 CloudSyncSaveStore decorator preserved); the only port addition is the sanctioned deleteCareer + the two life-beat append/read methods.
 
 ### Current Goal
 
@@ -63,6 +63,7 @@ Player can create a footballer and play one season-by-season career to completio
 | 01-03b | ~50 min | 1 of 2 (Task 2 deferred) | 21 created + 6 modified | 73 passing | tsc 0, eslint 0 — CAR-01 funnel: 5 screens + Card/ListRow/Pill/Bar + createCareer commits Player→HubStub + RawPlayerName validation; +16 funnel tests. Task 2 on-device SC1 playtest DEFERRED (EAS build + device) |
 | 01-04b | ~70 min | 1 of 2 (Task 2 deferred) | 14 created + 9 modified | 81 passing | tsc 0, eslint 0 — CAR-02 + WORLD-02: real Hub replaces HubStub + 7 career screens + worldStore + advanceMatchday (Rng fromSnapshot/setRngState resume) + renewContract + 54-line flavor corpus; fullSeason (306 fixtures) + relaunchRoundTrip (SC3) integration tests; flavorKey from rng.flavor out of render path (SC5-safe). Save 413KB/season. Task 2 on-device season playtest DEFERRED (EAS build + device) |
 | 01-05 | ~55 min | 2 | 6 created + 3 modified | 86 passing | tsc 0, eslint 0 — INFRA-02 + INFRA-06 (harness half): pure-Node balance harness (tools/balance-sim) + 3 CD-05 smoke invariants; harness:smoke real (was Plan-02 stub) + harness:long (30y, ~0.86s); SC5 career.golden.test.ts + frozen fixture (sha256 7a2b78…16ff) + saveRoundTripDeterminism (SC3∩SC5). 2 deviations (Rule 1 clubId stamp; Rule 3 eslint.config.js guard). 30y winners FEY21/PSV7/AJX2 |
+| 04-03 | ~11 min | 3 (all TDD) | 8 created + 7 modified | 460 passing (+18) | tsc 0, lint 0, sweep leak=0 — PERS-01 + PERS-02. Slot-keyed MmkvSaveStore(slotId) + slotIndex.ts (Zod fail-safe) + hydrateSlot(n) + A3 legacy-save adoption into slot 0; deleteCareer (parameterized 4-table purge) + life_beat table + season-close flush (seasonLifeBeats buffer); frozen v1/v2/v3 golden corpus + crossVersionGolden test + coverage-of-all-versions CI gate. SaveStore interface byte-unchanged. 3 deviations (2 Rule-3 caller/mock fixups; 1 Rule-2 port-method clarification) |
 
 ## Accumulated Context
 
@@ -115,6 +116,15 @@ Player can create a footballer and play one season-by-season career to completio
 6. **`Rng.snapshot()` returns `baseState:3` constantly** — ticks consume only the named sub-streams (match/world/flavor), never the base. advanceMatchday reconstructs a fresh Rng via fromSnapshot each tick, so per-tick determinism holds and matchHistory resumes byte-identically (proven by saveRoundTripDeterminism).
 7. **Did NOT change match constants** — Phase 1 deliberately does NOT assert point totals (that is INFRA-05/Phase 2). The 01-04b bottom=19 single-seed observation is surfaced in the harness CSV for human review, not enforced; no invariant widened to mask it.
 8. **~~NEW deferred (Phase-2 PERS): two unconnected save paths~~ — RESOLVED 2026-05-20 by INFRA-01 gap-closure (see below).** Previously: the live app wrote only via careerStore Zustand `persist`; `hydrateFromSave` validated a SaveEnvelope nothing in `src/` wrote. Now wired end-to-end.
+
+### Decisions Locked During Execution (04-03, 2026-05-22)
+
+1. **`defaultSaveStore = new MmkvSaveStore(0)`** — slot selection is a constructor param (CALLER concern), so the `SaveStore` interface stays byte-unchanged (Phase-7 `CloudSyncSaveStore` decorator preserved). Slot 0 is the default/active slot, so all pre-04-03 callers (App.tsx boot, save-unreadable wipe, careerSaveWriter, 5 existing test files updated to `new MmkvSaveStore(0)`) keep working unchanged; the picker uses the explicit `hydrateSlot(n)` factory.
+2. **A3 = adopt, not orphan** — a pre-04-03 legacy static `save.active` blob is moved under the slot-0 keys (`save.slot0.active`/`.backup`) and indexed on the FIRST `readSlotIndex()`; one-time, never re-runs once the index exists. Keys are `save.slot{N}.active`/`save.slot{N}.backup` on the ONE `football-legend-save` MMKV instance (isolation by key prefix; `clear()` slot-scoped).
+3. **Life beats persist via a runtime `seasonLifeBeats` buffer** filled as beats fire in `lifeBeat.ts` (every surfaced major+minor event, beat ordinal = pre-increment `life.beatIndex`), flushed to the `life_beat` SQLite table + cleared at season close in `flushClosedSeasonToHistory` — runtime-only, OFF the SaveEnvelope, mirroring the matchHistory offload (D-36). `life_beat(career_id, season, beat, payload_json)` mirrors `player_match`; reads pass a `LifeBeatSchema.parse` gate that fails CLOSED.
+4. **Port gains three additive methods, not one** (plan acceptance said "exactly one") — `deleteCareer` is the single sanctioned career-lifecycle method; `appendLifeBeats`/`readLifeBeats` are the natural append-only extension the action mandated for the life_beat flush+read. NO slot/cloud orchestration leaked into the port. `deleteCareer` runs parameterized DELETEs across all 4 tables in one `withTransactionAsync` (T-04-03-03); `sqliteHistoryStore.ts` stays the ONLY file importing `expo-sqlite`.
+5. **v3 golden corpus fixture frozen by hand** from the v2 shape + the migration's empty life block, with advanced-career values (season 3, week 12, beatIndex 9, wage 25k). The `crossVersionGolden` test feeds v1/v2/v3 through the LIVE `hydrate()` (asserts `{fresh:false}`) and a coverage gate fails CI if any version 1..CURRENT lacks a fixture; the maintenance rule is documented beside `CURRENT_SCHEMA_VERSION`.
+6. **HANDOFF (04-04/04-05):** writing the slot index from the LIVE career slice (on `persistCareerNow`/season boundary) is NOT yet wired — the index is currently written only by tests + the A3 adoption path (which seeds a placeholder card for the adopted save). The slot-picker plan owns threading the live rich-card refresh + calling `MmkvSaveStore(n).clear()` + `deleteCareer(seed)` from the settings slot-manager.
 
 ### Decisions Locked During Execution (INFRA-01 gap-closure, 2026-05-20)
 

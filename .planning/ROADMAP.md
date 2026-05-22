@@ -102,10 +102,10 @@ Spectator-only live matches (the project's highest design risk) get a dedicated 
   3. The entire UI is text + icons + menus (no avatars, no 2D/3D characters) and any common task (advance, view stats, view contract, settle a decision) is reachable in ≤3 menu taps from the hub.
   4. Player can enable large-text mode and complete a full session using screen-reader labels on every interactive element.
   5. The build runs smoothly (cold start ≤3s, ≥50fps menu/scroll, no major-event jank) on the agreed low-end Android validation device, verified weekly.
-**Plans:** 2/8 plans executed
+**Plans:** 3/8 plans executed
   - [x] 04-01-PLAN.md (Wave 1) — Install the 6 UI deps + expo-font (bottom-tabs/flash-list/reanimated+worklets/gesture-handler/vector-icons), worklets babel plugin, fresh dev-client build (package-legitimacy checkpoint; autonomous:false)
   - [x] 04-02-PLAN.md (Wave 1) — Theme-through-context (dark+light, OS-follow), lucide→@expo/vector-icons migration (15 files), a11y ESLint gate
-  - [ ] 04-03-PLAN.md (Wave 1) — Persistence hardening: slot-keyed MmkvSaveStore + slotIndex + hydrateSlot, deleteCareer + life_beat table + flush, versioned golden-save corpus (PERS-01/02)
+  - [x] 04-03-PLAN.md (Wave 1) — Persistence hardening: slot-keyed MmkvSaveStore + slotIndex + hydrateSlot, deleteCareer + life_beat table + flush, versioned golden-save corpus (PERS-01/02)
   - [ ] 04-04-PLAN.md (Wave 2, depends 04-01/02) — Bottom-tab shell (5 tabs) + AppTabBar + PersistentHeader + InterruptLayer + BackHandler (UI-01)
   - [ ] 04-05-PLAN.md (Wave 3, depends 04-03/04) — Slot-picker boot entry + rich SlotCard + destructive slot-delete + Carrera FlashList feed + pinned AVANZAR (PERS-01/UI-01)
   - [ ] 04-06-PLAN.md (Wave 4, depends 04-05) — Unified virtualized history timeline + sticky season groups + jump-by-season + match drill-down + paging regression (PERS-02/UI-03)
