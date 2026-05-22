@@ -473,6 +473,77 @@
       "body": "Play a few matches and your career history will fill in here."
     }
   },
+  "world": {
+    "title": "World",
+    "selectorA11y": "World sections",
+    "segment": {
+      "liga": "League",
+      "ligaA11y": "League section",
+      "copas": "Cups",
+      "copasA11y": "Cups section",
+      "seleccion": "National team",
+      "seleccionA11y": "National team section"
+    },
+    "palmaresEntry": "Roll of honour",
+    "palmaresEntryA11y": "Open the roll of honour",
+    "liga": {
+      "empty": "No league table yet. Play a match to fill it in.",
+      "selectLeagueA11y": "Show the {{league}} table",
+      "colPos": "#",
+      "colClub": "Club",
+      "colPts": "Pts",
+      "scorersTitle": "Top scorers",
+      "scorerLine": "{{goals}}G · {{assists}}A",
+      "goldenBootLine": "{{goals}} goals",
+      "scorersLiveTag": "This season so far",
+      "scorersSeasonEndTag": "Last season's Golden Boot",
+      "scorersLiveEmpty": "No goals recorded yet this season.",
+      "scorersOtherEmpty": "No Golden Boot recorded yet.",
+      "ballonDorTitle": "Ballon d'Or",
+      "ballonDorEmpty": "No Ballon d'Or awarded yet.",
+      "seasonTag": "Season {{season}}"
+    },
+    "copas": {
+      "empty": "No cup competitions recorded yet.",
+      "continental": "Continental cup",
+      "domestic": "Domestic cup",
+      "domesticOf": "{{league}} cup",
+      "champion": "Winner: {{name}}",
+      "toggleA11y": "Toggle the {{cup}} bracket for season {{season}}",
+      "round": {
+        "R16": "Round of 16",
+        "QF": "Quarter-finals",
+        "SF": "Semi-finals",
+        "F": "Final",
+        "KO": "Knockout"
+      }
+    },
+    "seleccion": {
+      "empty": {
+        "heading": "No call-up yet.",
+        "body": "Keep performing and the national team may come calling."
+      },
+      "pendingTitle": "Call-up pending",
+      "nationTitle": "Your nation"
+    },
+    "palmares": {
+      "title": "Roll of honour",
+      "seasonTitle": "Season {{season}}",
+      "league": "League champion",
+      "leagueOf": "{{league}} champion",
+      "competition": {
+        "continental": "Continental cup",
+        "worldCup": "World Cup",
+        "euros": "Euros",
+        "ballonDor": "Ballon d'Or"
+      },
+      "winnerA11y": "{{competition}}: {{winner}}",
+      "empty": {
+        "heading": "The records start now.",
+        "body": "Champions and winners are recorded each season you play. The roll of honour fills forward from {{startSeason}}."
+      }
+    }
+  },
   "shell": {
     "tab": {
       "career": {

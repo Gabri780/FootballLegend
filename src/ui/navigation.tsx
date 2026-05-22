@@ -27,6 +27,8 @@ import { HealthView } from './screens/life/HealthView';
 import { LifeEventModal } from './screens/life/LifeEventModal';
 import { HistoryTimeline } from './screens/history/HistoryTimeline';
 import { SeasonDrillDown } from './screens/history/SeasonDrillDown';
+import { EquipoMundo } from './screens/world/EquipoMundo';
+import { PalmaresView } from './screens/world/PalmaresView';
 import { View, StyleSheet } from 'react-native';
 import { AppTabBar } from './shell/AppTabBar';
 import { PersistentHeader } from './shell/PersistentHeader';
@@ -75,6 +77,8 @@ export type RootRoute =
   | 'MoneyView'
   | 'ImageView'
   | 'HealthView'
+  | 'World'
+  | 'Palmares'
   | 'History'
   | 'SeasonDrillDown'
   | 'Settings';
@@ -133,14 +137,15 @@ function VidaStack() {
 }
 
 /**
- * MundoStack (D-05) — Equipo/Mundo. The Liga/Copas/Selección + Palmarés surfaces
- * land in 04-07; for now the tab roots on the hub so the shell is navigable
- * end-to-end (the data views hang off this stack later).
+ * MundoStack (D-05) — Equipo/Mundo (04-07). The tab roots on `EquipoMundo` (the
+ * 3-segment Liga/Copas/Selección selector + the Roll-of-honour entry); the
+ * forward-filling Palmarés view (D-13) hangs off the same stack.
  */
 function MundoStack() {
   return (
     <MundoNav.Navigator screenOptions={stackOptions}>
-      <MundoNav.Screen name="World" component={HubScreen} />
+      <MundoNav.Screen name="World" component={EquipoMundo} />
+      <MundoNav.Screen name="Palmares" component={PalmaresView} />
     </MundoNav.Navigator>
   );
 }
