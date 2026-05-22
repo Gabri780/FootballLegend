@@ -298,7 +298,8 @@ export function watchLiveLeagueMatch(userMatch: MatchResultV1T): void {
   // Build the synthetic tie from the RESOLVED scoreline (no re-roll). The advancer
   // is the higher-scoring side (home on a level scoreline) — irrelevant to a league
   // fixture, but the BracketTieV2 shape requires it; the live layer never reads it
-  // for a league match (drawnKO drives the shootout, which a league match never has).
+  // for a league match (a league match is NOT a knockout tie and never has a
+  // shootout — CR-02: `needsShootout: false` enforces this structurally).
   const advancerId =
     userMatch.homeGoals >= userMatch.awayGoals ? userMatch.homeId : userMatch.awayId;
   const tie: BracketTieV2T = {
@@ -311,11 +312,14 @@ export function watchLiveLeagueMatch(userMatch: MatchResultV1T): void {
 
   // The league fixture's competition key + round (a stable, displayName-resolvable
   // id — INFRA-04: 'League' is a t()/displayName label, never a raw club name).
+  // CR-02: typed `kind: 'league'` (not mislabelled 'continental') and
+  // `needsShootout: false` — a drawn league match must NOT spawn a penalty shootout.
   watchLive(tie, {
     teamId,
     competitionKey: `league.s${userMatch.season}.w${userMatch.week}`,
     round: 'League',
-    kind: 'continental',
+    kind: 'league',
+    needsShootout: false,
   });
 }
 

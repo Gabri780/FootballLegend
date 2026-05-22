@@ -33,7 +33,26 @@ function faceMean(subStats: Record<string, number>, face: keyof typeof SUB_STATS
 
 export function watchLive(
   tie: BracketTieV2T,
-  opts: { teamId: string; competitionKey: string; round: string; kind: TournamentV2T['kind'] },
+  opts: {
+    teamId: string;
+    competitionKey: string;
+    round: string;
+    /**
+     * The competition kind — a tournament kind for KO ties, or `'league'` for the
+     * opt-in league watch-live (D-02). CR-02: league matches are typed `'league'`
+     * here rather than mislabelled `'continental'`, so any future logic keying off
+     * `kind` is never mis-routed.
+     */
+    kind: TournamentV2T['kind'] | 'league';
+    /**
+     * CR-02 — true ONLY for genuine knockout ties that need a winner (continental
+     * R16+/WC/Euros/Copa KO). A league opt-in (D-02) passes false: a level league
+     * scoreline simply ends drawn — it must NEVER spawn a penalty shootout. When
+     * false, no shootout context is built, so buildLiveTimeline appends nothing even
+     * though `drawnKO` is true for a level league draw.
+     */
+    needsShootout: boolean;
+  },
 ): void {
   const career = useCareerStore.getState();
   const { player, rngState } = career;
@@ -60,9 +79,15 @@ export function watchLive(
   // 05-03 (D-14/D-15) — on a level KO that needs a winner, supply the shootout
   // context so buildLiveTimeline appends the kick-by-kick shootout. The player's
   // slot is derived from their finishing-confidence (a deterministic, simple
-  // mapping into the standard 1..5 order); a league opt-in (drawnKO=false) never
-  // appends a shootout regardless. The keeper rating uses the opponent's aggregate
-  // defending-night signal.
+  // mapping into the standard 1..5 order). The keeper rating uses the opponent's
+  // aggregate defending-night signal.
+  //
+  // CR-02: the shootout context is built ONLY for a genuine knockout tie
+  // (`needsShootout`). A league opt-in (D-02) passes `needsShootout: false`, so a
+  // level league scoreline ends drawn and NEVER routes into the shootout micro-mode
+  // (this also removes the dead shootout context the league path used to thread —
+  // WR-05). The seed lets the UI re-resolve the player's kick from the recorded
+  // choice deterministically (CR-01).
   const playerIsHome = tie.homeId === opts.teamId;
   const penalties = subStats.penalties ?? 50;
   const composure = subStats.composure ?? 50;
@@ -75,12 +100,17 @@ export function watchLive(
       competitionKey: opts.competitionKey,
       round: opts.round,
       line,
-      shootout: {
-        playerSlot,
-        playerSide: playerIsHome ? 'home' : 'away',
-        takerStats: { penalties, composure },
-        keeperRating: 68,
-      },
+      ...(opts.needsShootout
+        ? {
+            shootout: {
+              playerSlot,
+              playerSide: (playerIsHome ? 'home' : 'away') as 'home' | 'away',
+              takerStats: { penalties, composure },
+              keeperRating: 68,
+              seed: rng.numericSeed,
+            },
+          }
+        : {}),
     },
     rng.liveMatch,
   );

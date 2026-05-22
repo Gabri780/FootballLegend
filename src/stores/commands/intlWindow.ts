@@ -204,6 +204,9 @@ export function acceptCallup(): void {
       competitionKey: `continental.s${season}`,
       round: liveTie.round,
       kind: 'continental',
+      // CR-02: a genuine KO tie (R16+) that finishes level needs a winner → supply
+      // the shootout micro-mode.
+      needsShootout: true,
     });
     return; // Live route shown — skip the aggregate TournamentSummary.
   }

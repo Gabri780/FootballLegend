@@ -126,4 +126,33 @@ describe('watchLiveLeagueMatch opt-in (D-02 / CD-05)', () => {
     expect(match.homeId).toBe(before.homeId);
     expect(match.awayId).toBe(before.awayId);
   });
+
+  it('CR-02: a DRAWN league watch-live match produces NO shootout (beats or summary)', () => {
+    const clubId = bootCareer();
+    // A level (1-1) league scoreline: drawnKO is true, but a league match is NOT a
+    // knockout tie — it must NEVER spawn a penalty shootout.
+    const drawnMatch: MatchResultV1T = {
+      fixtureId: 'league.NL1.s1.w1',
+      season: 1,
+      week: 1,
+      homeId: clubId,
+      awayId: 'club.eredivisie.PSV',
+      homeGoals: 1,
+      awayGoals: 1,
+      playerLine: { playerId: 'p', clubId, minutes: 90, goals: 1, assists: 0, rating: 7.2 },
+    };
+
+    watchLiveLeagueMatch(drawnMatch);
+
+    const liveCall = (navigateTo as jest.Mock).mock.calls.find((c) => c[0] === 'LiveMatch');
+    expect(liveCall).toBeDefined();
+    const timeline = liveCall![1].timeline as LiveTimeline;
+    // Drawn → drawnKO is true, but with no shootout context NO shootout is appended.
+    expect(timeline.drawnKO).toBe(true);
+    expect(timeline.shootout).toBeUndefined();
+    const shootoutBeats = timeline.beats.filter(
+      (b) => b.kind === 'shootout-kick' || b.kind === 'player-penalty',
+    );
+    expect(shootoutBeats.length).toBe(0);
+  });
 });
