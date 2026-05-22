@@ -3,12 +3,12 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: executing
-last_updated: "2026-05-22T09:00:00.000Z"
+last_updated: "2026-05-22T09:22:34.419Z"
 progress:
   total_phases: 7
   completed_phases: 3
   total_plans: 30
-  completed_plans: 28
+  completed_plans: 30
   percent: 43
 ---
 
@@ -28,13 +28,13 @@ progress:
 ## Current Position
 
 Phase: 04 (persistence-hardening-bitlife-ui-shell) — EXECUTING
-Plan: 5 of 8 (04-01 + 04-02 + 04-03 + 04-04 complete; Wave 1 + Wave 2 shell done)
+Plan: 6 of 8 (04-01..04-05 complete; boot→slot→play vertical slice done)
 
 - **Milestone:** v1
 - **Phase:** 4
-- **Plan:** 04-04 complete — next is 04-05 (slot picker, Wave 3)
+- **Plan:** 04-05 complete — next is 04-06 (history timeline, Wave 4)
 - **Status:** Executing Phase 04
-- **Progress:** [█████████░] 93%
+- **Progress:** [██████████] 97%
 
 ### Current Goal
 
@@ -64,6 +64,7 @@ Player can create a footballer and play one season-by-season career to completio
 | 01-04b | ~70 min | 1 of 2 (Task 2 deferred) | 14 created + 9 modified | 81 passing | tsc 0, eslint 0 — CAR-02 + WORLD-02: real Hub replaces HubStub + 7 career screens + worldStore + advanceMatchday (Rng fromSnapshot/setRngState resume) + renewContract + 54-line flavor corpus; fullSeason (306 fixtures) + relaunchRoundTrip (SC3) integration tests; flavorKey from rng.flavor out of render path (SC5-safe). Save 413KB/season. Task 2 on-device season playtest DEFERRED (EAS build + device) |
 | 01-05 | ~55 min | 2 | 6 created + 3 modified | 86 passing | tsc 0, eslint 0 — INFRA-02 + INFRA-06 (harness half): pure-Node balance harness (tools/balance-sim) + 3 CD-05 smoke invariants; harness:smoke real (was Plan-02 stub) + harness:long (30y, ~0.86s); SC5 career.golden.test.ts + frozen fixture (sha256 7a2b78…16ff) + saveRoundTripDeterminism (SC3∩SC5). 2 deviations (Rule 1 clubId stamp; Rule 3 eslint.config.js guard). 30y winners FEY21/PSV7/AJX2 |
 | 04-03 | ~11 min | 3 (all TDD) | 8 created + 7 modified | 460 passing (+18) | tsc 0, lint 0, sweep leak=0 — PERS-01 + PERS-02. Slot-keyed MmkvSaveStore(slotId) + slotIndex.ts (Zod fail-safe) + hydrateSlot(n) + A3 legacy-save adoption into slot 0; deleteCareer (parameterized 4-table purge) + life_beat table + season-close flush (seasonLifeBeats buffer); frozen v1/v2/v3 golden corpus + crossVersionGolden test + coverage-of-all-versions CI gate. SaveStore interface byte-unchanged. 3 deviations (2 Rule-3 caller/mock fixups; 1 Rule-2 port-method clarification) |
+| 04-05 | ~18 min | 3 | 6 created + 8 modified | 487 passing (+16) | tsc 0, lint 0, sweep leak=0 — PERS-01 + UI-01. Boot→slot→play vertical slice: SlotPicker boot entry (≤3 rich cards from slotIndex, New career cell hidden at 3, empty state) + slot pick → setActiveSlot + hydrateSlot(n) → rehydrateFromPayload → shell; refreshActiveSlotCard wired into persistCareerNow (closes the 04-03 live-index handoff); destructive slot-delete (SlotCard menu glyph + SlotPicker confirm + settings slot-manager → clear+deleteCareerHistory+index removal, slot-scoped); CarreraFeed = reverse-chron FlashList of memoized FeedEntry (match/news/life-beat/cascade) + pinned AVANZAR (caption flips at season boundary), re-homes Carrera tab on the feed (resetTo('Hub')→CarreraFeed); D-07 FadeInDown on new top entries only (native driver) + cascade reveal. 3 deviations (all Rule 3 blocking: deleteCareerHistory over getHistoryStore seam; resetTo re-root; reanimated mock FadeInDown). |
 | 04-04 | ~10 min | 3 | 8 created + 5 modified | 471 passing (+11) | tsc 0, lint 0, sweep leak=0 — UI-01. 5-tab BitLife shell (Carrera/Vida/Mundo/Historial/Ajustes per-tab native stacks + createBottomTabNavigator + custom AppTabBar active=accent/inactive=textMuted role=tab i18n) + funnel/shell split in App.tsx (player-state-driven); PersistentHeader (CD-05 four values: club+crest/age·season/net €/reputation) + D-07 €/reputation tick-up flash (Reanimated useSharedValue+withTiming+useAnimatedStyle, native driver, ~350ms, per-instance prev refs); InterruptLayer (D-08 blocking overlay over any tab) + BackHandler (CD-01: interrupt consumes back unconditionally, within-tab goBack, non-Carrera root→Carrera, Carrera root→confirm-exit) + shared interruptState selector. Mundo/Historial root on hub as placeholders (04-06/04-07 land data views). 2 deviations (both Rule 3 blocking: reanimated jest mock; resetTo('Hub') re-roots Carrera tab + App.tsx player-subscribed root). |
 
 ## Accumulated Context
@@ -176,6 +177,16 @@ Player can create a footballer and play one season-by-season career to completio
 ## Session Continuity
 
 ### Last Session
+
+- Executed **04-05** (boot→slot→play vertical slice atop 04-03 persistence + 04-04 shell). Sequential executor on main (no worktree). PERS-01 + UI-01.
+  - **Task 1** `46b7f9c`: `SlotPicker` is the new boot entry — `App.tsx` no longer hydrates on boot (3-way root: picker / funnel / shell). `SlotCard` (~96px) renders name + club crest + `displayName` + age·season + OVR + €/rep `Pill`s from `readSlotIndex()` (no per-slot hydrate). Slot tap → `setActiveSlot(n)` → `hydrateSlot(n)` → `rehydrateFromPayload` (sets player → shell); New career → funnel. Closed the 04-03 handoff: `careerStore.refreshActiveSlotCard()` writes the active slot's rich card into the index inside `persistCareerNow`. `slotPicker.test.tsx` (empty/2/3/tap).
+  - **Task 2** `62756bf`: destructive slot-delete (CD-03, T-04-05) — `SlotCard` trailing menu glyph (NOT swipe) + `SlotPicker` confirm modal + a `settings.tsx` "Delete this career" slot-manager; all purge `MmkvSaveStore(n).clear()` + `deleteCareerHistory(seed)` + the slot-index entry, slot-scoped. Verbatim UI-SPEC copy via `t()` interpolation. `deleteCareerHistory`/`getActiveSlot` exports added on careerStore (UI never imports native SqliteHistoryStore). slotPicker.test +2 (confirm purges save+backup+history+index slot-only; Keep it no-ops).
+  - **Task 3** `dd2511a`: `CarreraFeed` = reverse-chron `FlashList` of memoized `FeedEntry` rows (built by the pure `buildCarreraFeed` from the player's matches + life beats) + pinned AVANZAR `accent` footer (only here) dispatching `advanceMatchday()`, caption flips to "Advance (end of season)" at a season boundary. `FeedEntry` (`React.memo`) renders match/news/life-beat/cascade. D-07: new TOP entries `FadeInDown` (native driver, ≤280ms) — existing rows do NOT re-animate (recycling + memo + prev-id diff); cascade reveal. Carrera tab re-homed on `CarreraFeed` (replaces hub-as-home); `resetTo('Hub')` → `Carrera→CarreraFeed`. reanimated jest mock gains `FadeInDown` + forwards `entering`. `carreraFeed.test.tsx` (9 cases).
+  - 3 feat commits + metadata; tsc 0, lint 0 (a11y gate), 487/487 tests (was 471; +16), sweep leak=0.
+  - 3 deviations (all Rule 3 blocking): `deleteCareerHistory` over the `getHistoryStore()` seam (deleteCareer is a port method, not an export); `resetTo('Hub')` re-roots Carrera→CarreraFeed (feed is the new home); reanimated mock `FadeInDown` + entering-prop forwarding.
+  - **Known stubs (intentional, non-blocking):** `news` + in-feed `cascade` FeedEntry types are renderable but not yet PRODUCED by `buildCarreraFeed` (no in-repo source this plan; goal met with real match+life data; big decisions stay modal). Multi-slot CREATION routing deferred — `activeSlot` defaults 0, createCareer doesn't pick a free slot yet (picker/hydrate/delete/index-refresh all wired).
+
+### Session Before Last
 
 - Executed **04-04** (BitLife UI shell — the thin end-to-end shell slice atop 04-01 deps + 04-02 theme/icons/a11y). Sequential executor on main (no worktree). UI-01.
   - **Task 1** `4fce632`: restructured the flat 23-route stack into 5 per-tab native stacks under `createBottomTabNavigator` + a custom `AppTabBar` (Glyph+Text+useTheme, active=accent/inactive=textMuted, role=tab, i18n captions+a11y, maxFontSizeMultiplier 1.5). Funnel/shell split moved to App.tsx via a `player`-state subscription; `resetTo('Hub')` now re-roots the Carrera tab. `tabShell.test.tsx` (5 tabs + ≤3-tap reachability).
