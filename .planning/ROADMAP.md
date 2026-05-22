@@ -126,8 +126,8 @@ Spectator-only live matches (the project's highest design risk) get a dedicated 
   3. Penalty shootouts run as a dedicated micro-mode with their own slower pacing and beat templates — kick by kick.
   4. At least 3 outside playtesters rate ≥3 of 5 late-knockout matches as "exciting" (the project's documented playtest bar for this phase).
   5. Aggregate-mode and live-mode match outcomes share the same underlying attribute-weight tables and produce statistically consistent distributions over a 1k-match simulated comparison.
-**Plans:** 4 plans across 4 waves
-  - [ ] 05-01-PLAN.md (Wave 1) — Live domain core + trigger + minimal live screen: liveMatch RNG sub-stream (zero base draws), liveTrigger predicate (locked CAR-03 ruleset), buildLiveTimeline (8–15 beats from the aggregate scoreline), synthesizeLine (PlayerLineV1, D-09), watchLive command + acceptCallup auto-live wiring (D-01/D-04), dedicated LiveMatch route + LiveHeader/BeatRow/SkipControl + live.json (CAR-03, CAR-04)
+**Plans:** 1/4 plans executed
+  - [x] 05-01-PLAN.md (Wave 1) — Live domain core + trigger + minimal live screen: liveMatch RNG sub-stream (zero base draws), liveTrigger predicate (locked CAR-03 ruleset), buildLiveTimeline (8–15 beats from the aggregate scoreline), synthesizeLine (PlayerLineV1, D-09), watchLive command + acceptCallup auto-live wiring (D-01/D-04), dedicated LiveMatch route + LiveHeader/BeatRow/SkipControl + live.json (CAR-03, CAR-04)
   - [ ] 05-02-PLAN.md (Wave 2, depends 05-01) — Live rating + richer beats + opt-in: LiveRatingIndicator (0–10 band + D-07 flash), big-moment beat tier, KeyMomentsRecap (Skip→recap→Continue, D-07), WatchLiveButton opt-in on matchday (D-02/CD-05) (CAR-03, CAR-04)
   - [ ] 05-03-PLAN.md (Wave 3, depends 05-01/05-02) — Penalty shootout micro-mode + the sole in-match input: penalty math (corner+power vs penalties/composure+keeper, balanced, D-16), shootout kick-by-kick (player's-turn detection D-15), PenaltyChooser + ShootoutScreen + ShootoutTally, structural single-input guard test (CD-06) (CAR-05)
   - [ ] 05-04-PLAN.md (Wave 4, depends 05-01/05-03) — SC5 aggregate-vs-live 1k-match distribution comparison in tools/balance-sim (CD-07) + harness:long wiring + ROADMAP D-13 stale-phrasing cleanup (CAR-03, CAR-04, CAR-05)
@@ -166,7 +166,7 @@ Spectator-only live matches (the project's highest design risk) get a dedicated 
 | 2. Living Football World & Career Backbone | 5/5 | Complete   | 2026-05-21 |
 | 3. Four Life Systems — Thin Integrated Slice | 9/9 | Complete   | 2026-05-21 |
 | 4. Persistence Hardening & BitLife UI Shell | 8/8 | Complete   | 2026-05-22 |
-| 5. Spectator Drama — Live Match Engine | 0/4 | Planned | - |
+| 5. Spectator Drama — Live Match Engine | 1/4 | In Progress|  |
 | 6. Endgame, Coaching & Content Depth | 0/0 | Not started | - |
 | 7. Monetization, Platform Integration & Submission Readiness | 0/0 | Not started | - |
 
