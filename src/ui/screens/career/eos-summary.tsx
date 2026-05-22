@@ -1,10 +1,10 @@
 import { useTranslation } from 'react-i18next';
-import { Trophy } from 'lucide-react-native';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { Screen } from '@/ui/primitives/Screen';
 import { Text } from '@/ui/primitives/Text';
 import { Button } from '@/ui/primitives/Button';
 import { Card } from '@/ui/primitives/Card';
+import { Glyph } from '@/ui/primitives/Glyph';
 import { spacing, colors } from '@/ui/theme/tokens';
 import { useCareerStore } from '@/stores/careerStore';
 import { displayName } from '@/content/contentProvider';
@@ -52,7 +52,7 @@ export function EosSummaryScreen() {
     <Screen>
       <ScrollView contentContainerStyle={styles.scroll}>
         <View style={styles.headlineRow}>
-          <Trophy size={32} strokeWidth={1.75} color={colors.accent} />
+          <Glyph icon={{ family: 'Ionicons', name: 'trophy-outline' }} size={32} color={colors.accent} />
           <Text variant="display">{t('ui:career.eos.headline', { season: seasonJustEnded })}</Text>
         </View>
 

@@ -1,13 +1,14 @@
-import type { LucideIcon } from 'lucide-react-native';
 import { Pressable, StyleSheet } from 'react-native';
 import { TOUCH_TARGET_MIN } from '@/ui/theme/tokens';
 import { useTheme } from '@/ui/theme/ThemeContext';
+import { Glyph, type GlyphDescriptor } from '@/ui/primitives/Glyph';
 
 type IconButtonVariant = 'neutral' | 'accent';
 type IconSize = 20 | 24 | 32;
 
 interface IconButtonProps {
-  icon: LucideIcon;
+  /** @expo/vector-icons glyph descriptor (D-09 — ONE icon library). */
+  icon: GlyphDescriptor;
   onPress: () => void;
   /** Mandatory — icon-only controls have no visible label (UI-SPEC accessibility floor). */
   accessibilityLabel: string;
@@ -17,12 +18,12 @@ interface IconButtonProps {
 }
 
 /**
- * Icon-only control primitive wrapping lucide-react-native icons (stroke 1.75,
- * default size 24 — UI-SPEC §Design System). Padded to the 44pt touch floor
- * (UI-SPEC L48) regardless of icon size.
+ * Icon-only control primitive wrapping @expo/vector-icons glyphs (default size 24
+ * — UI-SPEC §Design System; D-09 migrated the project off lucide to a single icon
+ * library). Padded to the 44pt touch floor (UI-SPEC L48) regardless of icon size.
  */
 export function IconButton({
-  icon: Icon,
+  icon,
   onPress,
   accessibilityLabel,
   variant = 'neutral',
@@ -42,7 +43,7 @@ export function IconButton({
       }}
       style={[styles.base, disabled ? styles.disabled : null]}
     >
-      <Icon size={size} strokeWidth={1.75} color={color} />
+      <Glyph icon={icon} size={size} color={color} />
     </Pressable>
   );
 }

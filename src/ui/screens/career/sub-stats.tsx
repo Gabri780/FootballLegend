@@ -1,6 +1,5 @@
 import { useTranslation } from 'react-i18next';
 import { useNavigation, useRoute, type RouteProp } from '@react-navigation/native';
-import { ArrowLeft } from 'lucide-react-native';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { Screen } from '@/ui/primitives/Screen';
 import { Text } from '@/ui/primitives/Text';
@@ -31,7 +30,7 @@ export function SubStatsScreen() {
     <Screen>
       <View style={styles.header}>
         <IconButton
-          icon={ArrowLeft}
+          icon={{ family: 'Ionicons', name: 'arrow-back' }}
           onPress={() => nav.goBack()}
           accessibilityLabel={t('common:a11y.back')}
         />

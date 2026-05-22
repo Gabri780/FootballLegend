@@ -1,7 +1,6 @@
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigation } from '@react-navigation/native';
-import { ArrowLeft, Dice5 } from 'lucide-react-native';
 import { ScrollView, StyleSheet, TextInput, View } from 'react-native';
 import { Screen } from '@/ui/primitives/Screen';
 import { Text } from '@/ui/primitives/Text';
@@ -101,7 +100,7 @@ export function ConfirmScreen() {
     <Screen>
       <View style={styles.header}>
         <IconButton
-          icon={ArrowLeft}
+          icon={{ family: 'Ionicons', name: 'arrow-back' }}
           onPress={() => nav.goBack()}
           accessibilityLabel={t('common:a11y.back')}
         />
@@ -123,7 +122,7 @@ export function ConfirmScreen() {
             maxLength={40}
           />
           <IconButton
-            icon={Dice5}
+            icon={{ family: 'MaterialIcons', name: 'casino' }}
             onPress={onRandom}
             accessibilityLabel={t('ui:characterCreation.name.random')}
             variant="accent"

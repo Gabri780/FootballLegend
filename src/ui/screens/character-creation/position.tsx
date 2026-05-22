@@ -1,6 +1,5 @@
 import { useTranslation } from 'react-i18next';
 import { useNavigation } from '@react-navigation/native';
-import { ArrowLeft, Shirt } from 'lucide-react-native';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { Screen } from '@/ui/primitives/Screen';
 import { Text } from '@/ui/primitives/Text';
@@ -27,7 +26,7 @@ export function PositionScreen() {
     <Screen>
       <View style={styles.header}>
         <IconButton
-          icon={ArrowLeft}
+          icon={{ family: 'Ionicons', name: 'arrow-back' }}
           onPress={() => nav.goBack()}
           accessibilityLabel={t('common:a11y.back')}
         />
@@ -42,7 +41,7 @@ export function PositionScreen() {
           return (
             <ListRow
               key={pos}
-              icon={Shirt}
+              icon={{ family: 'Ionicons', name: 'shirt-outline' }}
               selected={selected === pos}
               accessibilityLabel={label}
               onPress={() => setDraftPosition(pos)}

@@ -1,7 +1,6 @@
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigation } from '@react-navigation/native';
-import { ArrowLeft, Shield, Trophy } from 'lucide-react-native';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { Screen } from '@/ui/primitives/Screen';
 import { Text } from '@/ui/primitives/Text';
@@ -57,7 +56,7 @@ export function LeagueClubScreen() {
     <Screen>
       <View style={styles.header}>
         <IconButton
-          icon={ArrowLeft}
+          icon={{ family: 'Ionicons', name: 'arrow-back' }}
           onPress={() => nav.goBack()}
           accessibilityLabel={t('common:a11y.back')}
         />
@@ -72,7 +71,7 @@ export function LeagueClubScreen() {
         {leagues.map(({ id }) => (
           <ListRow
             key={id}
-            icon={Trophy}
+            icon={{ family: 'Ionicons', name: 'trophy-outline' }}
             selected={openLeagueId === id}
             accessibilityLabel={displayName(`league.${id}`)}
             onPress={() => setOpenLeagueId(id)}
@@ -96,7 +95,7 @@ export function LeagueClubScreen() {
           return (
             <ListRow
               key={club.id}
-              icon={Shield}
+              icon={{ family: 'Ionicons', name: 'shield-outline' }}
               selected={selectedClub === club.id}
               accessibilityLabel={name}
               onPress={() => setDraftClub(club.id)}

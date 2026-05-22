@@ -1,6 +1,5 @@
 import { useTranslation } from 'react-i18next';
 import { useNavigation } from '@react-navigation/native';
-import { ArrowLeft, ChevronRight } from 'lucide-react-native';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { Screen } from '@/ui/primitives/Screen';
 import { Text } from '@/ui/primitives/Text';
@@ -37,7 +36,7 @@ export function PlayerCardScreen() {
     <Screen>
       <View style={styles.header}>
         <IconButton
-          icon={ArrowLeft}
+          icon={{ family: 'Ionicons', name: 'arrow-back' }}
           onPress={() => nav.goBack()}
           accessibilityLabel={t('common:a11y.back')}
         />
@@ -62,7 +61,7 @@ export function PlayerCardScreen() {
                 label={t(`ui:career.playerCard.faceLabels.${FACE_LABEL_KEY[face]}`)}
               />
               <ListRow
-                icon={ChevronRight}
+                icon={{ family: 'Ionicons', name: 'chevron-forward' }}
                 accessibilityLabel={t(`ui:career.playerCard.faceNames.${face}`)}
                 onPress={() =>
                   (nav.navigate as (n: string, p?: object) => void)('SubStats', { face })

@@ -1,10 +1,10 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { AlertTriangle } from 'lucide-react-native';
 import { Modal, StyleSheet, View } from 'react-native';
 import { Screen } from '@/ui/primitives/Screen';
 import { Text } from '@/ui/primitives/Text';
 import { Button } from '@/ui/primitives/Button';
+import { Glyph } from '@/ui/primitives/Glyph';
 import { colors, spacing } from '@/ui/theme/tokens';
 import { useCareerStore } from '@/stores/careerStore';
 import { useUiStore } from '@/stores/uiStore';
@@ -58,7 +58,7 @@ export function SaveUnreadableScreen({ onRecovered }: SaveUnreadableScreenProps 
   return (
     <Screen>
       <View style={styles.iconWrap}>
-        <AlertTriangle size={32} strokeWidth={1.75} color={colors.textMuted} />
+        <Glyph icon={{ family: 'Ionicons', name: 'warning-outline' }} size={32} color={colors.textMuted} />
       </View>
       <Text variant="heading">{t('ui:error.saveUnreadable.heading')}</Text>
       <Text variant="body" color="textMuted" style={styles.body}>

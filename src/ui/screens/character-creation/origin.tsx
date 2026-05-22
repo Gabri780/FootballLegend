@@ -1,7 +1,6 @@
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigation } from '@react-navigation/native';
-import { Globe } from 'lucide-react-native';
 import { ScrollView, StyleSheet, TextInput, View } from 'react-native';
 import { Screen } from '@/ui/primitives/Screen';
 import { Text } from '@/ui/primitives/Text';
@@ -62,7 +61,7 @@ export function OriginScreen() {
             return (
               <ListRow
                 key={id}
-                icon={Globe}
+                icon={{ family: 'Ionicons', name: 'globe-outline' }}
                 selected={selected === id}
                 accessibilityLabel={name}
                 onPress={() => setDraftCountry(id)}

@@ -52,6 +52,29 @@ jest.mock('react-native-mmkv', () => {
   return { MMKV, createMMKV };
 });
 
+// @expo/vector-icons (D-09 — the single icon library): the real components pull in
+// expo-font → expo-asset native font loading, which has no jest binding (and
+// expo-asset is not installed for tests). The glyph render is irrelevant to test
+// logic, so mock each family entry point as a lightweight Text-shaped component that
+// surfaces its `name` via testID — keeps `getByText`/tree assertions intact without
+// the native font pipeline. Mirrors the family entry points imported by Glyph.tsx.
+jest.mock('@expo/vector-icons/Ionicons', () => {
+  const React = require('react');
+  const { Text } = require('react-native');
+  return {
+    __esModule: true,
+    default: ({ name }: { name: string }) => React.createElement(Text, { testID: `icon-${name}` }, ''),
+  };
+});
+jest.mock('@expo/vector-icons/MaterialIcons', () => {
+  const React = require('react');
+  const { Text } = require('react-native');
+  return {
+    __esModule: true,
+    default: ({ name }: { name: string }) => React.createElement(Text, { testID: `icon-${name}` }, ''),
+  };
+});
+
 // expo-crypto: deterministic synchronous-ish SHA-256-shaped mock for tests.
 // Real impl is async + native; tests only need a stable hash of canonical input.
 jest.mock('expo-crypto', () => {

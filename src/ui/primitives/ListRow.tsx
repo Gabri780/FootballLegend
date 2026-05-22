@@ -1,15 +1,16 @@
 import type { ReactNode } from 'react';
-import type { LucideIcon } from 'lucide-react-native';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { spacing } from '@/ui/theme/tokens';
 import { useTheme } from '@/ui/theme/ThemeContext';
+import { Glyph, type GlyphDescriptor } from '@/ui/primitives/Glyph';
 
 interface ListRowProps {
   children: ReactNode;
   onPress: () => void;
   /** Selected rows carry a 4px accent left border (UI-SPEC L93). */
   selected?: boolean;
-  icon?: LucideIcon;
+  /** Optional leading glyph — @expo/vector-icons descriptor (D-09). */
+  icon?: GlyphDescriptor;
   iconColor?: string;
   /** Mandatory — rows are the funnel's primary control (accessibility floor). */
   accessibilityLabel: string;
@@ -24,7 +25,7 @@ export function ListRow({
   children,
   onPress,
   selected = false,
-  icon: Icon,
+  icon,
   iconColor,
   accessibilityLabel,
 }: ListRowProps) {
@@ -42,7 +43,7 @@ export function ListRow({
         selected ? { borderLeftColor: colors.accent, backgroundColor: colors.surfaceElevated } : null,
       ]}
     >
-      {Icon ? <Icon size={20} strokeWidth={1.75} color={resolvedIconColor} /> : null}
+      {icon ? <Glyph icon={icon} size={20} color={resolvedIconColor} /> : null}
       <View style={styles.content}>{children}</View>
     </Pressable>
   );
