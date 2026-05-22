@@ -164,3 +164,7 @@ None — no new network/auth/file surface. The synthesized line persists through
 ---
 *Phase: 05-spectator-drama-live-match-engine*
 *Completed: 2026-05-22*
+
+## Self-Check: PASSED
+
+All 11 created/key files verified on disk; all 4 commits (e87abb7, 2c41a4d, e682d90, 63ff3e7) present in git log. Full suite 96/96 suites, 557/557 tests pass; tsc clean; lint 0; realname sweep leak=0; match.golden snapshot byte-identical.
