@@ -20,6 +20,7 @@ import { CallUpScreen } from './screens/career/call-up';
 import { TournamentSummaryScreen } from './screens/career/tournament-summary';
 import { SeasonGalaScreen } from './screens/career/season-gala';
 import { LiveMatchScreen } from './screens/live/LiveMatchScreen';
+import { ShootoutScreen } from './screens/live/ShootoutScreen';
 import { LifeTab } from './screens/life/LifeTab';
 import { RelationshipsView } from './screens/life/RelationshipsView';
 import { MoneyView } from './screens/life/MoneyView';
@@ -73,6 +74,7 @@ export type RootRoute =
   | 'TournamentSummary'
   | 'SeasonGala'
   | 'LiveMatch'
+  | 'LiveShootout'
   | 'Life'
   | 'LifeEvent'
   | 'Relationships'
@@ -127,6 +129,9 @@ function CarreraStack() {
           consequences (D-07). Back is consumed → Skip (handled in-screen). */}
       <CarreraNav.Group screenOptions={{ presentation: 'fullScreenModal', gestureEnabled: false }}>
         <CarreraNav.Screen name="LiveMatch" component={LiveMatchScreen} />
+        {/* 05-03 (D-14) — the chained shootout micro-mode, same blocking modal
+            semantics (gestures disabled): reached when a KO timeline ends level. */}
+        <CarreraNav.Screen name="LiveShootout" component={ShootoutScreen} />
       </CarreraNav.Group>
     </CarreraNav.Navigator>
   );

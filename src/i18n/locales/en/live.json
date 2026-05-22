@@ -98,7 +98,39 @@
     "saved": "Saved!",
     "missed": "Missed.",
     "won": "You're through.",
-    "lost": "Heartbreak. You're out."
+    "lost": "Heartbreak. You're out.",
+    "kick": {
+      "1": "Up steps the next taker. The whole stadium holds its breath.",
+      "2": "Ball on the spot, a long walk back, and the run-up begins.",
+      "3": "The keeper dances on the line as the taker settles."
+    },
+    "kickScored": "Buried. The net ripples.",
+    "kickSaved": "Saved! A huge hand keeps it out.",
+    "kickMissed": "Off target — dragged wide.",
+    "kickTally": "{{home}} {{homeScore}} — {{away}} {{awayScore}}",
+    "a11yTally": "Shootout. {{home}} {{homeScore}}, {{away}} {{awayScore}}.",
+    "cornerLabel": {
+      "TL": "Top left",
+      "TC": "Top centre",
+      "TR": "Top right",
+      "BL": "Bottom left",
+      "BC": "Bottom centre",
+      "BR": "Bottom right"
+    },
+    "cornerA11y": {
+      "TL": "Aim top left",
+      "TC": "Aim top centre",
+      "TR": "Aim top right",
+      "BL": "Aim bottom left",
+      "BC": "Aim bottom centre",
+      "BR": "Aim bottom right"
+    },
+    "powerLabel": {
+      "placed": "Placed",
+      "firm": "Firm",
+      "power": "Power"
+    },
+    "take": "Take the kick"
   },
   "a11y": {
     "header": "{{competition}} {{round}}. {{home}} {{homeGoals}}, {{away}} {{awayGoals}}, minute {{minute}}. Your rating {{rating}} out of 10.",

@@ -3,7 +3,7 @@ import { AccessibilityInfo, StyleSheet, View } from 'react-native';
 import { useRoute, type RouteProp } from '@react-navigation/native';
 import { FlashList } from '@shopify/flash-list';
 import { Screen } from '@/ui/primitives/Screen';
-import { resetTo } from '@/platform/navigationRef';
+import { resetTo, navigateTo } from '@/platform/navigationRef';
 import { useTheme } from '@/ui/theme/ThemeContext';
 import { LiveHeader } from './LiveHeader';
 import { BeatRow } from './BeatRow';
@@ -50,7 +50,16 @@ export function LiveMatchScreen() {
 
   // Stable reference so the auto-pace effects don't re-run every render (the
   // timeline is a static route param — its beats never change after mount).
-  const beats = useMemo(() => timeline?.beats ?? [], [timeline]);
+  // 05-03: open play plays only the NON-shootout beats; if the tie is a drawn KO
+  // with an appended shootout, the dedicated LiveShootout micro-mode takes over
+  // (slower pacing, the player's penalty input). The shootout beats live on the
+  // timeline but are NOT played here.
+  const beats = useMemo(
+    () =>
+      (timeline?.beats ?? []).filter((b) => b.kind !== 'shootout-kick' && b.kind !== 'player-penalty'),
+    [timeline],
+  );
+  const hasShootout = !!(timeline?.drawnKO && timeline.shootout);
   // The count of beats revealed so far (1 = only the first). The newest revealed
   // beat is `revealed - 1`; only IT animates in.
   const [revealed, setRevealed] = useState(1);
@@ -91,30 +100,40 @@ export function LiveMatchScreen() {
     resetTo('Hub');
   }, []);
 
-  // When the last beat is revealed, allow a short settle then transition into the
-  // recap (D-07 — watch-to-end converges on the SAME recap the Skip path reaches).
+  // 05-03 — when open play ends on a drawn KO, hand off to the dedicated shootout
+  // micro-mode (D-14) instead of the recap. Otherwise converge on the recap (D-07).
+  const proceed = useCallback(() => {
+    if (doneRef.current) return;
+    if (hasShootout && timeline) {
+      doneRef.current = true;
+      navigateTo('LiveShootout', { timeline });
+      return;
+    }
+    setShowRecap(true);
+  }, [hasShootout, timeline]);
+
+  // When the last beat is revealed, allow a short settle then transition (D-07 —
+  // watch-to-end converges on the SAME recap the Skip path reaches; a drawn KO
+  // instead hands off to the shootout).
   useEffect(() => {
     if (beats.length === 0) {
-      // Defensive: a timeline with no beats should never block the player — the
-      // result is already resolved by the aggregate engine (UI-SPEC error path).
-      finish();
+      // Defensive: a timeline with no open-play beats should never block the player.
+      // A drawn KO still routes to the shootout; otherwise the result is safe.
+      proceed();
       return;
     }
     if (revealed >= beats.length) {
-      const id = setTimeout(
-        () => setShowRecap(true),
-        dwellFor(beats[beats.length - 1], screenReader),
-      );
+      const id = setTimeout(() => proceed(), dwellFor(beats[beats.length - 1], screenReader));
       return () => clearTimeout(id);
     }
-  }, [revealed, beats, screenReader, finish]);
+  }, [revealed, beats, screenReader, proceed]);
 
   // Skip (D-07): reveal all remaining beats at once (jumps to the final whistle),
-  // then show the recap. NOT a hard cut — consequences are identical to watching.
+  // then transition. NOT a hard cut — consequences are identical to watching.
   const onSkip = useCallback(() => {
     if (beats.length > 0) setRevealed(beats.length);
-    setShowRecap(true);
-  }, [beats]);
+    proceed();
+  }, [beats, proceed]);
 
   if (!timeline) {
     // No timeline param — fall through to the feed (the outcome is already safe).

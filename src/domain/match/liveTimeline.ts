@@ -1,6 +1,14 @@
 import type Prando from 'prando';
 import type { BracketTieV2T, PlayerLineV1T } from '../../persistence/schema';
-import type { BeatKind, BeatSide, BeatTier, LiveBeat, LiveTimeline } from './liveBeat';
+import type {
+  BeatKind,
+  BeatSide,
+  BeatTier,
+  LiveBeat,
+  LiveTimeline,
+  ShootoutSummary,
+} from './liveBeat';
+import { resolveShootout, type ShootoutContext } from './shootout';
 
 /**
  * 05-01 (CD-01 — the pure CAR-04 texture core).
@@ -49,6 +57,7 @@ const BIG_KINDS = new Set<BeatKind>([
   'red-card',
   'injury',
   'final-whistle',
+  'shootout-kick',
   'player-penalty',
 ]);
 
@@ -65,6 +74,7 @@ const COPY_POOL: Record<BeatKind, string> = {
   substitution: 'live:beats.substitution',
   tension: 'live:beats.tension',
   'final-whistle': 'live:beats.finalWhistle',
+  'shootout-kick': 'live:shootout.kick',
   'player-penalty': 'live:beats.playerPenalty',
 };
 
@@ -81,6 +91,7 @@ const VARIANT_COUNTS: Record<BeatKind, number> = {
   substitution: 3,
   tension: 3,
   'final-whistle': 3,
+  'shootout-kick': 3,
   'player-penalty': 3,
 };
 
@@ -99,7 +110,24 @@ interface BuildCtx {
   competitionKey: string;
   round: string;
   line: PlayerLineV1T;
+  /**
+   * 05-03 (D-14/D-15) — the shootout context, supplied by the command when the tie
+   * is a level KO that needs a winner. When present AND the scoreline is level, the
+   * timeline appends the kick-by-kick shootout beats after the final whistle. The
+   * player-penalty input beat is emitted ONLY if the player's slot comes up.
+   */
+  shootout?: {
+    playerSlot: number;
+    playerSide: 'home' | 'away';
+    takerStats: { penalties: number; composure: number };
+    keeperRating: number;
+    playerChoice?: ShootoutContext['playerChoice'];
+  };
 }
+
+/** Shootout copy pools (D-18). */
+const SHOOTOUT_KICK_POOL = 'live:shootout.kick';
+const SHOOTOUT_KICK_VARIANTS = 3;
 
 /** A goal slot before classification — minute + which physical side scored. */
 interface GoalSlot {
@@ -166,14 +194,102 @@ export function buildLiveTimeline(tie: BracketTieV2T, ctx: BuildCtx, rng: Prando
   const beats: LiveBeat[] = merged.map((m, i) => makeBeat(`beat-${i}`, m.minute, m.kind, m.side, ctx, rng));
   beats.push(makeBeat(`beat-final`, FINAL_MINUTE, 'final-whistle', resultSide(tie, ctx.teamId), ctx, rng));
 
+  const drawnKO = homeGoals === awayGoals;
+
+  // (6) On a level KO with a shootout context, append the kick-by-kick shootout
+  // beats (D-14/D-15). Only the player's own kick (if their slot comes up) is the
+  // `player-penalty` input beat (CD-06) — every NPC kick is a display-only
+  // `shootout-kick` beat. The shootout consumes the SAME rng stream.
+  let shootoutSummary: ShootoutSummary | undefined;
+  if (drawnKO && ctx.shootout) {
+    shootoutSummary = appendShootout(beats, tie, ctx, rng);
+  }
+
   return {
     tie,
     competitionKey: ctx.competitionKey,
     round: ctx.round,
     beats,
     line: ctx.line,
-    drawnKO: homeGoals === awayGoals,
+    drawnKO,
+    ...(shootoutSummary ? { shootout: shootoutSummary } : {}),
   };
+}
+
+/**
+ * 05-03 — resolve the shootout and append its beats to the timeline. Returns the
+ * summary (winner + whether the player kicked). NPC kicks are display-only
+ * `shootout-kick` beats; the player's own kick (if reached) is the single
+ * `player-penalty` input beat carrying the taker context for the chooser.
+ */
+function appendShootout(
+  beats: LiveBeat[],
+  tie: BracketTieV2T,
+  ctx: BuildCtx,
+  rng: Prando,
+): ShootoutSummary {
+  const so = ctx.shootout!;
+  const resolution = resolveShootout(
+    {
+      playerSlot: so.playerSlot,
+      playerSide: so.playerSide,
+      takerStats: so.takerStats,
+      keeperRating: so.keeperRating,
+      playerChoice: so.playerChoice,
+    },
+    rng,
+  );
+
+  for (const kick of resolution.kicks) {
+    const side: BeatSide = kick.takerSide;
+    if (kick.isPlayer) {
+      // The SOLE in-match input (D-16) — the player's own shootout kick.
+      const variant = pickVariant('player-penalty', rng);
+      beats.push({
+        id: `so-kick-${kick.index}`,
+        minute: FINAL_MINUTE,
+        kind: 'player-penalty',
+        needsInput: true,
+        copyKey: `${COPY_POOL['player-penalty']}.${variant}`,
+        copyVars: { club: ctx.teamId },
+        side,
+        tier: 'big',
+        ratingDelta: kick.scored ? 0.8 : -0.8,
+        penalty: {
+          penalties: so.takerStats.penalties,
+          composure: so.takerStats.composure,
+          keeperRating: so.keeperRating,
+        },
+        shootout: {
+          index: kick.index,
+          takerSide: kick.takerSide,
+          outcome: kick.outcome,
+          homeScore: kick.homeScore,
+          awayScore: kick.awayScore,
+        },
+      });
+    } else {
+      const variant = ((kick.index - 1) % SHOOTOUT_KICK_VARIANTS) + 1;
+      beats.push({
+        id: `so-kick-${kick.index}`,
+        minute: FINAL_MINUTE,
+        kind: 'shootout-kick',
+        copyKey: `${SHOOTOUT_KICK_POOL}.${variant}`,
+        copyVars: { club: ctx.teamId },
+        side,
+        tier: 'big',
+        shootout: {
+          index: kick.index,
+          takerSide: kick.takerSide,
+          outcome: kick.outcome,
+          homeScore: kick.homeScore,
+          awayScore: kick.awayScore,
+        },
+      });
+    }
+  }
+
+  return { winner: resolution.winner, playerKicked: resolution.playerKicked };
 }
 
 /** Build one display beat (no input field — the union excludes it for non-penalty). */

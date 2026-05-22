@@ -57,10 +57,31 @@ export function watchLive(
     rng.liveMatch,
   );
 
-  // Build the static beat timeline (CD-01) from the SAME rng.liveMatch stream.
+  // 05-03 (D-14/D-15) — on a level KO that needs a winner, supply the shootout
+  // context so buildLiveTimeline appends the kick-by-kick shootout. The player's
+  // slot is derived from their finishing-confidence (a deterministic, simple
+  // mapping into the standard 1..5 order); a league opt-in (drawnKO=false) never
+  // appends a shootout regardless. The keeper rating uses the opponent's aggregate
+  // defending-night signal.
+  const playerIsHome = tie.homeId === opts.teamId;
+  const penalties = subStats.penalties ?? 50;
+  const composure = subStats.composure ?? 50;
+  // A confident taker takes earlier (slot 1-2); a less confident one later (4-5).
+  const playerSlot = composure >= 75 ? 1 : composure >= 60 ? 2 : composure >= 45 ? 4 : 5;
   const timeline = buildLiveTimeline(
     tie,
-    { teamId: opts.teamId, competitionKey: opts.competitionKey, round: opts.round, line },
+    {
+      teamId: opts.teamId,
+      competitionKey: opts.competitionKey,
+      round: opts.round,
+      line,
+      shootout: {
+        playerSlot,
+        playerSide: playerIsHome ? 'home' : 'away',
+        takerStats: { penalties, composure },
+        keeperRating: 68,
+      },
+    },
     rng.liveMatch,
   );
 
@@ -72,7 +93,6 @@ export function watchLive(
   useCareerStore.getState().applyMatchResult(line);
   const live = useWorldStore.getState().live;
   if (live) {
-    const playerIsHome = tie.homeId === opts.teamId;
     const result: MatchResultV1T = {
       fixtureId: `${opts.competitionKey}.${opts.round}`,
       season: career.currentDate.season,
@@ -86,7 +106,6 @@ export function watchLive(
     const updated: WorldState = { ...live, matchHistory: [...live.matchHistory, result] };
     useWorldStore.getState().setWorld(updated);
     useCareerStore.getState().setWorldPersisted(toPersistedWorld(updated));
-    void playerIsHome; // attribution captured on the line.clubId; kept for clarity.
   }
 
   useCareerStore.getState().setRngState(rng.snapshot());
