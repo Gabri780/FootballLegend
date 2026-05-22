@@ -146,6 +146,10 @@ export function HistoryTimeline() {
   const [groups, setGroups] = useState<SeasonGroup[]>([]);
   // How many groups (from the top) we've loaded so far (the viewport window).
   const [loadedCount, setLoadedCount] = useState(0);
+  // In-flight guard (CR-02): serializes overlapping loadGroupsUpTo passes so the
+  // initial-load effect and a fast jump can't both start from the same stale
+  // `loadedCount` and double-append the same season groups (duplicate React keys).
+  const loadingRef = useRef(false);
   // The season the user asked to jump to (D-16) — scrolled to in an effect once
   // its group has loaded into the flattened rows.
   const [pendingJump, setPendingJump] = useState<number | null>(null);
@@ -173,27 +177,42 @@ export function HistoryTimeline() {
       if (!careerId || !seasonsDesc) return;
       const next = Math.min(targetCount, seasonsDesc.length);
       if (next <= loadedCount) return;
-      const newGroups: SeasonGroup[] = [];
-      for (let i = loadedCount; i < next; i++) {
-        const season = seasonsDesc[i];
-        const read = await readCareerSeason(careerId, season);
-        if (!read) continue;
-        const beats = await readCareerLifeBeats(careerId, season);
-        newGroups.push({
-          season,
-          summary: {
-            appearances: read.summary.playerStats.appearances,
-            goals: read.summary.playerStats.goals,
-            assists: read.summary.playerStats.assists,
-            avgRating: read.summary.playerStats.avgRating,
-          },
-          trophies: Object.values(read.summary.championPerLeague),
-          lifeBeatKeys: beats.map((b) => b.payload.bodyKey),
-          highlights: buildHighlights(read, beats),
+      // In-flight guard (CR-02): if a pass is already running, bail — its `next`
+      // already covers (or will be re-driven for) this target. Serializing here is
+      // what stops two overlapping passes from reading the same stale `loadedCount`.
+      if (loadingRef.current) return;
+      loadingRef.current = true;
+      try {
+        const newGroups: SeasonGroup[] = [];
+        for (let i = loadedCount; i < next; i++) {
+          const season = seasonsDesc[i];
+          const read = await readCareerSeason(careerId, season);
+          if (!read) continue;
+          const beats = await readCareerLifeBeats(careerId, season);
+          newGroups.push({
+            season,
+            summary: {
+              appearances: read.summary.playerStats.appearances,
+              goals: read.summary.playerStats.goals,
+              assists: read.summary.playerStats.assists,
+              avgRating: read.summary.playerStats.avgRating,
+            },
+            trophies: Object.values(read.summary.championPerLeague),
+            lifeBeatKeys: beats.map((b) => b.payload.bodyKey),
+            highlights: buildHighlights(read, beats),
+          });
+        }
+        // Belt-and-suspenders de-dupe (CR-02): append only seasons not already
+        // present so no group is ever appended twice — guaranteeing no duplicate
+        // `header`/`summary` React keys even if a future caller races the guard.
+        setGroups((prev) => {
+          const have = new Set(prev.map((g) => g.season));
+          return [...prev, ...newGroups.filter((g) => !have.has(g.season))];
         });
+        setLoadedCount(next);
+      } finally {
+        loadingRef.current = false;
       }
-      setGroups((prev) => [...prev, ...newGroups]);
-      setLoadedCount(next);
     },
     [careerId, seasonsDesc, loadedCount],
   );
@@ -212,8 +231,18 @@ export function HistoryTimeline() {
     if (pendingJump === null) return;
     const headerIndex = rows.findIndex((r) => r.type === 'header' && r.season === pendingJump);
     if (headerIndex >= 0) {
-      listRef.current?.scrollToIndex({ index: headerIndex, animated: false });
-      setPendingJump(null);
+      try {
+        // scrollToIndex can throw / no-op when the target row isn't yet measured by
+        // FlashList's render window (a long-career jump to an out-of-window early
+        // season — exactly the SC5 low-end-Android case). Guard it (CR-02): on
+        // success clear the jump; on failure RETAIN pendingJump so this effect
+        // re-runs and retries when `rows` next changes (more groups load / the row
+        // gets measured) — the [pendingJump, rows] deps give the retry for free.
+        listRef.current?.scrollToIndex({ index: headerIndex, animated: false });
+        setPendingJump(null);
+      } catch {
+        // Keep pendingJump set — retry on the next rows change. Never crash the screen.
+      }
     }
   }, [pendingJump, rows]);
 
