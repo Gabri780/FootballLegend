@@ -3,12 +3,12 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: executing
-last_updated: "2026-05-21T22:10:47.314Z"
+last_updated: "2026-05-22T08:06:22.706Z"
 progress:
   total_phases: 7
   completed_phases: 3
   total_plans: 30
-  completed_plans: 24
+  completed_plans: 25
   percent: 43
 ---
 
@@ -23,18 +23,18 @@ progress:
 - **Core Value:** Make the player genuinely feel they ARE a footballer — living a realistic, detailed life on and off the pitch, where their career decisions matter.
 - **Mode:** mvp (vertical slices)
 - **Granularity:** standard
-- **Current focus:** Phase 4 — persistence hardening & bitlife ui shell
+- **Current focus:** Phase 04 — persistence-hardening-bitlife-ui-shell
 
 ## Current Position
 
-Phase: 03 (four-life-systems-thin-integrated-slice) — EXECUTING
-Plan: 1 of 7
+Phase: 04 (persistence-hardening-bitlife-ui-shell) — EXECUTING
+Plan: 2 of 8 (04-01 complete; Wave 1)
 
 - **Milestone:** v1
 - **Phase:** 4
-- **Plan:** Not started
-- **Status:** Ready to execute
-- **Progress:** [██████████] 100% plans (5/5); 250 tests green, tsc 0, sweep leak=0, 30y INFRA-05 harness exit 0
+- **Plan:** 04-01 complete — next is 04-02
+- **Status:** Executing Phase 04
+- **Progress:** [█░░░░░░░░░] 1/8 Phase-4 plans complete; 434 tests green, tsc 0; fresh dev-client binary links the four new native modules (reanimated/worklets/gesture-handler/flash-list), VERIFIED booting on the Pixel_4 low-end emulator (Fabric / New Architecture)
 
 ### Current Goal
 
@@ -142,6 +142,7 @@ Player can create a footballer and play one season-by-season career to completio
 - [x] **DONE (on-device 2026-05-20):** 01-04b Task 2 + 01-03b Task 2 on-device playtests — run on the Pixel_4 Android emulator via local `expo run:android` dev-client. Confirmed by the user: walking-skeleton persistence (country pre-selects after kill/relaunch), full creation funnel fast (<2min, SC1), full season loop with EOS summary + attribute delta callouts + contract-renewal modal (fires at contract yearsRemaining=0, i.e. end of season 2 from the 2yr start), and mid-season force-kill/relaunch resumes the exact state (SC3). No bugs found (the delta card sits below the 18-row EOS table — scroll, not a defect).
 - [x] Execute 01-05 (headless balance harness + SC5 golden) — DONE, green (commits `758e8d1` harness, `9153792` golden+round-trip). tools/balance-sim CLI + 3 CD-05 smoke invariants; harness:smoke real (was Plan-02 stub) + harness:long; career.golden.test.ts enforces SC5 (frozen fixture sha256 7a2b78…16ff); saveRoundTripDeterminism proves RNG resume across a real MMKV round-trip. 86/86 tests, tsc 0, eslint 0. ROADMAP phase 01 = Complete (8/8 summaries). INFRA-02 (golden-enforced) + INFRA-06 harness half. 2 deviations (clubId stamp; eslint.config.js guard). **ALL 8 Phase-1 plans now have SUMMARYs.**
 - [x] **DONE (2026-05-20) — INFRA-04/CI clean-checkout real-name resolution gap-closure** (commits `1ea125e` + `dc76746`): tracked real-name-free stubs at the imported `internal/*.json` paths + gitignored `*.private.json` sidecars; Metro + jest redirect stub→sidecar only under `EXPO_PUBLIC_USE_REAL_NAMES=true`; sweep reads sidecar-first; `import/no-unresolved` ignore removed; `emptyNames.js` deleted. Proven on a simulated clean checkout: typecheck RED→GREEN, lint/jest(89)/export/sweep(leak=0)/harness:smoke all exit 0; teeth confirmed (flag-on leak>0, flag-off leak=0). SUMMARY: `01-GAP-ci-realnames-resolution-SUMMARY.md`. Unblocks INFRA-06/SC4 CI.
+- [x] **Execute 04-01** (UI dependency foundation + dev-client build) — DONE, green (commit `a0fcd22`). `expo install`ed the seven locked-stack UI packages at SDK-55 pins (@react-navigation/bottom-tabs ^7.16.1, @shopify/flash-list 2.0.2, react-native-reanimated 4.2.1, react-native-worklets 0.7.4, react-native-gesture-handler ~2.30.0, @expo/vector-icons ^15.0.2, expo-font ~55.0.8); appended `react-native-worklets/plugin` as the LAST babel plugin (Reanimated 4 moved the transform to its own package). typecheck 0, 434/434 tests green. **Task 3 dev-client build VERIFIED on the Pixel_4 low-end emulator by the orchestrator:** `expo prebuild` + `expo run:android` → Gradle BUILD SUCCESSFUL 4m8s incl `:app:buildCMakeDebug[x86_64]` + `:app:mergeDebugNativeLibs` (the four native modules compiled + linked); app boots `Running "main" with {fabric:true}`, NO worklets/requireNativeComponent/red-box error, existing Hub renders fully. UI-01 (deps half). 2 handled deviations: worklets pinned 0.7.4 (not RESEARCH's 0.8.x upper bound — expo install is authoritative, clean dedupe, not a defect); declined+reverted the incidental `tsconfig.json#include` auto-edit `expo run:android` made (it dropped `.expo/types` + `expo-env.d.ts` — a type-coverage regression, not in plan scope). **DOWNSTREAM HANDOFF for 04-02:** `expo prebuild` warned `userInterfaceStyle: Install expo-system-ui to enable this feature` — the OS-follow dark/light theme work in 04-02 likely needs `npx expo install expo-system-ui` + re-prebuild before it works on-device. SUMMARY: `04-01-SUMMARY.md`.
 - [ ] **DEFERRED (Phase-2 PERS):** wire the two durable save paths — careerStore Zustand persist (the only path the app writes) does NOT flow through SaveEnvelope validation; App.tsx's hydrateFromSave validates a SaveEnvelope nothing in src/ writes. Logged in `deferred-items.md`. Natural home for the WorldStateV1 v1→v2 migration (deprecate tableState, make squads/calendar/table/matchHistory required).
 
 ### Blockers / Deferred
