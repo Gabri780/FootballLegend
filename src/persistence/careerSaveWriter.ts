@@ -1,4 +1,5 @@
 import { defaultSaveStore } from './hydrate';
+import { MmkvSaveStore } from './mmkvSaveStore';
 import type { SaveStore } from './saveStore';
 import type { SaveEnvelopeT } from './schema';
 
@@ -25,6 +26,14 @@ import type { SaveEnvelopeT } from './schema';
  * `MmkvSaveStore.write()` stamps `schemaVersion` + `checksum`; the boot path
  * (`hydrate`) validates + forward-migrates that exact envelope. Routing the live
  * writes here is what makes INFRA-01 genuinely delivered end-to-end.
+ *
+ * 04-09 (CR-01) — the writer is NO LONGER permanently bound to slot 0. The default
+ * binding is still slot 0 (`defaultSaveStore`), but the durable writer now FOLLOWS
+ * the active slot: `setCareerSaveSlot(slotId)` repoints `store` to a fresh
+ * slot-keyed `MmkvSaveStore`, called from `careerStore.setActiveSlot` (slot pick)
+ * and the new-career funnel (first-free-slot assignment). Without this, playing
+ * slot 1 or 2 silently overwrote slot 0's save and PERS-01 multi-slot isolation was
+ * unmet on the write path.
  */
 
 const DEBOUNCE_MS = 1000;
@@ -41,6 +50,17 @@ let store: SaveStore = defaultSaveStore;
 /** Test seam: inject an in-memory SaveStore. Always reset in afterEach. */
 export function __setCareerSaveStore(s: SaveStore): void {
   store = s;
+}
+
+/**
+ * 04-09 (CR-01) — sanctioned PRODUCTION setter: repoint the durable writer to a
+ * chosen slot. Called by `careerStore.setActiveSlot` (slot pick) and the
+ * new-career funnel so the durable SaveEnvelope writes land in the active slot's
+ * keys (`save.slot{N}.active`/`.backup`) instead of always slot 0. Distinct from
+ * `__setCareerSaveStore` (which injects an arbitrary in-memory store for tests).
+ */
+export function setCareerSaveSlot(slotId: number): void {
+  store = new MmkvSaveStore(slotId);
 }
 
 /** Perform one durable write: rotate the prior active to backup (D-14), then write. */

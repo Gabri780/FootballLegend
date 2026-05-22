@@ -4,6 +4,7 @@ import { mmkvZustandStorage } from './persistence';
 import {
   scheduleCareerSave,
   flushCareerSave,
+  setCareerSaveSlot,
   type CareerSavePayload,
 } from '@/persistence/careerSaveWriter';
 import type {
@@ -43,9 +44,15 @@ const STARTING_AGE = 17;
  */
 let activeSlot = 0;
 
-/** Set the slot the live career writes into (slot pick / new-career routing). */
+/**
+ * Set the slot the live career writes into (slot pick / new-career routing).
+ * 04-09 (CR-01) — also repoint the DURABLE SaveEnvelope writer so the slot-index
+ * card AND the durable save agree on the active slot. Without this the writer
+ * stayed pinned to slot 0 and playing slot 1/2 overwrote slot 0's save.
+ */
 export function setActiveSlot(slotId: number): void {
   activeSlot = slotId;
+  setCareerSaveSlot(slotId);
 }
 
 /** The slot the live career currently occupies (the slot-manager delete target). */

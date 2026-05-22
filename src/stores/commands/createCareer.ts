@@ -1,11 +1,26 @@
-import { useCareerStore, persistCareerNow } from '@/stores/careerStore';
+import { useCareerStore, persistCareerNow, setActiveSlot } from '@/stores/careerStore';
 import { generatePlayer } from '@/domain/creation/generatePlayer';
 import type { Position } from '@/domain/attributes/schema';
 import type { Specialty } from '@/domain/creation/specialty';
 import { Rng } from '@/domain/rng';
 import { loadLeague } from '@/content/leagueProvider';
 import { resetTo } from '@/platform/navigationRef';
+import { readSlotIndex } from '@/persistence/slotIndex';
 import type { WorldStateV2T } from '@/persistence/schema';
+
+// D-12 — at most three save slots. A new career claims the lowest free slot id so
+// it never clobbers an existing career; if all three are occupied, fall back to
+// slot 0 (slot-full creation UX is tracked separately and out of scope here).
+const MAX_SLOTS = 3;
+
+/** Lowest slot id in 0..MAX_SLOTS-1 not present in the index (else 0 when full). */
+function firstFreeSlot(): number {
+  const { slots } = readSlotIndex();
+  for (let id = 0; id < MAX_SLOTS; id++) {
+    if (!(id in slots)) return id;
+  }
+  return 0;
+}
 
 export interface CreateCareerPayload {
   /** The validated raw player name (Confirm screen ran RawPlayerName already). */
@@ -92,6 +107,12 @@ export function createCareer({ rawName }: CreateCareerPayload): void {
     world,
     rngState: rng.snapshot(),
   });
+
+  // 04-09 (CR-01 / WR-03) — assign the first FREE slot BEFORE the first durable
+  // write so a new career never clobbers an existing slot-0 career. setActiveSlot
+  // both repoints the durable writer (so persistCareerNow lands in the new slot)
+  // and keys refreshActiveSlotCard to the new slot's index card.
+  setActiveSlot(firstFreeSlot());
 
   // INFRA-01 — durable write through the validated/checksummed SaveEnvelope (the
   // ONE source of truth). Fire-and-forget: persistCareerNow rotates the backup
