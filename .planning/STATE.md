@@ -3,13 +3,13 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: executing
-last_updated: "2026-05-22T09:36:58.536Z"
+last_updated: "2026-05-22T09:50:47.729Z"
 progress:
   total_phases: 7
   completed_phases: 3
   total_plans: 30
-  completed_plans: 30
-  percent: 43
+  completed_plans: 32
+  percent: 44
 ---
 
 # STATE: FootballLegend
@@ -28,13 +28,13 @@ progress:
 ## Current Position
 
 Phase: 04 (persistence-hardening-bitlife-ui-shell) — EXECUTING
-Plan: 7 of 8 (04-01..04-06 complete; history timeline + per-season drill-down done)
+Plan: 8 of 8 (04-01..04-07 complete; world Liga/Copas/Selección + forward-filling Palmarés done)
 
 - **Milestone:** v1
 - **Phase:** 4
-- **Plan:** 04-06 complete — next is 04-07 (world Liga/Copas/Selección + Palmarés, Wave 5)
+- **Plan:** 04-07 complete — next is 04-08 (a11y + perf, the final Phase-4 plan)
 - **Status:** Executing Phase 04
-- **Progress:** [██████████] 97%
+- **Progress:** [██████████] 100%
 
 ### Current Goal
 
@@ -66,6 +66,7 @@ Player can create a footballer and play one season-by-season career to completio
 | 04-03 | ~11 min | 3 (all TDD) | 8 created + 7 modified | 460 passing (+18) | tsc 0, lint 0, sweep leak=0 — PERS-01 + PERS-02. Slot-keyed MmkvSaveStore(slotId) + slotIndex.ts (Zod fail-safe) + hydrateSlot(n) + A3 legacy-save adoption into slot 0; deleteCareer (parameterized 4-table purge) + life_beat table + season-close flush (seasonLifeBeats buffer); frozen v1/v2/v3 golden corpus + crossVersionGolden test + coverage-of-all-versions CI gate. SaveStore interface byte-unchanged. 3 deviations (2 Rule-3 caller/mock fixups; 1 Rule-2 port-method clarification) |
 | 04-05 | ~18 min | 3 | 6 created + 8 modified | 487 passing (+16) | tsc 0, lint 0, sweep leak=0 — PERS-01 + UI-01. Boot→slot→play vertical slice: SlotPicker boot entry (≤3 rich cards from slotIndex, New career cell hidden at 3, empty state) + slot pick → setActiveSlot + hydrateSlot(n) → rehydrateFromPayload → shell; refreshActiveSlotCard wired into persistCareerNow (closes the 04-03 live-index handoff); destructive slot-delete (SlotCard menu glyph + SlotPicker confirm + settings slot-manager → clear+deleteCareerHistory+index removal, slot-scoped); CarreraFeed = reverse-chron FlashList of memoized FeedEntry (match/news/life-beat/cascade) + pinned AVANZAR (caption flips at season boundary), re-homes Carrera tab on the feed (resetTo('Hub')→CarreraFeed); D-07 FadeInDown on new top entries only (native driver) + cascade reveal. 3 deviations (all Rule 3 blocking: deleteCareerHistory over getHistoryStore seam; resetTo re-root; reanimated mock FadeInDown). |
 | 04-06 | ~10 min | 3 | 6 created + 3 modified | 492 passing (+5) | tsc 0, lint 0, sweep leak=0 — PERS-02 + UI-03. Unlimited scroll-back history: HistoryTimeline = single reverse-chron FlashList grouped by season (sticky SeasonGroupHeaders) + memoized SeasonSummaryCard leading each group + jump-by-season rail (role=adjustable); SeasonDrillDown = per-season match-by-match secondary FlashList (D-15). listSeasons = the only eager (index) read; readSeason/readLifeBeats paged PER-SEASON-GROUP (PAGE_SIZE window + onEndReached + jump-load) — never the whole career (Pitfall 5/SC2). Read-side via 3 careerStore seams (readCareerSeasons/Season/LifeBeats) over getHistoryStore() so the screen never imports native expo-sqlite. historyPaging.test (30-season) proves readSeason count at mount < season count. 1 deviation (Rule 3: read-side careerStore seams vs direct port import). |
+| 04-07 | ~8 min | 3 | 9 created + 3 modified | 497 passing (+5) | tsc 0, lint 0, sweep leak=0 — UI-01 + PERS-02. Equipo-Mundo world slice: EquipoMundo = 3-segment Liga/Copas/Selección Pill selector (role tablist/tab, keeps 5-tab bar) + Roll-of-honour entry; LigaView = full league table (own row accent, relegation destructive) + league selector + CD-06 hybrid scorers (selectLiveSoFarScorers over the player's own matchHistory for the player league + selectLastGoldenBoot for others, NO new cross-league engine) + Ballon d'Or row; CopasView = collapsible cup/continental bracket columns (elimination destructive, own path accent) over world.competitions; SeleccionView = re-homed call-up/qualifier/tournament with no-call-up empty state; PalmaresView+PalmaresYearBlock = forward-filling roll-of-honour FlashList (buildPalmares over world.competitions + world.seasonAwards, newest-first, no backfill) + "The records start now." empty state. EVERY name via displayName(); palmaresRealNameSafety test (G1 coverage guard) + sweep green. 1 deviation (Rule 3: Palmarés sources the live world, not the SQLite summaries — strictly richer, covers all 5 D-13 winner categories). |
 | 04-04 | ~10 min | 3 | 8 created + 5 modified | 471 passing (+11) | tsc 0, lint 0, sweep leak=0 — UI-01. 5-tab BitLife shell (Carrera/Vida/Mundo/Historial/Ajustes per-tab native stacks + createBottomTabNavigator + custom AppTabBar active=accent/inactive=textMuted role=tab i18n) + funnel/shell split in App.tsx (player-state-driven); PersistentHeader (CD-05 four values: club+crest/age·season/net €/reputation) + D-07 €/reputation tick-up flash (Reanimated useSharedValue+withTiming+useAnimatedStyle, native driver, ~350ms, per-instance prev refs); InterruptLayer (D-08 blocking overlay over any tab) + BackHandler (CD-01: interrupt consumes back unconditionally, within-tab goBack, non-Carrera root→Carrera, Carrera root→confirm-exit) + shared interruptState selector. Mundo/Historial root on hub as placeholders (04-06/04-07 land data views). 2 deviations (both Rule 3 blocking: reanimated jest mock; resetTo('Hub') re-roots Carrera tab + App.tsx player-subscribed root). |
 
 ## Accumulated Context
