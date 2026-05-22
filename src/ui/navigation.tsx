@@ -26,6 +26,7 @@ import { ImageView } from './screens/life/ImageView';
 import { HealthView } from './screens/life/HealthView';
 import { LifeEventModal } from './screens/life/LifeEventModal';
 import { HistoryTimeline } from './screens/history/HistoryTimeline';
+import { SeasonDrillDown } from './screens/history/SeasonDrillDown';
 import { View, StyleSheet } from 'react-native';
 import { AppTabBar } from './shell/AppTabBar';
 import { PersistentHeader } from './shell/PersistentHeader';
@@ -74,6 +75,8 @@ export type RootRoute =
   | 'MoneyView'
   | 'ImageView'
   | 'HealthView'
+  | 'History'
+  | 'SeasonDrillDown'
   | 'Settings';
 
 const Funnel = createNativeStackNavigator();
@@ -151,6 +154,7 @@ function HistorialStack() {
   return (
     <HistorialNav.Navigator screenOptions={stackOptions}>
       <HistorialNav.Screen name="History" component={HistoryTimeline} />
+      <HistorialNav.Screen name="SeasonDrillDown" component={SeasonDrillDown} />
     </HistorialNav.Navigator>
   );
 }

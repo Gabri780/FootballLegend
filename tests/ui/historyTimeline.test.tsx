@@ -1,10 +1,12 @@
-import { render, act, waitFor } from '@testing-library/react-native';
+import { render, act, waitFor, fireEvent } from '@testing-library/react-native';
 import { I18nextProvider } from 'react-i18next';
 import { NavigationContainer } from '@react-navigation/native';
+import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { i18n } from '@/i18n';
 import { ThemeProvider } from '@/ui/theme/ThemeContext';
 import { HistoryTimeline } from '@/ui/screens/history/HistoryTimeline';
+import { SeasonDrillDown } from '@/ui/screens/history/SeasonDrillDown';
 import { useCareerStore, setHistoryStore } from '@/stores/careerStore';
 import type {
   HistoryStore,
@@ -141,5 +143,38 @@ describe('HistoryTimeline (D-14/D-16, PERS-02)', () => {
     });
     const jump = screen.getByLabelText(i18n.t('ui:history.jumpA11y'));
     expect(jump.props.accessibilityRole).toBe('adjustable');
+  });
+});
+
+const Stack = createNativeStackNavigator();
+function historyStack() {
+  return (
+    <Stack.Navigator screenOptions={{ headerShown: false }}>
+      <Stack.Screen name="History" component={HistoryTimeline} />
+      <Stack.Screen name="SeasonDrillDown" component={SeasonDrillDown} />
+    </Stack.Navigator>
+  );
+}
+
+describe('SeasonDrillDown (D-15, PERS-02)', () => {
+  it('tapping a season opens the drill-down rendering one row per stored match', async () => {
+    const { store } = makeStore([1, 2, 3]);
+    setHistoryStore(store);
+    const screen = render(provider(historyStack()));
+
+    // Open season 2's drill-down via its summary card "View all matches".
+    await waitFor(() => {
+      expect(screen.getAllByText(i18n.t('ui:history.viewMatches')).length).toBe(3);
+    });
+    // The summary cards render newest-first (season 3, 2, 1) — the 2nd is season 2.
+    fireEvent.press(screen.getAllByText(i18n.t('ui:history.viewMatches'))[1]);
+
+    // The drill-down title for season 2 appears, plus one row per stored match
+    // (seasonResult() stores 2 player matches per season).
+    expect(await screen.findByText(i18n.t('ui:history.drilldown.title', { season: 2 }))).toBeTruthy();
+    await waitFor(() => {
+      // Each match row shows the scoreline "club_a 2-0 club_b" / "club_a 0-0 club_b".
+      expect(screen.getAllByText(/2-0|0-0/).length).toBeGreaterThanOrEqual(2);
+    });
   });
 });
