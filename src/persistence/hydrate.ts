@@ -67,8 +67,26 @@ export async function hydrate(store: SaveStore): Promise<HydrateResult> {
   }
 }
 
+// 04-03 (CD-03 / PERS-01) — slot selection is a caller concern; the per-slot
+// boot path is `hydrateSlot(n)`. Slot 0 is the default/active slot (the A3
+// legacy-save adoption target — see slotIndex.ts), so `defaultSaveStore` and the
+// arg-less `hydrateFromSave()` continue to operate on slot 0. This keeps every
+// pre-04-03 caller (App.tsx boot, save-unreadable wipe, careerSaveWriter) working
+// unchanged while the slot picker uses the explicit `hydrateSlot(n)` factory.
+const DEFAULT_SLOT = 0;
+
+/**
+ * Per-slot boot loader (D-11) — the slot picker calls this with the picked slot
+ * id. Constructs the slot-keyed `MmkvSaveStore` and runs the SAME D-16 hydrate
+ * path (validateAndMigrate + active→backup→throw) so every slot gets identical
+ * corruption resilience.
+ */
+export function hydrateSlot(slotId: number): Promise<HydrateResult> {
+  return hydrate(new MmkvSaveStore(slotId));
+}
+
 // Module-level singleton so every boot/retry path shares one MMKV instance.
-const defaultSaveStore: SaveStore = new MmkvSaveStore();
+const defaultSaveStore: SaveStore = new MmkvSaveStore(DEFAULT_SLOT);
 
 /**
  * Boot-path convenience wrapper (01-01b App.tsx + SaveUnreadable retry).

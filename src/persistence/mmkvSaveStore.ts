@@ -23,12 +23,28 @@ function versionForPayload(payload: unknown): number {
 // `createMMKV({id})` factory; `MMKV` is now a type-only export. See SUMMARY.
 const mmkv = createMMKV({ id: 'football-legend-save' });
 
+/**
+ * 04-03 (CD-03 / PERS-01) — the save store is now parameterized by slot id so
+ * multiple careers coexist (D-11/D-12). Slot selection is a CALLER concern (the
+ * boot/slot-picker path constructs `new MmkvSaveStore(slotId)`); the `SaveStore`
+ * interface is unchanged so the Phase-7 `CloudSyncSaveStore` decorator contract
+ * is preserved. All slots share the ONE `football-legend-save` instance above and
+ * key by `save.slot{N}.active`/`save.slot{N}.backup`, so each slot's save +
+ * backup are fully isolated and `clear()` is slot-scoped (no cross-contamination,
+ * Pitfall 3 / T-04-03-02).
+ */
 export class MmkvSaveStore implements SaveStore {
-  private static K_ACTIVE = 'save.active';
-  private static K_BACKUP = 'save.backup';
+  constructor(private slotId: number) {}
+
+  private kActive(): string {
+    return `save.slot${this.slotId}.active`;
+  }
+  private kBackup(): string {
+    return `save.slot${this.slotId}.backup`;
+  }
 
   async read(): Promise<unknown | null> {
-    const s = mmkv.getString(MmkvSaveStore.K_ACTIVE);
+    const s = mmkv.getString(this.kActive());
     return s ? JSON.parse(s) : null;
   }
 
@@ -38,11 +54,11 @@ export class MmkvSaveStore implements SaveStore {
       checksum: await computeChecksum(payload),
       payload,
     };
-    mmkv.set(MmkvSaveStore.K_ACTIVE, JSON.stringify(envelope));
+    mmkv.set(this.kActive(), JSON.stringify(envelope));
   }
 
   async readBackup(): Promise<unknown | null> {
-    const s = mmkv.getString(MmkvSaveStore.K_BACKUP);
+    const s = mmkv.getString(this.kBackup());
     return s ? JSON.parse(s) : null;
   }
 
@@ -52,18 +68,18 @@ export class MmkvSaveStore implements SaveStore {
       checksum: await computeChecksum(payload),
       payload,
     };
-    mmkv.set(MmkvSaveStore.K_BACKUP, JSON.stringify(envelope));
+    mmkv.set(this.kBackup(), JSON.stringify(envelope));
   }
 
   // D-14 — one active + one rotating backup. Copies the raw active envelope
   // string so the backup keeps its own checksum (no re-hash needed).
   async rotateBackup(): Promise<void> {
-    const active = mmkv.getString(MmkvSaveStore.K_ACTIVE);
-    if (active) mmkv.set(MmkvSaveStore.K_BACKUP, active);
+    const active = mmkv.getString(this.kActive());
+    if (active) mmkv.set(this.kBackup(), active);
   }
 
   async clear(): Promise<void> {
-    mmkv.remove(MmkvSaveStore.K_ACTIVE);
-    mmkv.remove(MmkvSaveStore.K_BACKUP);
+    mmkv.remove(this.kActive());
+    mmkv.remove(this.kBackup());
   }
 }

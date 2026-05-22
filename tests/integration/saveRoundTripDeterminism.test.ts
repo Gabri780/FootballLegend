@@ -130,7 +130,7 @@ describe('save round-trip determinism (SC3 ∩ SC5)', () => {
       careerLog: [],
       currentDate: careerA.currentDate,
     };
-    const store = new MmkvSaveStore();
+    const store = new MmkvSaveStore(0); // 04-03 — slot 0 default/active slot.
     await store.clear();
     await store.write(payloadA);
 
@@ -174,7 +174,7 @@ describe('save round-trip determinism (SC3 ∩ SC5)', () => {
     await flushCareerSave();
 
     const before = useCareerStore.getState().rngState!;
-    const store = new MmkvSaveStore();
+    const store = new MmkvSaveStore(0); // 04-03 — slot 0 default/active slot.
     await store.clear();
     await store.write({
       rngSeed: useCareerStore.getState().rngSeed!,

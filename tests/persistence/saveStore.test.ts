@@ -8,7 +8,7 @@ describe('MmkvSaveStore — INFRA-01 round-trip', () => {
   let store: MmkvSaveStore;
 
   beforeEach(async () => {
-    store = new MmkvSaveStore();
+    store = new MmkvSaveStore(0); // 04-03 — slot-keyed; slot 0 is the default/active slot.
     await store.clear();
   });
 
