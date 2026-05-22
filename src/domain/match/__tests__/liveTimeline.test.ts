@@ -127,3 +127,89 @@ describe('buildLiveTimeline (CD-01)', () => {
     expect(t.tie.awayGoals).toBe(2);
   });
 });
+
+describe('buildLiveTimeline shootout append (05-03 / D-14/D-15)', () => {
+  const SHOOTOUT_CTX = (l: PlayerLineV1T, playerSlot = 4) => ({
+    teamId: 'club.player',
+    competitionKey: 'continental.s4',
+    round: 'F',
+    line: l,
+    shootout: {
+      playerSlot,
+      playerSide: 'home' as const,
+      takerStats: { penalties: 80, composure: 80 },
+      keeperRating: 68,
+    },
+  });
+
+  function buildSO(homeGoals: number, awayGoals: number, l: PlayerLineV1T, seed: string, slot = 4) {
+    return buildLiveTimeline(tie(homeGoals, awayGoals), SHOOTOUT_CTX(l, slot), new Prando(seed));
+  }
+
+  it('a drawn KO with a shootout context appends shootout-kick beats + a summary', () => {
+    const t = buildSO(1, 1, line(0), 'drawn-so');
+    expect(t.drawnKO).toBe(true);
+    expect(t.shootout).toBeDefined();
+    expect(['home', 'away']).toContain(t.shootout!.winner);
+    const soBeats = t.beats.filter((b) => b.kind === 'shootout-kick' || b.kind === 'player-penalty');
+    expect(soBeats.length).toBeGreaterThan(0);
+  });
+
+  it('a decided KO does NOT append a shootout (no shootout summary, no kick beats)', () => {
+    const t = buildSO(2, 1, line(1), 'decided-so');
+    expect(t.drawnKO).toBe(false);
+    expect(t.shootout).toBeUndefined();
+    const soBeats = t.beats.filter((b) => b.kind === 'shootout-kick' || b.kind === 'player-penalty');
+    expect(soBeats.length).toBe(0);
+  });
+
+  it('a drawn KO WITHOUT a shootout context appends nothing (05-01 back-compat)', () => {
+    const t = build(1, 1, line(0), 'no-ctx');
+    expect(t.drawnKO).toBe(true);
+    expect(t.shootout).toBeUndefined();
+    const soBeats = t.beats.filter((b) => b.kind === 'shootout-kick' || b.kind === 'player-penalty');
+    expect(soBeats.length).toBe(0);
+  });
+
+  it('CD-06: the ONLY beat carrying needsInput is a player-penalty shootout kick', () => {
+    // Slot 1 home always comes up → the player kicks → exactly one player-penalty.
+    const t = buildSO(2, 2, line(0), 'cd06', 1);
+    const inputBeats = t.beats.filter((b) => 'needsInput' in b && b.needsInput === true);
+    expect(inputBeats.length).toBe(1);
+    expect(inputBeats[0].kind).toBe('player-penalty');
+    // Every other beat (incl. shootout-kick) carries NO needsInput field.
+    for (const b of t.beats) {
+      if (b.kind !== 'player-penalty') expect('needsInput' in b).toBe(false);
+    }
+    expect(t.shootout!.playerKicked).toBe(true);
+  });
+
+  it('a shootout decided before the player slot yields NO player-penalty beat (D-15)', () => {
+    let found = false;
+    for (let i = 0; i < 2000 && !found; i++) {
+      const t = buildSO(2, 2, line(0), `d15-${i}`, 4);
+      const playerPenalty = t.beats.find((b) => b.kind === 'player-penalty');
+      if (!playerPenalty && t.shootout!.playerKicked === false) {
+        found = true;
+        expect(t.beats.some((b) => b.kind === 'shootout-kick')).toBe(true);
+      }
+    }
+    expect(found).toBe(true);
+  });
+
+  it('shootout kick beats carry the running tally', () => {
+    const t = buildSO(1, 1, line(0), 'tally', 1);
+    const kicks = t.beats.filter((b) => b.shootout);
+    expect(kicks.length).toBeGreaterThan(0);
+    for (const k of kicks) {
+      expect(typeof k.shootout!.homeScore).toBe('number');
+      expect(typeof k.shootout!.awayScore).toBe('number');
+    }
+  });
+
+  it('determinism: same drawn tie + shootout ctx + seed -> identical timeline', () => {
+    const a = buildSO(1, 1, line(0), 'so-det', 1);
+    const b = buildSO(1, 1, line(0), 'so-det', 1);
+    expect(a).toEqual(b);
+  });
+});

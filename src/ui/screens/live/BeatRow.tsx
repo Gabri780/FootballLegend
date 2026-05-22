@@ -67,6 +67,10 @@ function glyphFor(kind: BeatKind): { icon: GlyphDescriptor; tint: 'accent' | 'de
       return { icon: { family: 'Ionicons', name: 'time-outline' }, tint: 'textMuted' };
     case 'final-whistle':
       return { icon: { family: 'Ionicons', name: 'flag' }, tint: 'textMuted' };
+    case 'shootout-kick':
+      // 05-03 — an NPC shootout kick; tinted by its resolved outcome (set in the
+      // headline/tint logic below via the beat's shootout state).
+      return { icon: { family: 'Ionicons', name: 'football' }, tint: 'textMuted' };
     case 'player-penalty':
       return { icon: { family: 'Ionicons', name: 'football' }, tint: 'accent' };
   }
