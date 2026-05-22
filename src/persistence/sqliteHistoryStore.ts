@@ -10,6 +10,7 @@ import {
   type ClosedSeasonTransfer,
   type ClosedSeasonLifeBeat,
 } from './historyStore';
+import { PlayerLineV1 } from './schema';
 
 /**
  * The `expo-sqlite` implementation of the closed-season `HistoryStore` port
@@ -197,7 +198,10 @@ export class SqliteHistoryStore implements HistoryStore {
     const playerMatches: ClosedSeasonPlayerMatch[] = matchRows.map((r) => ({
       week: r.week,
       fixtureId: r.fixture_id,
-      line: JSON.parse(r.line_json),
+      // Validate the untrusted on-disk player line on read (T-05-01) — mirrors
+      // the SummarySchema.parse / LifeBeatSchema.parse gates above. A tampered
+      // or shape-broken row throws here rather than flowing into the app.
+      line: PlayerLineV1.parse(JSON.parse(r.line_json)),
     }));
 
     const transferRows = await database.getAllAsync<TransferRow>(
