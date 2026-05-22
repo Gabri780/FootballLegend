@@ -81,8 +81,8 @@ Sandbox-style BitLife public image: balanced, realistic, feeds back into other s
 - [x] **PERS-01**: Multiple save slots are supported; each save survives app updates via the migration framework
 - [x] **PERS-02**: Career history view renders a virtualized list of all past events / seasons / decisions for unlimited scroll-back
 - [x] **UI-01**: Entire UI is text + icons + menus (no avatars, no 2D/3D characters); menu depth ≤ 3 from any common task
-- [ ] **UI-02**: Accessibility: large-text mode supported; screen-reader labels on all interactive elements
-- [x] **UI-03**: Runs smoothly on a representative low-end Android device (defined during Phase 1 as the target validation device)
+- [x] **UI-02**: Accessibility: large-text mode supported; screen-reader labels on all interactive elements
+- [x] **UI-03**: Runs smoothly on a representative low-end Android device (defined during Phase 1 as the target validation device) — _SC5 PARTIAL: cold start (2525ms ≤3s) + low scroll jank measured on the Pixel_4 emulator proxy (04-08); a true ≥50fps verdict is device-pending on physical low-end hardware (Galaxy A14-tier) per D-18._
 
 ### Post-Retirement
 
@@ -202,8 +202,8 @@ Explicitly excluded for v1. Documented to prevent scope creep.
 | PERS-01 | Phase 4 | Complete |
 | PERS-02 | Phase 4 | Complete |
 | UI-01 | Phase 4 | Complete |
-| UI-02 | Phase 4 | Pending |
-| UI-03 | Phase 4 | Complete |
+| UI-02 | Phase 4 | Complete |
+| UI-03 | Phase 4 | Complete (SC5 PARTIAL — ≥50fps device-pending, D-18) |
 | POST-01 | Phase 6 | Pending |
 | POST-02 | Phase 6 | Pending |
 | MONEY-01 | Phase 7 | Pending |
