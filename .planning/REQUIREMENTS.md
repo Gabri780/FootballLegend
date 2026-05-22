@@ -82,7 +82,7 @@ Sandbox-style BitLife public image: balanced, realistic, feeds back into other s
 - [x] **PERS-02**: Career history view renders a virtualized list of all past events / seasons / decisions for unlimited scroll-back
 - [x] **UI-01**: Entire UI is text + icons + menus (no avatars, no 2D/3D characters); menu depth ≤ 3 from any common task
 - [ ] **UI-02**: Accessibility: large-text mode supported; screen-reader labels on all interactive elements
-- [ ] **UI-03**: Runs smoothly on a representative low-end Android device (defined during Phase 1 as the target validation device)
+- [x] **UI-03**: Runs smoothly on a representative low-end Android device (defined during Phase 1 as the target validation device)
 
 ### Post-Retirement
 
@@ -203,7 +203,7 @@ Explicitly excluded for v1. Documented to prevent scope creep.
 | PERS-02 | Phase 4 | Complete |
 | UI-01 | Phase 4 | Complete |
 | UI-02 | Phase 4 | Pending |
-| UI-03 | Phase 4 | Pending |
+| UI-03 | Phase 4 | Complete |
 | POST-01 | Phase 6 | Pending |
 | POST-02 | Phase 6 | Pending |
 | MONEY-01 | Phase 7 | Pending |
