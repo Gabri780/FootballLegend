@@ -28,12 +28,12 @@ progress:
 ## Current Position
 
 Phase: 05 (Spectator Drama — Live Match Engine) — EXECUTING
-Plan: 1 of 4
+Plan: 4 of 4 (all executed; awaiting phase verification)
 
 - **Milestone:** v1
 - **Phase:** 5
-- **Plan:** Not started
-- **Status:** Executing Phase 05
+- **Plan:** 05-04 complete (SC5 harness) — all 4 plans executed
+- **Status:** Executing Phase 05 — ready for /gsd:verify-work 05
 - **Progress:** [██████████] 100%
 
 ### Current Goal
@@ -71,6 +71,7 @@ Player can create a footballer and play one season-by-season career to completio
 | 04-04 | ~10 min | 3 | 8 created + 5 modified | 471 passing (+11) | tsc 0, lint 0, sweep leak=0 — UI-01. 5-tab BitLife shell (Carrera/Vida/Mundo/Historial/Ajustes per-tab native stacks + createBottomTabNavigator + custom AppTabBar active=accent/inactive=textMuted role=tab i18n) + funnel/shell split in App.tsx (player-state-driven); PersistentHeader (CD-05 four values: club+crest/age·season/net €/reputation) + D-07 €/reputation tick-up flash (Reanimated useSharedValue+withTiming+useAnimatedStyle, native driver, ~350ms, per-instance prev refs); InterruptLayer (D-08 blocking overlay over any tab) + BackHandler (CD-01: interrupt consumes back unconditionally, within-tab goBack, non-Carrera root→Carrera, Carrera root→confirm-exit) + shared interruptState selector. Mundo/Historial root on hub as placeholders (04-06/04-07 land data views). 2 deviations (both Rule 3 blocking: reanimated jest mock; resetTo('Hub') re-roots Carrera tab + App.tsx player-subscribed root). |
 | 04-09 | ~6 min | 3 (TDD) | 2 created + 7 modified | 516 passing (+19) | tsc 0, lint 0, sweep leak=0 — CR-01 + CR-03 gap closure (PERS-01 write path). setCareerSaveSlot repoints the durable writer; setActiveSlot wires it; createCareer claims first-free-slot before first persist (WR-03). validateAndMigrate (async) verifies checksum vs PRE-migration payload → D-16 backup on shape-preserving corruption. RED tests slotWriteIsolation (A/B/C) + checksumVerify (D/E/F). 2 Rule-3 deviations (regenerated v1/v2/v3 fixture checksums GOLDEN_CORPUS_V*→real computeChecksum; loadFailure valid-envelope checksum). Commits 85d5190/3ea658f/dcfbe2f. |
 | 04-10 | ~14 min | 2 (TDD) | 0 created + 2 modified | 518 passing (+2) | tsc 0, lint 0, sweep leak=0 — CR-02 gap closure (UI-03/PERS-02), the LAST blocker. HistoryTimeline.scrollToIndex wrapped in try/catch (retain pendingJump on failure → retry on next rows change, never crash on out-of-window jump); loadGroupsUpTo race-safe (loadingRef in-flight guard + functional-setState season de-dupe before setGroups → no duplicate React keys). Per-season-group lazy reads / PAGE_SIZE / 3 callers / FlashList props unchanged (historyPaging still green). RED-first tests A (no-throw + retry) + B (interleaved loads, no dup keys) via a controllable FlashList mock. No deviations. Commits e0f7a65 (RED) / 714986d (GREEN). |
+| 05-04 | ~20 min | 2 | 1 created + 3 modified | 617 passing (+6) | tsc 0, lint 0, sweep leak=0 — SC5 (CD-07). assertLiveVsAggregateConsistency accumulates mean goals/assists/rating over 1k synthetic KO matches × 2 held-constant profiles (attacker ST + defender CB) for BOTH the aggregate resolvePlayerLine (rng.match) and live synthesizeLine (rng.liveMatch) paths — both fed the SAME sampled scoreline (rng.world) — and band-asserts each pair within tolerance (goals/assists ±0.10, rating ±0.30) with descriptive throws naming the failing metric. Wired into harness:long (runs once post-loop). Jest proves teeth: consistent passes, skewed GOALS/RATING throw. Boundary held (grep expo-sqlite/src/ui/src/stores = 0). ROADMAP D-13 stale 'pre/post-match agency hooks' already absent (no-op); plan-progress 3/4→4/4; D-16 Goal/SC2 untouched. golden byte-identical. No deviations. Commits bebd4bd / 5ae8bab. |
 
 ## Accumulated Context
 
