@@ -414,6 +414,22 @@
       "body": "Your active save and backup will both be deleted. This can't be undone."
     }
   },
+  "slots": {
+    "title": "Choose a career",
+    "newCareer": "New career",
+    "empty": {
+      "heading": "No careers yet.",
+      "body": "Start your first career and live the life of a footballer."
+    },
+    "cardA11y": "{{name}} at {{club}}, age {{age}}, season {{season}}, overall {{ovr}}",
+    "deleteA11y": "Delete {{name}}'s career",
+    "delete": {
+      "heading": "Delete this career?",
+      "body": "{{playerName}} at {{club}} — age {{age}}, season {{season}}. This permanently erases the career, its full history, and its records. It cannot be undone.",
+      "confirm": "Delete career",
+      "keep": "Keep it"
+    }
+  },
   "shell": {
     "tab": {
       "career": {

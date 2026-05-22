@@ -18,8 +18,30 @@ import type {
 } from '@/persistence/schema';
 import type { EndOfSeasonDeltaResult } from '@/domain/progression/endOfSeasonDelta';
 import type { HistoryStore, ClosedSeasonRecord } from '@/persistence/historyStore';
+import { readSlotIndex, writeSlotIndex, type SlotCardT } from '@/persistence/slotIndex';
 import { seedLifeState } from '@/domain/life/createLife';
 import type { EffectT } from '@/domain/events/dsl';
+
+/**
+ * 04-05 — the displayed age advances one per season played from the D-04 fixed
+ * starting age (mirrors the PersistentHeader convention so the slot card's age
+ * matches the in-shell header).
+ */
+const STARTING_AGE = 17;
+
+/**
+ * 04-05 — the slot the live career persists into. Slot selection is a caller
+ * concern; the default/active slot is 0 (the A3 adoption target + the
+ * `defaultSaveStore` slot), so the live save writer and the slot-index refresh
+ * agree on which slot the running career occupies until multi-slot creation
+ * routing lands (a later plan). The slot picker sets this on a slot pick.
+ */
+let activeSlot = 0;
+
+/** Set the slot the live career writes into (slot pick / new-career routing). */
+export function setActiveSlot(slotId: number): void {
+  activeSlot = slotId;
+}
 
 interface CurrentDate {
   season: number;
@@ -356,7 +378,41 @@ export function persistCareerSoon(): void {
 
 export async function persistCareerNow(): Promise<void> {
   persistCareerSoon();
+  refreshActiveSlotCard();
   await flushCareerSave();
+}
+
+/**
+ * 04-05 (D-12 handoff) — refresh the ACTIVE slot's rich card in the MMKV slot
+ * index from the live career slice. The slot picker renders these cards WITHOUT
+ * hydrating each full save, so the live career must keep its card current at the
+ * same natural breakpoints the save flushes (`persistCareerNow` — commitCareer /
+ * advanceMatchday / AppState background / season close). No-op until a career is
+ * committed (no player/seed yet). Fail-soft: a malformed write is swallowed (the
+ * picker fails safe to empty), never crashing the matchday hot path.
+ */
+export function refreshActiveSlotCard(): void {
+  const s = useCareerStore.getState();
+  if (!s.player || !s.rngSeed) return;
+  const card: SlotCardT = {
+    seed: s.rngSeed,
+    rawName: s.player.rawName,
+    clubId: s.player.contract.clubId,
+    age: STARTING_AGE + Math.max(0, s.currentDate.season - 1),
+    season: s.currentDate.season,
+    ovr: s.player.ovr,
+    netWorth: s.life?.money.netWorth ?? 0,
+    reputation: s.life?.image.reputation ?? 0,
+  };
+  try {
+    const index = readSlotIndex();
+    index.slots[activeSlot] = card;
+    index.lastActive = activeSlot;
+    writeSlotIndex(index);
+  } catch {
+    // Index write failed (corrupt prior blob / shape drift) — the picker fails
+    // safe to empty; never crash the save path over a card refresh.
+  }
 }
 
 /**
@@ -471,6 +527,19 @@ export async function flushClosedSeasonToHistory(closedSeason: number): Promise<
   useCareerStore.getState().dropClosedSeasonMatches(closedSeason);
   useCareerStore.setState({ seasonLifeBeats: [] });
   await persistCareerNow();
+}
+
+/**
+ * 04-05 (CD-03) — purge ALL of a career's SQLite history (the single sanctioned
+ * `HistoryStore.deleteCareer`) for the slot-delete flow. Routed through the same
+ * lazily-loaded `getHistoryStore()` seam as the season-close flush so the UI never
+ * imports the native `SqliteHistoryStore` directly (keeping `expo-sqlite` out of
+ * the slot-picker module graph) and tests can inject an in-memory store via
+ * `setHistoryStore`. `careerId` is the slot's RNG seed (the stable per-career id).
+ */
+export async function deleteCareerHistory(careerId: string): Promise<void> {
+  const store = await getHistoryStore();
+  await store.deleteCareer(careerId);
 }
 
 export const useCareerStore = create<CareerState>()(

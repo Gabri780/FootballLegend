@@ -6,41 +6,44 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { I18nextProvider } from 'react-i18next';
 import { i18n } from './src/i18n';
 import { ThemeProvider } from './src/ui/theme/ThemeContext';
-import { hydrateFromSave } from './src/persistence/hydrate';
 import { flushCareerSave } from './src/persistence/careerSaveWriter';
 import { useCareerStore, mmkvZustandStorage } from './src/stores/careerStore';
 import { FunnelStack, Shell, type FunnelRoute } from './src/ui/navigation';
-import { SaveUnreadableScreen } from './src/ui/screens/system/save-unreadable';
+import { SlotPicker } from './src/ui/screens/slots/SlotPicker';
 import { navigationRef } from './src/platform/navigationRef';
 
-type Hydration = 'pending' | 'ok' | 'failed';
+/**
+ * Boot mode (04-05, D-11). The app no longer hydrates a single save directly on
+ * boot; it lands on the SLOT PICKER. From there:
+ *   - picking an occupied slot runs `hydrateSlot(n)` → `rehydrateFromPayload`,
+ *     which sets `player` and flips the root into the tab shell (the `player`
+ *     subscription drives the shell, exactly as the funnel commit does);
+ *   - picking "New career" enters the character-creation funnel.
+ *
+ * `'picker'` is the boot entry; `'funnel'` is set when the user chose New career
+ * but has not yet committed a player. Once `player != null` the shell mounts
+ * regardless of `mode` (a committed career always shows the shell).
+ */
+type BootMode = 'picker' | 'funnel';
 
 /**
- * Walking Skeleton boot path (PATTERNS.md L181-197, RESEARCH.md L484-503).
- * pending → splash holds (render null); ok → NavigationContainer + Stack;
- * failed → SaveUnreadableScreen (D-16 — never the hub, never stale data).
- * On hydrate success with an existing save, rehydrate the careerStore from the
- * migrated, Zod-validated SaveEnvelope payload (INFRA-01 — this is the path the
- * live app now actually exercises, because the career save is written through the
- * same envelope). Flush BOTH the durable career envelope and the in-funnel draft
- * when the app backgrounds (D-13/D-14 natural-breakpoint hook).
+ * App root (04-05 boot reshape). Splash holds (render null) until the providers
+ * mount, then the root tree is one of three states:
+ *   - a committed player exists → the 5-tab shell (Shell);
+ *   - the user chose New career (no player yet) → the funnel (FunnelStack);
+ *   - otherwise → the boot slot picker (SlotPicker, D-11).
+ * Flushes BOTH the durable career envelope and the in-funnel draft when the app
+ * backgrounds (D-13/D-14 natural-breakpoint hook).
  */
 export default function App() {
-  const [hydration, setHydration] = useState<Hydration>('pending');
-
-  const runHydration = () => {
-    hydrateFromSave()
-      .then((result) => {
-        if (result.fresh === false) {
-          useCareerStore.getState().rehydrateFromPayload(result.payload);
-        }
-        setHydration('ok');
-      })
-      .catch(() => setHydration('failed'));
-  };
+  const [ready, setReady] = useState(false);
+  const [mode, setMode] = useState<BootMode>('picker');
 
   useEffect(() => {
-    runHydration();
+    // No direct hydrate-on-boot anymore (D-11): the slot picker drives per-slot
+    // hydration. Mount immediately past the splash; the picker reads the
+    // lightweight slot index synchronously.
+    setReady(true);
     const sub = AppState.addEventListener('change', (next: AppStateStatus) => {
       if (next === 'background' || next === 'inactive') {
         // Durable career save (validated SaveEnvelope) + the in-funnel draft.
@@ -51,35 +54,27 @@ export default function App() {
     return () => sub.remove();
   }, []);
 
-  if (hydration === 'pending') return null; // expo splash holds
-
-  if (hydration === 'failed') {
-    return (
-      <I18nextProvider i18n={i18n}>
-        <ThemeProvider>
-          <SafeAreaProvider>
-            <StatusBar style="light" />
-            <SaveUnreadableScreen onRecovered={() => setHydration('ok')} />
-          </SafeAreaProvider>
-        </ThemeProvider>
-      </I18nextProvider>
-    );
-  }
-
-  // The shell vs. funnel split (D-01): once a committed player exists the app
-  // mounts the 5-tab shell; otherwise it resumes the character-creation funnel at
-  // the first incomplete step. Subscribing to `player` flips the root from funnel
-  // → shell on commit (createCareer sets player then resets into the shell).
+  // Subscribe to `player`: a slot pick (rehydrate) or a funnel commit sets it,
+  // flipping the root into the tab shell.
   const player = useCareerStore((s) => s.player);
+
+  if (!ready) return null; // expo splash holds
+
+  let root: React.ReactNode;
+  if (player != null) {
+    root = <Shell />;
+  } else if (mode === 'funnel') {
+    root = <FunnelStack initialRouteName={resumeFunnelRoute()} />;
+  } else {
+    root = <SlotPicker onNewCareer={() => setMode('funnel')} />;
+  }
 
   return (
     <I18nextProvider i18n={i18n}>
       <ThemeProvider>
         <SafeAreaProvider>
           <StatusBar style="light" />
-          <NavigationContainer ref={navigationRef}>
-            {player != null ? <Shell /> : <FunnelStack initialRouteName={resumeFunnelRoute()} />}
-          </NavigationContainer>
+          <NavigationContainer ref={navigationRef}>{root}</NavigationContainer>
         </SafeAreaProvider>
       </ThemeProvider>
     </I18nextProvider>
