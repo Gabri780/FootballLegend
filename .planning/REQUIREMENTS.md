@@ -33,8 +33,8 @@ The footballer's professional life on the pitch.
 - [x] **CAR-01**: Player creates a character with origin, position, starting attributes, and starting club; sub-2-minute time-to-first-choice
 - [x] **CAR-02**: Default time loop simulates season-by-season, producing an end-of-season summary with the player's stats, awards, transfers, and headline events
 - [ ] **CAR-03**: Match-by-match live simulation triggers for late knockout rounds of major tournaments (Champions League from R16, World Cup KO, Euros KO) — exact trigger ruleset locked during planning
-- [ ] **CAR-04**: Live matches present a persistent header (scoreline, minute, player rating) plus 8–15 dramatized key-moment "beats" in second-person around the player; spectator-only, no in-match decisions
-- [ ] **CAR-05**: Penalty shootouts run as a dedicated micro-mode with their own presentation
+- [ ] **CAR-04**: Live matches present a persistent header (scoreline, minute, player rating) plus 8–15 dramatized key-moment "beats" in second-person around the player; spectator-only during open play, no in-match decisions (sole exception in CAR-05)
+- [ ] **CAR-05**: Penalty shootouts run as a dedicated micro-mode with their own presentation; on the player's OWN penalty the player chooses corner + power — the single in-match input of the entire game (outcome blends choice + penalty/composure stat + keeper; not a guaranteed goal), never generalized to open play (Phase 5 D-16)
 - [ ] **CAR-06**: Transfer market produces realistic offers based on player form, age, contract status, and club tier; player can accept, negotiate, or reject
 - [ ] **CAR-07**: Contracts include salary, length, signing bonus, release clause, and performance clauses; expiring contracts trigger an end-of-season decision flow
 - [ ] **CAR-08**: Agent system mediates transfers; agent quality affects offer quality

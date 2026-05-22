@@ -116,13 +116,13 @@ Spectator-only live matches (the project's highest design risk) get a dedicated 
 **UI hint:** yes
 
 ### Phase 5: Spectator Drama — Live Match Engine
-**Goal:** Late knockout matches transform from one-line summaries into the most dramatic moments of the game — without ever giving the player an in-match input.
+**Goal:** Late knockout matches transform from one-line summaries into the most dramatic moments of the game — spectator-only during open play, with one bounded exception: the player chooses corner + power on their own penalty in a shootout (Phase 5 D-16, the single in-match input of the entire game).
 **Mode:** mvp
 **Depends on:** Phase 4
 **Requirements:** CAR-03, CAR-04, CAR-05
 **Success Criteria** (what must be TRUE):
   1. When the player reaches a Champions League knockout (R16+), a World Cup KO match, or a Euros KO match, the game switches from aggregate sim to a live match-by-match presentation; the trigger ruleset is locked, documented, and verified in tests.
-  2. Live matches present a persistent header (scoreline, minute clock, live player rating that climbs/drops with contributions) plus 8–15 dramatized key-moment beats in second-person framed around the player, with a skip-to-result option always available.
+  2. Live matches present a persistent header (scoreline, minute clock, live player rating that climbs/drops with contributions) plus 8–15 dramatized key-moment beats in second-person framed around the player, with a skip-to-result option always available; the player gives no in-match input during open play — the sole exception is choosing corner + power on their own penalty kick (D-16), and even then the outcome is gated by the penalty/composure stat + keeper.
   3. Penalty shootouts run as a dedicated micro-mode with their own slower pacing and beat templates — kick by kick.
   4. At least 3 outside playtesters rate ≥3 of 5 late-knockout matches as "exciting" (the project's documented playtest bar for this phase).
   5. Aggregate-mode and live-mode match outcomes share the same underlying attribute-weight tables and produce statistically consistent distributions over a 1k-match simulated comparison.

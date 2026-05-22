@@ -38,7 +38,7 @@ Make the player genuinely feel they ARE a footballer — living a realistic, det
 
 <!-- Explicit boundaries. Includes reasoning to prevent re-adding. -->
 
-- In-match interactive decisions ("dribble or pass", tactical cards) — player is a spectator during matches; decisions live in life & career layer, not on the pitch
+- In-match interactive decisions ("dribble or pass", tactical cards) — player is a spectator during matches; decisions live in life & career layer, not on the pitch. **Sole exception (Phase 5 D-16): the player chooses corner + power on their OWN penalty in a shootout — the single in-match input of the entire game; never in open play, never elsewhere.**
 - Player-controlled 2D/3D avatars — visual style is intentionally BitLife (text + icons) for scope and pace
 - Multiplayer / online social features — single-player only for v1, complexity reserved for later
 - Real licensed names at launch — only used internally during development; all real names swapped for fictional before public release to avoid legal exposure
@@ -70,7 +70,7 @@ Make the player genuinely feel they ARE a footballer — living a realistic, det
 | Mobile-first cross-platform (iOS + Android together) | Single codebase reduces duplicate work; both stores from day one matches "global audience" goal | — Pending |
 | BitLife-style text + icons UI (no avatars) | Lets us ship deep content fast; the fantasy is narrative, not visual | — Pending |
 | Season-by-season default with match-by-match in late tournament knockouts | Keeps pace fast (a career fits in one play session arc) but preserves drama at the moments that matter most to football fans | — Pending |
-| Spectator-only matches (no in-match decisions) | Keeps tech scope small (no match engine UI), reinforces "you are the player, not the coach" framing | — Pending |
+| Spectator-only matches, with one bounded exception: the player's own penalty kick (Phase 5 D-16) | Keeps tech scope small (no match engine UI) and "you are the player, not the coach" framing; the penalty input is the SOLE in-match decision (choose corner + power, outcome still gated by penalty/composure stat + keeper), reinforcing "you ARE the player" at the highest-tension moment without opening open-play decisions | — Pending |
 | Real names internally → fictional names before release | Lets us build with realistic football-world structure while avoiding IP risk at launch | — Pending |
 | F2P with ads + premium ad-removal upgrade | Standard BitLife-equivalent model, low friction for global audience, no predatory IAPs | — Pending |
 | Single career per save + post-retirement life + simple coaching extension | Combines "one meaningful career" feel with BitLife's "play until death" hook and adds replay angle without doubling scope | — Pending |
