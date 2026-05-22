@@ -424,6 +424,20 @@
       "news": "News",
       "life": "Life"
     },
+    "a11y": {
+      "match": "Match: {{home}} {{homeGoals}}, {{away}} {{awayGoals}}. {{result}}. {{line}}",
+      "matchLine": "You played {{min}} minutes, {{g}} goals, {{a}} assists, rating {{rat}}.",
+      "didNotFeature": "You didn't feature.",
+      "result": {
+        "win": "You won",
+        "draw": "You drew",
+        "loss": "You lost"
+      },
+      "news": "News from {{source}}: {{headline}}",
+      "lifeBeat": "{{system}}: {{body}} {{delta}}",
+      "delta": "Change {{sign}}{{value}}",
+      "cascade": "A chain of consequences across your life systems."
+    },
     "empty": {
       "heading": "Your story starts here",
       "body": "Tap Advance to play your next match and watch your career unfold."

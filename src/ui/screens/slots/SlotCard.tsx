@@ -50,35 +50,47 @@ export function SlotCard({
   const club = displayName(card.clubId);
 
   return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={accessibilityLabel}
-      onPress={onPress}
-      style={styles.pressable}
-    >
+    <View style={styles.pressable}>
       <Card elevated style={styles.card}>
         <View style={styles.topRow}>
-          <View style={styles.identity}>
-            <Text variant="heading" numberOfLines={1}>
-              {card.rawName}
-            </Text>
-            <View style={styles.clubRow}>
-              <Glyph
-                icon={{ family: 'Ionicons', name: 'shield' }}
-                size={CREST_GLYPH}
-                color={colors.textMuted}
-              />
-              <Text variant="label" color="textMuted" numberOfLines={1} style={styles.clubName}>
-                {club}
+          {/*
+           * UI-02 / CD-04 — the whole card body (name, club, OVR, the age·season /
+           * net € / reputation tags) is ONE coherent accessible node carrying the
+           * pre-resolved composite label, so the screen reader reads a single
+           * summary instead of one fragment per glyph/Pill. `accessible` here hides
+           * the descendants from the reader. The delete affordance is a SEPARATE
+           * sibling node (below) so it stays independently focusable.
+           */}
+          <Pressable
+            accessible
+            accessibilityRole="button"
+            accessibilityLabel={accessibilityLabel}
+            onPress={onPress}
+            style={styles.body}
+          >
+            <View style={styles.identity}>
+              <Text variant="heading" numberOfLines={1}>
+                {card.rawName}
+              </Text>
+              <View style={styles.clubRow}>
+                <Glyph
+                  icon={{ family: 'Ionicons', name: 'shield' }}
+                  size={CREST_GLYPH}
+                  color={colors.textMuted}
+                />
+                <Text variant="label" color="textMuted" numberOfLines={1} style={styles.clubName}>
+                  {club}
+                </Text>
+              </View>
+            </View>
+            <View style={styles.ovrBadge}>
+              <Text variant="display" tabular maxFontSizeMultiplier={MAX_FONT_SCALE}>
+                {String(card.ovr)}
               </Text>
             </View>
-          </View>
-          <View style={styles.ovrBadge}>
-            <Text variant="display" tabular maxFontSizeMultiplier={MAX_FONT_SCALE}>
-              {String(card.ovr)}
-            </Text>
-          </View>
+          </Pressable>
           <Pressable
+            accessible
             accessibilityRole="button"
             accessibilityLabel={deleteAccessibilityLabel}
             hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
@@ -93,13 +105,13 @@ export function SlotCard({
           </Pressable>
         </View>
 
-        <View style={styles.tags}>
+        <View style={styles.tags} importantForAccessibility="no-hide-descendants">
           <Pill label={`${card.age} · ${card.season}`} />
           <Pill label={formatEuro(card.netWorth)} />
           <Pill label={String(card.reputation)} />
         </View>
       </Card>
-    </Pressable>
+    </View>
   );
 }
 
@@ -112,6 +124,12 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   topRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
+  },
+  body: {
+    flex: 1,
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.sm,

@@ -121,6 +121,7 @@ export function PersistentHeader() {
 
   return (
     <Pressable
+      accessible
       accessibilityRole="button"
       accessibilityLabel={a11yLabel}
       onPress={() => nav.navigate('PlayerCard' as never)}

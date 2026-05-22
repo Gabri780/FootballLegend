@@ -97,11 +97,22 @@ function FeedEntryBase({ entry, animateIn = false }: FeedEntryProps) {
   const { t } = useTranslation(['ui', 'common']);
   const entering = animateIn ? FadeInDown.duration(ENTER_MS) : undefined;
 
+  // UI-02 / CD-04 — every feed entry exposes ONE coherent screen-reader label
+  // summarizing its content, never a fragment per inner glyph/Pill/Text. The top
+  // `Animated.View` carries `accessible` + this composite label so the inner Card
+  // body is read as a single announcement.
+  const a11yLabel = composeFeedA11yLabel(entry, t);
+
   if (entry.kind === 'cascade') {
     // The cascade reveal IS the CascadeCard surfacing in the feed (D-07 moment 3);
     // its step rows may stagger ≤300ms total (handled inside the entering anim).
     return (
-      <Animated.View entering={entering} style={styles.row}>
+      <Animated.View
+        accessible
+        accessibilityLabel={a11yLabel}
+        entering={entering}
+        style={styles.row}
+      >
         <CascadeCard titleKey={entry.titleKey} steps={entry.steps} onContinue={() => undefined} />
       </Animated.View>
     );
@@ -110,7 +121,7 @@ function FeedEntryBase({ entry, animateIn = false }: FeedEntryProps) {
   if (entry.kind === 'match') {
     const tint = entry.result === 'win' ? 'accent' : entry.result === 'loss' ? 'destructive' : 'textMuted';
     return (
-      <Animated.View entering={entering} style={styles.row}>
+      <Animated.View accessible accessibilityLabel={a11yLabel} entering={entering} style={styles.row}>
         <Card elevated accent={entry.result === 'win'} style={styles.card}>
           <View style={styles.headerRow}>
             <Pill label={t('ui:feed.category.match')} />
@@ -143,7 +154,7 @@ function FeedEntryBase({ entry, animateIn = false }: FeedEntryProps) {
 
   if (entry.kind === 'news') {
     return (
-      <Animated.View entering={entering} style={styles.row}>
+      <Animated.View accessible accessibilityLabel={a11yLabel} entering={entering} style={styles.row}>
         <Card style={styles.card}>
           <View style={styles.headerRow}>
             <Pill label={entry.source} />
@@ -158,7 +169,7 @@ function FeedEntryBase({ entry, animateIn = false }: FeedEntryProps) {
   const hasDelta = typeof entry.delta === 'number' && entry.delta !== 0;
   const positive = (entry.delta ?? 0) >= 0;
   return (
-    <Animated.View entering={entering} style={styles.row}>
+    <Animated.View accessible accessibilityLabel={a11yLabel} entering={entering} style={styles.row}>
       <Card style={styles.card}>
         <View style={styles.headerRow}>
           <Pill label={t(`ui:life.systems.${entry.systemId}`)} />
@@ -172,6 +183,59 @@ function FeedEntryBase({ entry, animateIn = false }: FeedEntryProps) {
       </Card>
     </Animated.View>
   );
+}
+
+/** A minimal i18n translate signature (avoids importing i18next's broad types). */
+type TFn = (key: string, opts?: Record<string, unknown>) => string;
+
+/**
+ * Build the ONE composite screen-reader label for a feed entry (UI-02 / CD-04).
+ * Each kind summarizes its content in a single coherent sentence over the same
+ * already-displayed values; all label fragments resolve through `t()` (INFRA-03).
+ */
+function composeFeedA11yLabel(entry: FeedEntryModel, t: TFn): string {
+  switch (entry.kind) {
+    case 'match': {
+      const result = t(`ui:feed.a11y.result.${entry.result}`);
+      const line = entry.line
+        ? t('ui:feed.a11y.matchLine', {
+            min: entry.line.minutes,
+            g: entry.line.goals,
+            a: entry.line.assists,
+            rat: entry.line.rating.toFixed(1),
+          })
+        : t('ui:feed.a11y.didNotFeature');
+      return t('ui:feed.a11y.match', {
+        home: displayName(entry.homeId),
+        away: displayName(entry.awayId),
+        homeGoals: entry.homeGoals,
+        awayGoals: entry.awayGoals,
+        result,
+        line,
+      });
+    }
+    case 'news':
+      return t('ui:feed.a11y.news', {
+        source: entry.source,
+        headline: t(entry.headlineKey, { season: entry.season }),
+      });
+    case 'life-beat': {
+      const delta =
+        typeof entry.delta === 'number' && entry.delta !== 0
+          ? t('ui:feed.a11y.delta', {
+              sign: entry.delta >= 0 ? '+' : '-',
+              value: Math.abs(entry.delta),
+            })
+          : '';
+      return t('ui:feed.a11y.lifeBeat', {
+        system: t(`ui:life.systems.${entry.systemId}`),
+        body: t(`ui:${entry.bodyKey}`),
+        delta,
+      }).trim();
+    }
+    case 'cascade':
+      return t('ui:feed.a11y.cascade');
+  }
 }
 
 /**
