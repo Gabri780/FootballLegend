@@ -10,6 +10,9 @@ import { BeatRow } from './BeatRow';
 import { ShootoutTally } from './ShootoutTally';
 import { PenaltyChooser } from './PenaltyChooser';
 import { KeyMomentsRecap } from './KeyMomentsRecap';
+import { resolveShootout } from '@/domain/match/shootout';
+import { buildShootoutBeats } from '@/domain/match/liveTimeline';
+import { validatePenaltyChoice, type PenaltyCorner, type PenaltyPower } from '@/domain/match/penalty';
 import type { LiveBeat, LiveTimeline, ShootoutKickState } from '@/domain/match/liveBeat';
 
 /**
@@ -20,9 +23,14 @@ import type { LiveBeat, LiveTimeline, ShootoutKickState } from '@/domain/match/l
  * `PenaltyChooser` mounts (the SOLE in-match input, CD-06) and GATES the next reveal
  * until the player takes the kick. Everywhere else the player is a spectator (D-11).
  *
- * The shootout outcome is pre-resolved deterministically in the timeline (the domain
- * uses the recorded choice / a representative default); the chooser records the
- * player's pick and unblocks the reveal — the pre-resolved outcome beat then plays.
+ * CR-01: the player's penalty choice DECIDES the kick. The timeline pre-resolves the
+ * shootout with a representative default ONLY so the pre-input NPC kicks can reveal;
+ * when the player records their `{corner, power}` the screen RE-RESOLVES the shootout
+ * deterministically from the carried seed + the real choice (NPC kicks stay
+ * byte-identical because they draw from an isolated sub-stream — see shootout.ts) and
+ * swaps in the re-resolved beats. The player's actual choice therefore drives the
+ * make/miss, the running tally, and the winner (D-16). Given the same seed + choice
+ * the re-resolution is reproducible (replay).
  */
 
 type ShootoutParams = { LiveShootout: { timeline: LiveTimeline } };
@@ -41,12 +49,45 @@ export function ShootoutScreen() {
   const timeline = route.params?.timeline;
   const { colors } = useTheme();
 
-  const kicks = useMemo(() => (timeline ? shootoutBeats(timeline.beats) : []), [timeline]);
+  // The pre-resolved shootout beats from the timeline (default-choice resolution —
+  // valid for the pre-input NPC reveal). CR-01: once the player records their choice,
+  // `resolvedBeats` is replaced by the re-resolution from the carried seed + choice.
+  const preResolved = useMemo(() => (timeline ? shootoutBeats(timeline.beats) : []), [timeline]);
+  const [resolvedBeats, setResolvedBeats] = useState<LiveBeat[]>(preResolved);
+  const kicks = resolvedBeats;
   const [revealed, setRevealed] = useState(1);
   const [screenReader, setScreenReader] = useState(false);
   const [pendingTaken, setPendingTaken] = useState(false);
   const [showRecap, setShowRecap] = useState(false);
   const doneRef = useRef(false);
+
+  // CR-01 — re-resolve the shootout with the player's actual recorded choice. The
+  // carried seed makes the NPC kicks byte-identical to the pre-resolved reveal; the
+  // player's chosen corner/power decides their own kick (and everything downstream of
+  // it). Falls back to just unblocking the reveal if no shootout context is carried.
+  const onTake = useCallback(
+    (choice: { corner: PenaltyCorner; power: PenaltyPower }) => {
+      const so = timeline?.shootout;
+      if (so) {
+        // (V5 / T-05-07) Validate the choice at the trust boundary before it reaches
+        // the resolution math — a tampered enum is rejected here, not deep inside.
+        const validated = validatePenaltyChoice(choice);
+        const resolution = resolveShootout({ ...so.context, playerChoice: validated }, so.seed);
+        // The player's club id (carried as the beat copyVar) is the player's side.
+        const teamId = so.context.playerSide === 'home' ? timeline.tie.homeId : timeline.tie.awayId;
+        const rebuilt = buildShootoutBeats(
+          resolution,
+          teamId,
+          so.context.takerStats,
+          so.context.keeperRating,
+          so.seed,
+        );
+        setResolvedBeats(shootoutBeats(rebuilt));
+      }
+      setPendingTaken(true);
+    },
+    [timeline],
+  );
 
   useEffect(() => {
     let mounted = true;
@@ -148,7 +189,7 @@ export function ShootoutScreen() {
           the player's own player-penalty kick. NPC kicks render nothing interactive. */}
       {awaitingInput ? (
         <View style={styles.chooserDock}>
-          <PenaltyChooser onTake={() => setPendingTaken(true)} />
+          <PenaltyChooser onTake={onTake} />
         </View>
       ) : null}
     </View>

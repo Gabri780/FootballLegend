@@ -1,5 +1,6 @@
 import Prando from 'prando';
 import { buildLiveTimeline } from '../liveTimeline';
+import { hashSeed } from '../../rng';
 import type { BracketTieV2T, PlayerLineV1T } from '../../../persistence/schema';
 import type { LiveBeat } from '../liveBeat';
 
@@ -129,7 +130,7 @@ describe('buildLiveTimeline (CD-01)', () => {
 });
 
 describe('buildLiveTimeline shootout append (05-03 / D-14/D-15)', () => {
-  const SHOOTOUT_CTX = (l: PlayerLineV1T, playerSlot = 4) => ({
+  const SHOOTOUT_CTX = (l: PlayerLineV1T, playerSlot = 4, soSeed = 12345) => ({
     teamId: 'club.player',
     competitionKey: 'continental.s4',
     round: 'F',
@@ -139,11 +140,18 @@ describe('buildLiveTimeline shootout append (05-03 / D-14/D-15)', () => {
       playerSide: 'home' as const,
       takerStats: { penalties: 80, composure: 80 },
       keeperRating: 68,
+      seed: soSeed,
     },
   });
 
   function buildSO(homeGoals: number, awayGoals: number, l: PlayerLineV1T, seed: string, slot = 4) {
-    return buildLiveTimeline(tie(homeGoals, awayGoals), SHOOTOUT_CTX(l, slot), new Prando(seed));
+    // The shootout resolution seed varies with the texture seed so search-based
+    // tests (D-15) sweep distinct shootout resolutions; hashSeed maps the label.
+    return buildLiveTimeline(
+      tie(homeGoals, awayGoals),
+      SHOOTOUT_CTX(l, slot, hashSeed(seed)),
+      new Prando(seed),
+    );
   }
 
   it('a drawn KO with a shootout context appends shootout-kick beats + a summary', () => {

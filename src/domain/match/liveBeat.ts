@@ -95,10 +95,25 @@ export type LiveBeat = DisplayBeat | LivePenaltyBeat;
  * 05-03 — the shootout summary appended to a drawn-KO timeline. `winner` is the
  * side that won the shootout; `playerKicked` is true only if the player's slot came
  * up before the shootout was decided (D-15 — it can end before their turn).
+ *
+ * CR-01: `seed` + `context` let the UI RE-RESOLVE the shootout deterministically once
+ * the player has recorded their `{corner, power}` (the timeline pre-resolves with a
+ * representative default for the pre-input NPC reveal; the real choice decides the
+ * player's kick and everything downstream of it). The NPC kicks are byte-identical
+ * across the re-resolve because they draw from an isolated sub-stream.
  */
 export interface ShootoutSummary {
   winner: 'home' | 'away';
   playerKicked: boolean;
+  /** The numeric seed the shootout was resolved from (CR-01 — UI re-resolution). */
+  seed: number;
+  /** The taker/slot context the UI feeds back into resolveShootout with the choice. */
+  context: {
+    playerSlot: number;
+    playerSide: 'home' | 'away';
+    takerStats: { penalties: number; composure: number };
+    keeperRating: number;
+  };
 }
 
 /**

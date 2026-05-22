@@ -1,4 +1,5 @@
-import type Prando from 'prando';
+import Prando from 'prando';
+import { hashSeed } from '../rng';
 import {
   resolvePenalty,
   resolveNpcPenalty,
@@ -8,18 +9,25 @@ import {
 } from './penalty';
 
 /**
- * 05-03 (CAR-05 / D-14 / D-15 — the pure kick-by-kick shootout).
+ * 05-03 (CAR-05 / D-14 / D-15 / D-16 — the pure kick-by-kick shootout).
  *
  * Mirrors `resolveKnockout`'s alternating-loop + early-exit shape: 5 kicks per side
  * alternating home/away, stop early when mathematically decided, then sudden-death
  * pairs until one side leads after equal kicks. The player takes a kick ONLY if
  * their slot comes up before the shootout is decided (D-15 — it can end first).
  *
- * Determinism: NPC kicks consume the passed `rng` (the command supplies a
- * `liveMatch` sub-stream); the player's kick is deterministic given the recorded
- * `{corner, power}`. In the pure domain a representative default choice is used when
- * none is supplied so the engine stays testable headlessly (the UI supplies the real
- * choice at runtime).
+ * Determinism (CR-01 fix): the shootout is resolved from a NUMERIC `seed` so the UI
+ * can REPRODUCE it after the player records their `{corner, power}`. The NPC kicks
+ * draw from one name-derived sub-stream (`${seed}:so-npc`) and the player's OWN kick
+ * draws from a SEPARATE name-derived sub-stream (`${seed}:so-player`). Isolating the
+ * player's kick stream means the player's choice (and the variable draw count
+ * `resolvePenalty` consumes) NEVER shifts the NPC kick rolls — so the NPC sequence is
+ * byte-identical whether the player picks the corner the keeper guessed or not, while
+ * the player's make/miss genuinely depends on their recorded choice (D-16). Given the
+ * same seed + the same recorded choice the whole resolution is reproducible (replay).
+ *
+ * In the pure domain a representative default choice is used when none is supplied so
+ * the engine stays testable headlessly; the UI supplies the real choice at runtime.
  */
 
 const STANDARD_KICKS_PER_SIDE = 5;
@@ -75,7 +83,16 @@ function decidedInStandard(
   return false;
 }
 
-export function resolveShootout(ctx: ShootoutContext, rng: Prando): ShootoutResolution {
+/**
+ * Resolve the shootout deterministically from a NUMERIC `seed` (CR-01). The NPC kicks
+ * and the player's own kick draw from SEPARATE name-derived sub-streams so the
+ * player's recorded choice can never perturb the NPC rolls (see the file header).
+ * Given the same `(seed, ctx.playerChoice)` the resolution is byte-identical — which
+ * is what lets the UI re-resolve once the player has actually chosen their corner.
+ */
+export function resolveShootout(ctx: ShootoutContext, seed: number): ShootoutResolution {
+  const npcRng = new Prando(hashSeed(`${seed}:so-npc`));
+  const playerRng = new Prando(hashSeed(`${seed}:so-player`));
   const kicks: ShootoutKickResult[] = [];
   let homeScore = 0;
   let awayScore = 0;
@@ -97,6 +114,8 @@ export function resolveShootout(ctx: ShootoutContext, rng: Prando): ShootoutReso
     let scored: boolean;
     if (isPlayer) {
       playerKicked = true;
+      // The player's OWN kick draws from its OWN stream so the recorded choice (and
+      // the variable draw count resolvePenalty consumes) never shifts the NPC rolls.
       const r = resolvePenalty(
         {
           corner: choice.corner,
@@ -105,12 +124,12 @@ export function resolveShootout(ctx: ShootoutContext, rng: Prando): ShootoutReso
           composure: ctx.takerStats.composure,
           keeperRating: ctx.keeperRating,
         },
-        rng,
+        playerRng,
       );
       outcome = r.outcome;
       scored = r.scored;
     } else {
-      const r = resolveNpcPenalty(NPC_TAKER_STRENGTH, NPC_KEEPER_RATING, rng);
+      const r = resolveNpcPenalty(NPC_TAKER_STRENGTH, NPC_KEEPER_RATING, npcRng);
       outcome = r.outcome;
       scored = r.scored;
     }

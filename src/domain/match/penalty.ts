@@ -51,6 +51,26 @@ function clamp(min: number, max: number, v: number): number {
 }
 
 /**
+ * (V5 / T-05-07) Validate a `{corner, power}` choice against the allow-list at a
+ * TRUST BOUNDARY (e.g. the navigation route param / a deserialized save), narrowing
+ * the untrusted input to the enum types. THROWS on anything off the allow-list so a
+ * tampered enum value is rejected at the boundary — not only deep inside
+ * `resolvePenalty`. Returns the validated choice for ergonomic call sites.
+ */
+export function validatePenaltyChoice(choice: {
+  corner: unknown;
+  power: unknown;
+}): { corner: PenaltyCorner; power: PenaltyPower } {
+  if (!PENALTY_CORNERS.includes(choice.corner as PenaltyCorner)) {
+    throw new Error(`invalid penalty corner: ${String(choice.corner)}`);
+  }
+  if (!PENALTY_POWERS.includes(choice.power as PenaltyPower)) {
+    throw new Error(`invalid penalty power: ${String(choice.power)}`);
+  }
+  return { corner: choice.corner as PenaltyCorner, power: choice.power as PenaltyPower };
+}
+
+/**
  * Locked balance constants (A2 tuning targets). The 0.97 ceiling on `pScore`
  * GUARANTEES a good choice is never a certain goal (D-16); the 0.30 floor keeps a
  * poor choice from ever being hopeless.

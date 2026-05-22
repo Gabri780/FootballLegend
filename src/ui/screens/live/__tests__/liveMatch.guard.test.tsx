@@ -1,4 +1,5 @@
-import { act, render } from '@testing-library/react-native';
+import Prando from 'prando';
+import { act, fireEvent, render } from '@testing-library/react-native';
 import { I18nextProvider } from 'react-i18next';
 import { NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
@@ -7,6 +8,9 @@ import { i18n } from '@/i18n';
 import { ThemeProvider } from '@/ui/theme/ThemeContext';
 import { LiveMatchScreen } from '@/ui/screens/live/LiveMatchScreen';
 import { ShootoutScreen } from '@/ui/screens/live/ShootoutScreen';
+import { buildLiveTimeline } from '@/domain/match/liveTimeline';
+import { resolveShootout } from '@/domain/match/shootout';
+import type { PenaltyCorner, PenaltyPower } from '@/domain/match/penalty';
 import type { BeatKind, LiveBeat, LiveTimeline } from '@/domain/match/liveBeat';
 
 jest.mock('@/platform/navigationRef', () => ({
@@ -79,7 +83,7 @@ function npcShootoutKick(i: number, homeScore: number, awayScore: number): LiveB
 
 function playerPenaltyKick(i: number): LiveBeat {
   return {
-    id: `so-${i}`,
+    id: `so-kick-${i + 1}`,
     minute: 90,
     kind: 'player-penalty',
     needsInput: true,
@@ -90,6 +94,22 @@ function playerPenaltyKick(i: number): LiveBeat {
     ratingDelta: 0.8,
     penalty: { penalties: 80, composure: 80, keeperRating: 68 },
     shootout: { index: i + 1, takerSide: 'home', outcome: 'scored', homeScore: 0, awayScore: 0 },
+  };
+}
+
+/** A full ShootoutSummary including the CR-01 seed + re-resolution context. */
+function summary(extra: Partial<LiveTimeline['shootout'] & object> = {}): NonNullable<LiveTimeline['shootout']> {
+  return {
+    winner: 'home',
+    playerKicked: true,
+    seed: 12345,
+    context: {
+      playerSlot: 1,
+      playerSide: 'home',
+      takerStats: { penalties: 80, composure: 80 },
+      keeperRating: 68,
+    },
+    ...extra,
   };
 }
 
@@ -155,7 +175,7 @@ describe('CD-06 single-input guard — only player-penalty mounts a chooser', ()
   it('ShootoutScreen over only NPC kicks mounts ZERO choosers', () => {
     jest.useFakeTimers();
     const beats = [npcShootoutKick(0, 1, 0), npcShootoutKick(1, 1, 1), npcShootoutKick(2, 2, 1)];
-    const tl = timelineWith(beats, { shootout: { winner: 'home', playerKicked: false } });
+    const tl = timelineWith(beats, { shootout: summary({ playerKicked: false }) });
     const { queryByText } = renderRoute(ShootoutScreen, 'LiveShootout', tl);
     for (let i = 0; i < beats.length + 3; i++) {
       act(() => {
@@ -170,7 +190,7 @@ describe('CD-06 single-input guard — only player-penalty mounts a chooser', ()
     jest.useFakeTimers();
     // The player's own kick is the FIRST shootout beat → the chooser docks immediately.
     const beats = [playerPenaltyKick(0), npcShootoutKick(1, 1, 0)];
-    const tl = timelineWith(beats, { shootout: { winner: 'home', playerKicked: true } });
+    const tl = timelineWith(beats, { shootout: summary() });
     const { queryAllByText } = renderRoute(ShootoutScreen, 'LiveShootout', tl);
     // The chooser is gated on the player kick — no timer flush needed (it is beat 1).
     const takeButtons = queryAllByText(takeLabel);
@@ -181,7 +201,7 @@ describe('CD-06 single-input guard — only player-penalty mounts a chooser', ()
   it('the PenaltyChooser renders a 6-corner grid + a 3-step power selector', () => {
     jest.useFakeTimers();
     const beats = [playerPenaltyKick(0)];
-    const tl = timelineWith(beats, { shootout: { winner: 'home', playerKicked: true } });
+    const tl = timelineWith(beats, { shootout: summary() });
     const { getByLabelText, getByText } = renderRoute(ShootoutScreen, 'LiveShootout', tl);
     // 6 corner cells — each has an "Aim ..." accessibility label.
     for (const c of ['TL', 'TC', 'TR', 'BL', 'BC', 'BR'] as const) {
@@ -192,5 +212,95 @@ describe('CD-06 single-input guard — only player-penalty mounts a chooser', ()
       expect(getByText(i18n.t(`live:shootout.powerLabel.${p}`))).toBeTruthy();
     }
     jest.useRealTimers();
+  });
+});
+
+/**
+ * CR-01 / WR-01 — the player's penalty choice DECIDES the kick through the FULL
+ * screen path. The chooser emits `{corner, power}`; the screen re-resolves the
+ * shootout from the carried seed + the real choice; the displayed player-penalty
+ * outcome matches the domain `resolveShootout` for that exact choice. This is the
+ * integration test whose absence let CR-01 ship: every prior test passed while the
+ * choice was discarded.
+ */
+describe('CR-01: the recorded penalty choice drives the player kick outcome (screen path)', () => {
+  const SO_SEED = 777;
+  const drawnTie = { homeId: 'club.a', awayId: 'club.b', homeGoals: 1, awayGoals: 1, advancerId: 'club.a' };
+  const ctx = (choice?: { corner: PenaltyCorner; power: PenaltyPower }) => ({
+    teamId: 'club.a',
+    competitionKey: 'continental.s4',
+    round: 'F',
+    line: { playerId: 'p1', clubId: 'club.a', minutes: 90, goals: 0, assists: 0, rating: 7.0 },
+    shootout: {
+      playerSlot: 1,
+      playerSide: 'home' as const,
+      takerStats: { penalties: 80, composure: 80 },
+      keeperRating: 68,
+      seed: SO_SEED,
+      ...(choice ? { playerChoice: choice } : {}),
+    },
+  });
+
+  /** The headline text the BeatRow renders for a resolved kick outcome. */
+  function outcomeHeadline(outcome: 'scored' | 'saved' | 'missed'): string {
+    return i18n.t(`live:shootout.${outcome}`);
+  }
+
+  /** The player-kick outcome the DOMAIN resolves for a given choice + seed (truth). */
+  function domainPlayerOutcome(
+    choice: { corner: PenaltyCorner; power: PenaltyPower },
+    seed = SO_SEED,
+  ) {
+    const r = resolveShootout(
+      {
+        playerSlot: 1,
+        playerSide: 'home',
+        takerStats: { penalties: 80, composure: 80 },
+        keeperRating: 68,
+        playerChoice: choice,
+      },
+      seed,
+    );
+    return r.kicks.find((k) => k.isPlayer)!.outcome;
+  }
+
+  it('taking the kick with a chosen corner+power shows the outcome the domain resolves for THAT choice', () => {
+    const choice = { corner: 'TR' as const, power: 'firm' as const };
+    // A real timeline: player at slot 1 → the FIRST shootout beat is the player kick.
+    const tl = buildLiveTimeline(drawnTie, ctx(), new Prando('cr01-screen'));
+    const { getByLabelText, getByText, queryByText } = renderRoute(ShootoutScreen, 'LiveShootout', tl);
+
+    // Choose the corner + power, then take the kick.
+    fireEvent.press(getByLabelText(i18n.t(`live:shootout.cornerA11y.${choice.corner}`)));
+    fireEvent.press(getByText(i18n.t(`live:shootout.powerLabel.${choice.power}`)));
+    act(() => {
+      fireEvent.press(getByText(i18n.t('live:shootout.take')));
+    });
+
+    // The displayed player-kick headline matches the domain re-resolution for the
+    // chosen corner+power — proving the choice is threaded, not discarded.
+    const expected = domainPlayerOutcome(choice);
+    expect(queryByText(outcomeHeadline(expected))).toBeTruthy();
+  });
+
+  it('a DIFFERENT choice can produce a DIFFERENT player-kick outcome (the input is not inert)', () => {
+    // Search seeds for ONE seed where two choices yield different player outcomes —
+    // proving the recorded choice (not a hardcoded default) decides the kick. Such a
+    // seed must exist if the choice is genuinely threaded into resolvePenalty.
+    const corners: PenaltyCorner[] = ['TL', 'TC', 'TR', 'BL', 'BC', 'BR'];
+    const powers: PenaltyPower[] = ['placed', 'firm', 'power'];
+    let found = false;
+    for (let s = 0; s < 500 && !found; s++) {
+      const seen = new Set<string>();
+      for (const corner of corners) {
+        for (const power of powers) {
+          seen.add(domainPlayerOutcome({ corner, power }, s));
+        }
+      }
+      // More than one distinct outcome across the choice grid on this seed → the
+      // choice changed the kick result (the input is no longer inert, CR-01).
+      if (seen.size > 1) found = true;
+    }
+    expect(found).toBe(true);
   });
 });

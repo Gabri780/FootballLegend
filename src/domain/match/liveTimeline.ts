@@ -1,4 +1,5 @@
-import type Prando from 'prando';
+import Prando from 'prando';
+import { hashSeed } from '../rng';
 import type { BracketTieV2T, PlayerLineV1T } from '../../persistence/schema';
 import type {
   BeatKind,
@@ -8,7 +9,7 @@ import type {
   LiveTimeline,
   ShootoutSummary,
 } from './liveBeat';
-import { resolveShootout, type ShootoutContext } from './shootout';
+import { resolveShootout, type ShootoutContext, type ShootoutResolution } from './shootout';
 
 /**
  * 05-01 (CD-01 — the pure CAR-04 texture core).
@@ -122,6 +123,12 @@ interface BuildCtx {
     takerStats: { penalties: number; composure: number };
     keeperRating: number;
     playerChoice?: ShootoutContext['playerChoice'];
+    /**
+     * CR-01 — the numeric seed the shootout resolves from. The UI re-resolves the
+     * shootout with the same seed once the player records their choice, so the
+     * resolution is reproducible (replay) and the NPC kicks stay byte-identical.
+     */
+    seed: number;
   };
 }
 
@@ -202,7 +209,7 @@ export function buildLiveTimeline(tie: BracketTieV2T, ctx: BuildCtx, rng: Prando
   // `shootout-kick` beat. The shootout consumes the SAME rng stream.
   let shootoutSummary: ShootoutSummary | undefined;
   if (drawnKO && ctx.shootout) {
-    shootoutSummary = appendShootout(beats, tie, ctx, rng);
+    shootoutSummary = appendShootout(beats, tie, ctx);
   }
 
   return {
@@ -222,12 +229,7 @@ export function buildLiveTimeline(tie: BracketTieV2T, ctx: BuildCtx, rng: Prando
  * `shootout-kick` beats; the player's own kick (if reached) is the single
  * `player-penalty` input beat carrying the taker context for the chooser.
  */
-function appendShootout(
-  beats: LiveBeat[],
-  tie: BracketTieV2T,
-  ctx: BuildCtx,
-  rng: Prando,
-): ShootoutSummary {
+function appendShootout(beats: LiveBeat[], tie: BracketTieV2T, ctx: BuildCtx): ShootoutSummary {
   const so = ctx.shootout!;
   const resolution = resolveShootout(
     {
@@ -237,28 +239,67 @@ function appendShootout(
       keeperRating: so.keeperRating,
       playerChoice: so.playerChoice,
     },
-    rng,
+    so.seed,
   );
 
+  for (const beat of buildShootoutBeats(resolution, ctx.teamId, so.takerStats, so.keeperRating, so.seed)) {
+    beats.push(beat);
+  }
+
+  return {
+    winner: resolution.winner,
+    playerKicked: resolution.playerKicked,
+    // CR-01 — carry the seed + taker context so the UI can re-resolve the shootout
+    // deterministically with the player's recorded choice.
+    seed: so.seed,
+    context: {
+      playerSlot: so.playerSlot,
+      playerSide: so.playerSide,
+      takerStats: so.takerStats,
+      keeperRating: so.keeperRating,
+    },
+  };
+}
+
+/**
+ * 05-03 / CR-01 — turn a resolved shootout into its ordered beats DETERMINISTICALLY
+ * (no external rng): copy variants derive purely from the seed + kick index, so the
+ * UI can rebuild the exact same beat list when it re-resolves the shootout with the
+ * player's recorded choice. NPC kicks are display-only `shootout-kick` beats; the
+ * player's own kick (if reached) is the single `player-penalty` input beat carrying
+ * the taker context for the chooser (CD-06).
+ */
+export function buildShootoutBeats(
+  resolution: ShootoutResolution,
+  teamId: string,
+  takerStats: { penalties: number; composure: number },
+  keeperRating: number,
+  seed: number,
+): LiveBeat[] {
+  const out: LiveBeat[] = [];
   for (const kick of resolution.kicks) {
     const side: BeatSide = kick.takerSide;
     if (kick.isPlayer) {
-      // The SOLE in-match input (D-16) — the player's own shootout kick.
-      const variant = pickVariant('player-penalty', rng);
-      beats.push({
+      // The SOLE in-match input (D-16) — the player's own shootout kick. The copy
+      // variant derives from the seed + index so it is stable across a UI re-resolve.
+      const variant = new Prando(hashSeed(`${seed}:so-pp-${kick.index}`)).nextInt(
+        1,
+        VARIANT_COUNTS['player-penalty'],
+      );
+      out.push({
         id: `so-kick-${kick.index}`,
         minute: FINAL_MINUTE,
         kind: 'player-penalty',
         needsInput: true,
         copyKey: `${COPY_POOL['player-penalty']}.${variant}`,
-        copyVars: { club: ctx.teamId },
+        copyVars: { club: teamId },
         side,
         tier: 'big',
         ratingDelta: kick.scored ? 0.8 : -0.8,
         penalty: {
-          penalties: so.takerStats.penalties,
-          composure: so.takerStats.composure,
-          keeperRating: so.keeperRating,
+          penalties: takerStats.penalties,
+          composure: takerStats.composure,
+          keeperRating,
         },
         shootout: {
           index: kick.index,
@@ -270,12 +311,12 @@ function appendShootout(
       });
     } else {
       const variant = ((kick.index - 1) % SHOOTOUT_KICK_VARIANTS) + 1;
-      beats.push({
+      out.push({
         id: `so-kick-${kick.index}`,
         minute: FINAL_MINUTE,
         kind: 'shootout-kick',
         copyKey: `${SHOOTOUT_KICK_POOL}.${variant}`,
-        copyVars: { club: ctx.teamId },
+        copyVars: { club: teamId },
         side,
         tier: 'big',
         shootout: {
@@ -288,8 +329,7 @@ function appendShootout(
       });
     }
   }
-
-  return { winner: resolution.winner, playerKicked: resolution.playerKicked };
+  return out;
 }
 
 /** Build one display beat (no input field — the union excludes it for non-penalty). */
