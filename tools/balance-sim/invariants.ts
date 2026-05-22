@@ -1,7 +1,12 @@
-import type { WorldState, Player, NpcPlayer, NamedStar, Award } from '../../src/domain/entities';
+import type Prando from 'prando';
+import type { WorldState, Player, NpcPlayer, NamedStar, Award, PlayerLine, Fixture } from '../../src/domain/entities';
 import { loadLeague } from '../../src/content/leagueProvider';
 import { deriveClubOveralls } from '../../src/domain/world/clubStrength';
 import { tierFromOverall } from '../../src/domain/world/clubOverall';
+import { Rng } from '../../src/domain/rng';
+import { resolvePlayerLine, type SquadMember } from '../../src/domain/match/playerLine';
+import { synthesizeLine, type SynthesizeAttrs } from '../../src/domain/match/synthesizeLine';
+import type { BracketTieV2T, PlayerLineV1T } from '../../src/persistence/schema';
 
 /**
  * The FULL INFRA-05 hard invariant set (D-38, LOCKED by the roadmap — SC4). The
@@ -442,3 +447,232 @@ export function assertLifeInvariants(ctx: LifeInvariantContext): void {
     );
   }
 }
+
+// ---------------------------------------------------------------------------
+// Phase-5 SC5 invariant — aggregate-vs-live distribution consistency (CD-07).
+//
+// The hybrid drama model (D-05) computes the FINAL scoreline from the EXISTING
+// aggregate resolver, so SC5 ("aggregate-mode and live-mode outcomes share the
+// same attribute-weight tables") holds BY CONSTRUCTION for the scoreline. But
+// the synthesized continental/national player line (CD-02) is a NEW distribution
+// — `synthesizeLine` draws `rng.liveMatch` and adds a broad position-aware rating
+// term (D-09). This invariant is the AUTOMATED PROOF that the live synthesized
+// `PlayerLineV1` and the aggregate `resolvePlayerLine` produce statistically
+// consistent goal / assist / rating distributions over a 1k-match comparison.
+//
+// Design (RESEARCH §"Validation Architecture" SC5 row + CD-07):
+//   - Hold the player PROFILE + POSITION constant so the position-weighted rating
+//     term (D-09) is compared like-for-like (an attacking outfield headline check;
+//     a defender profile as a second band).
+//   - Feed BOTH paths the SAME scoreline distribution (the same per-match team
+//     goals), so any divergence is the synthesis math, not the outcome engine.
+//   - The two paths draw from INDEPENDENT streams (`rng.match` for aggregate,
+//     `rng.liveMatch` for live) by design — that independence is exactly what the
+//     consistency band validates: same math, different stream → same distribution
+//     within sampling tolerance.
+//   - Accumulate mean goals / assists / rating per path; band-assert each pair
+//     within a documented tolerance (mirror RUIN_MAX_FRACTION's descriptive
+//     throw). A deliberately-skewed synthesizeLine must trip a band.
+// ---------------------------------------------------------------------------
+
+/** CD-07 — the comparison sample size: a genuinely consistent pair must pass at 1k. */
+export const SC5_MATCH_COUNT = 1000;
+/**
+ * CD-07 tolerance bands. The two paths share the SAME goal/assist sampling math
+ * (cap-by-team-goals, finishing/200, vision/220) and — for a NON-defensive profile
+ * — the SAME `6.0 + goals*1.2 + assists*0.7 + jitter` rating formula; they differ
+ * ONLY in the RNG stream. Over 1k matches the means converge tightly; these bands
+ * pass a genuinely consistent pair (observed gaps are well inside them) yet a
+ * deliberately-skewed synthesizeLine (e.g. doubled goal chance, +2 rating) trips.
+ */
+export const SC5_GOALS_TOL = 0.1;
+export const SC5_ASSISTS_TOL = 0.1;
+export const SC5_RATING_TOL = 0.3;
+
+/** A held-constant player profile to compare both paths like-for-like (D-09). */
+export interface SC5Profile {
+  /** Finishing sub-stat (drives goal chance in BOTH paths). */
+  finishing: number;
+  /** Vision sub-stat (drives assist chance in BOTH paths). */
+  vision: number;
+  /** Position id — held constant so the D-09 rating term is compared like-for-like. */
+  positionId: string;
+  /** Defending sub-stat (the D-09 defensive rating term, live path only). */
+  defending: number;
+}
+
+/** The accumulated mean line over a sample of matches (the comparison signal). */
+interface MeanLine {
+  goals: number;
+  assists: number;
+  rating: number;
+}
+
+function accumulate(lines: { goals: number; assists: number; rating: number }[]): MeanLine {
+  const n = lines.length || 1;
+  let g = 0;
+  let a = 0;
+  let r = 0;
+  for (const l of lines) {
+    g += l.goals;
+    a += l.assists;
+    r += l.rating;
+  }
+  return { goals: g / n, assists: a / n, rating: r / n };
+}
+
+/**
+ * Sample one plausible KO scoreline from `rng` — independent of the player-line
+ * rolls. Distributions across the comparison must be IDENTICAL for both paths, so
+ * the harness samples ONE scoreline per match index and feeds it to both. Modest
+ * goal counts (0..4 per side) mirror real KO ties.
+ */
+function sampleScoreline(rng: Prando): { teamGoals: number; oppGoals: number } {
+  // A small, bounded distribution: most ties are low-scoring. Weighted toward 0-2.
+  const draw = (): number => {
+    const x = rng.next();
+    if (x < 0.3) return 0;
+    if (x < 0.65) return 1;
+    if (x < 0.88) return 2;
+    if (x < 0.97) return 3;
+    return 4;
+  };
+  return { teamGoals: draw(), oppGoals: draw() };
+}
+
+/** The aggregate path: build a minimal squad with the profiled player and resolve. */
+function aggregateLine(
+  profile: SC5Profile,
+  teamGoals: number,
+  oppGoals: number,
+  rng: Prando,
+): PlayerLine {
+  const playerId = 'sc5-player';
+  const clubId = 'sc5-club';
+  // resolvePlayerLine reads ONLY id / positionId / attributes.subStats.{finishing,vision}
+  // off the squad member — a minimal cast suffices (no SQLite/UI/stores touched).
+  const member = {
+    id: playerId,
+    clubId,
+    positionId: profile.positionId,
+    attributes: { subStats: { finishing: profile.finishing, vision: profile.vision } },
+  } as unknown as SquadMember;
+  const fixture = { homeId: clubId, awayId: 'sc5-opp' } as unknown as Fixture;
+  const line = resolvePlayerLine(fixture, [member], [], teamGoals, oppGoals, playerId, rng);
+  if (line === null) throw new Error('SC5: aggregate path returned null for the profiled player');
+  return line;
+}
+
+/** The live path: synthesize the line from the equivalent tie scoreline. */
+function liveLine(
+  profile: SC5Profile,
+  teamGoals: number,
+  oppGoals: number,
+  rng: Prando,
+): PlayerLineV1T {
+  const tie: BracketTieV2T = {
+    homeId: 'sc5-club',
+    awayId: 'sc5-opp',
+    homeGoals: teamGoals,
+    awayGoals: oppGoals,
+    advancerId: teamGoals >= oppGoals ? 'sc5-club' : 'sc5-opp',
+  };
+  const attrs: SynthesizeAttrs = {
+    finishing: profile.finishing,
+    vision: profile.vision,
+    positionId: profile.positionId,
+    defending: profile.defending,
+  };
+  return synthesizeLine(tie, 'sc5-club', attrs, 'sc5-player', rng);
+}
+
+/**
+ * Allow a test to inject a deliberately-skewed live synthesizer (proving the band
+ * actually catches drift). Defaults to the real `synthesizeLine` path.
+ */
+export type LiveLineFn = (
+  profile: SC5Profile,
+  teamGoals: number,
+  oppGoals: number,
+  rng: Prando,
+) => PlayerLineV1T;
+
+export interface AssertLiveVsAggregateArgs {
+  /** Base seed for the comparison (deterministic). */
+  seed: string;
+  /** The held-constant profiles to compare (headline attacker + optional defender). */
+  profiles: SC5Profile[];
+  /** Match count (default SC5_MATCH_COUNT = 1000). */
+  matches?: number;
+  /** Override the live synthesizer (tests inject a skewed one); defaults to liveLine. */
+  liveFn?: LiveLineFn;
+}
+
+/**
+ * SC5 (CD-07) — assert the LIVE synthesized player line and the AGGREGATE player
+ * line produce statistically consistent goal / assist / rating distributions over
+ * `matches` (default 1000) per profile. Throws a descriptive message naming the
+ * failing metric + the observed-vs-tolerated gap (mirrors the RUIN_MAX_FRACTION
+ * throw style) so a CI failure points straight at the divergent distribution.
+ *
+ * Both paths consume the SAME per-match scoreline (sampled from a third, scoreline
+ * stream) so the only variable is the synthesis math + its independent RNG stream.
+ */
+export function assertLiveVsAggregateConsistency(args: AssertLiveVsAggregateArgs): void {
+  const matches = args.matches ?? SC5_MATCH_COUNT;
+  const liveFn = args.liveFn ?? liveLine;
+
+  for (const profile of args.profiles) {
+    // Three independent streams off ONE Rng: scoreline (shared input), aggregate
+    // (rng.match), live (rng.liveMatch). Independence is the point — same math,
+    // different stream → same distribution within tolerance.
+    const rng = new Rng(`${args.seed}:sc5:${profile.positionId}:${profile.finishing}`);
+    const aggLines: PlayerLine[] = [];
+    const liveLines: PlayerLineV1T[] = [];
+
+    for (let i = 0; i < matches; i++) {
+      const { teamGoals, oppGoals } = sampleScoreline(rng.world);
+      aggLines.push(aggregateLine(profile, teamGoals, oppGoals, rng.match));
+      liveLines.push(liveFn(profile, teamGoals, oppGoals, rng.liveMatch));
+    }
+
+    const agg = accumulate(aggLines);
+    const live = accumulate(liveLines);
+
+    const goalsGap = Math.abs(agg.goals - live.goals);
+    if (goalsGap > SC5_GOALS_TOL) {
+      throw new Error(
+        `SC5 distribution drift — mean GOALS for ${profile.positionId}: aggregate ${agg.goals.toFixed(3)} ` +
+          `vs live ${live.goals.toFixed(3)} (gap ${goalsGap.toFixed(3)} > tol ${SC5_GOALS_TOL}) over ${matches} matches. ` +
+          `The synthesized line's goal distribution diverged from resolvePlayerLine (CD-07).`,
+      );
+    }
+    const assistsGap = Math.abs(agg.assists - live.assists);
+    if (assistsGap > SC5_ASSISTS_TOL) {
+      throw new Error(
+        `SC5 distribution drift — mean ASSISTS for ${profile.positionId}: aggregate ${agg.assists.toFixed(3)} ` +
+          `vs live ${live.assists.toFixed(3)} (gap ${assistsGap.toFixed(3)} > tol ${SC5_ASSISTS_TOL}) over ${matches} matches. ` +
+          `The synthesized line's assist distribution diverged from resolvePlayerLine (CD-07).`,
+      );
+    }
+    const ratingGap = Math.abs(agg.rating - live.rating);
+    if (ratingGap > SC5_RATING_TOL) {
+      throw new Error(
+        `SC5 distribution drift — mean RATING for ${profile.positionId}: aggregate ${agg.rating.toFixed(3)} ` +
+          `vs live ${live.rating.toFixed(3)} (gap ${ratingGap.toFixed(3)} > tol ${SC5_RATING_TOL}) over ${matches} matches. ` +
+          `The synthesized line's rating distribution diverged from resolvePlayerLine (D-09/CD-07).`,
+      );
+    }
+  }
+}
+
+/** The headline SC5 comparison profiles (an attacking outfielder + a defender). */
+export const SC5_DEFAULT_PROFILES: SC5Profile[] = [
+  // Attacker: D-09 defensive term is 0 (non-defensive position), so both paths run
+  // the IDENTICAL rating formula — the tightest like-for-like consistency check.
+  { finishing: 80, vision: 70, positionId: 'ST', defending: 40 },
+  // Defender: synthesizeLine adds the D-09 defensive rating term (clean-sheet +
+  // defending-scaled), so the rating band is the looser SC5_RATING_TOL — proving
+  // the position-weighting stays within tolerance of the aggregate baseline.
+  { finishing: 35, vision: 45, positionId: 'CB', defending: 78 },
+];
