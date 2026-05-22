@@ -102,7 +102,7 @@ Spectator-only live matches (the project's highest design risk) get a dedicated 
   3. The entire UI is text + icons + menus (no avatars, no 2D/3D characters) and any common task (advance, view stats, view contract, settle a decision) is reachable in ≤3 menu taps from the hub.
   4. Player can enable large-text mode and complete a full session using screen-reader labels on every interactive element.
   5. The build runs smoothly (cold start ≤3s, ≥50fps menu/scroll, no major-event jank) on the agreed low-end Android validation device, verified weekly.
-**Plans:** 8/8 plans executed
+**Plans:** 10 plans (8 executed; 2 gap-closure pending)
   - [x] 04-01-PLAN.md (Wave 1) — Install the 6 UI deps + expo-font (bottom-tabs/flash-list/reanimated+worklets/gesture-handler/vector-icons), worklets babel plugin, fresh dev-client build (package-legitimacy checkpoint; autonomous:false)
   - [x] 04-02-PLAN.md (Wave 1) — Theme-through-context (dark+light, OS-follow), lucide→@expo/vector-icons migration (15 files), a11y ESLint gate
   - [x] 04-03-PLAN.md (Wave 1) — Persistence hardening: slot-keyed MmkvSaveStore + slotIndex + hydrateSlot, deleteCareer + life_beat table + flush, versioned golden-save corpus (PERS-01/02)
@@ -111,6 +111,8 @@ Spectator-only live matches (the project's highest design risk) get a dedicated 
   - [x] 04-06-PLAN.md (Wave 4, depends 04-05) — Unified virtualized history timeline + sticky season groups + jump-by-season + match drill-down + paging regression (PERS-02/UI-03)
   - [x] 04-07-PLAN.md (Wave 5, depends 04-06) — Equipo-Mundo (Liga/Copas/Selección) + forward-filling Palmarés + real-name-safety test (UI-01/PERS-02)
   - [x] 04-08-PLAN.md (Wave 6, depends 04-07) — Composite a11y labels + full screen-reader session + SC5 emulator-proxy perf (PARTIAL flag) (UI-02/UI-03)
+  - [ ] 04-09-PLAN.md (Wave 1, gap closure) — CR-01+CR-03: repoint the durable save writer to the active slot (setActiveSlot + new-career funnel slot assignment) so playing slot N no longer clobbers slot 0; verify the checksum on read in validateAndMigrate so value corruption engages the D-16 backup path (PERS-01)
+  - [ ] 04-10-PLAN.md (Wave 1, gap closure) — CR-02: guard HistoryTimeline scrollToIndex (try/catch + retain pendingJump for retry) and make loadGroupsUpTo race-safe (in-flight guard + season de-dupe, no duplicate keys) (UI-03/PERS-02)
 **UI hint:** yes
 
 ### Phase 5: Spectator Drama — Live Match Engine
