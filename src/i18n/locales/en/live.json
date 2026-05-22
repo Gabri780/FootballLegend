@@ -70,7 +70,25 @@
     "recapIntoShootout": "It's going to penalties.",
     "recapContinue": "Continue",
     "errorTitle": "Couldn't play this match live.",
-    "errorBody": "Your result is safe — here's the summary."
+    "errorBody": "Your result is safe — here's the summary.",
+    "watchLive": "Watch live",
+    "watchLiveBody": "See this match play out beat by beat."
+  },
+  "headlines": {
+    "playerGoal": "GOAL!",
+    "teammateGoal": "GOAL!",
+    "goalConceded": "CONCEDED",
+    "redCard": "RED CARD",
+    "injury": "INJURY",
+    "playerPenalty": "PENALTY",
+    "finalWhistle": "FULL TIME"
+  },
+  "recap": {
+    "scoreline": "{{home}} {{homeGoals}} — {{away}} {{awayGoals}}",
+    "a11y": "Match finished. {{home}} {{homeGoals}} {{away}} {{awayGoals}}. {{result}}",
+    "resultWin": "You win.",
+    "resultLoss": "You lose.",
+    "resultDraw": "It's going to penalties."
   },
   "shootout": {
     "title": "Penalty shootout",
@@ -85,6 +103,7 @@
   "a11y": {
     "header": "{{competition}} {{round}}. {{home}} {{homeGoals}}, {{away}} {{awayGoals}}, minute {{minute}}. Your rating {{rating}} out of 10.",
     "beat": "Minute {{minute}}. {{copy}}",
-    "skip": "Skip to result"
+    "skip": "Skip to result",
+    "watchLive": "Watch this match live"
   }
 }

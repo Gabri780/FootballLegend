@@ -12,12 +12,13 @@ import { leagueOfClub } from '@/domain/world/leagues';
 import { decrementRecovery } from '@/domain/life/health/injury';
 import { Rng } from '@/domain/rng';
 import type { Player, WorldState } from '@/domain/entities';
-import type { MatchResultV1T, PlayerLineV1T } from '@/persistence/schema';
+import type { BracketTieV2T, MatchResultV1T, PlayerLineV1T } from '@/persistence/schema';
 import { navigateTo, resetTo } from '@/platform/navigationRef';
 import { openTransferWindow } from '@/stores/commands/transferWindow';
 import { evaluateIntlWindow } from '@/stores/commands/intlWindow';
 import { computeSeasonGala } from '@/stores/commands/seasonGala';
 import { runLifeBeatCommand } from '@/stores/commands/lifeBeat';
+import { watchLive } from '@/stores/commands/watchLive';
 import { tournamentForSeason } from '@/domain/competitions/worldClock';
 
 /**
@@ -273,6 +274,49 @@ export function advanceMatchday(): AdvanceMatchdayResult | null {
     week: weekResolved,
     season: seasonResolved,
   };
+}
+
+/**
+ * 05-02 (D-02 / CD-05 — the opt-in "Watch live" half). Given the player's ALREADY-
+ * RESOLVED league match for the week (the `userMatch` advanceMatchday produced),
+ * play it out LIVE without altering the outcome. Builds a `BracketTieV2T`-shaped
+ * input from the SAME resolved scoreline (homeGoals/awayGoals — NEVER a second
+ * resolveMatch call, T-05-05) and routes through `watchLive`, REUSING the resolved
+ * result. The default advance path (goToMatchday → aggregate summary) is unchanged
+ * (D-02 pacing intact); this is the secondary, opt-in path off the matchday surface.
+ *
+ * Determinism (CD-05 / SC5): the scoreline is read from `userMatch`, never recomputed
+ * — the aggregate golden stays byte-identical. `watchLive` consumes only the
+ * name-derived `rng.liveMatch` stream (zero base draws) for the texture + synthesized
+ * line, so the persisted aggregate outcome is unperturbed.
+ */
+export function watchLiveLeagueMatch(userMatch: MatchResultV1T): void {
+  const player = useCareerStore.getState().player;
+  if (!player) return;
+
+  const teamId = player.contract.clubId;
+  // Build the synthetic tie from the RESOLVED scoreline (no re-roll). The advancer
+  // is the higher-scoring side (home on a level scoreline) — irrelevant to a league
+  // fixture, but the BracketTieV2 shape requires it; the live layer never reads it
+  // for a league match (drawnKO drives the shootout, which a league match never has).
+  const advancerId =
+    userMatch.homeGoals >= userMatch.awayGoals ? userMatch.homeId : userMatch.awayId;
+  const tie: BracketTieV2T = {
+    homeId: userMatch.homeId,
+    awayId: userMatch.awayId,
+    homeGoals: userMatch.homeGoals,
+    awayGoals: userMatch.awayGoals,
+    advancerId,
+  };
+
+  // The league fixture's competition key + round (a stable, displayName-resolvable
+  // id — INFRA-04: 'League' is a t()/displayName label, never a raw club name).
+  watchLive(tie, {
+    teamId,
+    competitionKey: `league.s${userMatch.season}.w${userMatch.week}`,
+    round: 'League',
+    kind: 'continental',
+  });
 }
 
 /** Navigate to the matchday week-summary screen with the tick result. */

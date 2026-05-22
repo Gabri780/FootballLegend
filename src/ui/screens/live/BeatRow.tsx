@@ -32,6 +32,17 @@ interface BeatRowProps {
   animateIn?: boolean;
 }
 
+/** The big-moment headline key per kind (UI-SPEC Surface 3 — heading-size headline). */
+const HEADLINE_KEY: Partial<Record<BeatKind, string>> = {
+  'player-goal': 'live:headlines.playerGoal',
+  'teammate-goal': 'live:headlines.teammateGoal',
+  'goal-conceded': 'live:headlines.goalConceded',
+  'red-card': 'live:headlines.redCard',
+  injury: 'live:headlines.injury',
+  'player-penalty': 'live:headlines.playerPenalty',
+  'final-whistle': 'live:headlines.finalWhistle',
+};
+
 /** Glyph + tint per beat kind (UI-SPEC Iconography table). */
 function glyphFor(kind: BeatKind): { icon: GlyphDescriptor; tint: 'accent' | 'destructive' | 'textMuted' } {
   switch (kind) {
@@ -85,6 +96,12 @@ function BeatRowBase({ beat, animateIn = false }: BeatRowProps) {
   const tintColor =
     tint === 'accent' ? colors.accent : tint === 'destructive' ? colors.destructive : colors.textMuted;
   const isBig = beat.tier === 'big';
+  // The big-moment headline (GOAL!/PENALTY/RED CARD/INJURY/FULL TIME) — heading-size
+  // intensity WITHOUT a new type size (D-17). Tinted accent (positive) or destructive
+  // (negative) by the glyph tint; a neutral final-whistle stays textPrimary.
+  const headlineKey = isBig ? HEADLINE_KEY[beat.kind] : undefined;
+  const headlineColor: 'accent' | 'destructive' | 'textPrimary' =
+    tint === 'accent' ? 'accent' : tint === 'destructive' ? 'destructive' : 'textPrimary';
 
   return (
     <Animated.View accessible accessibilityLabel={a11yLabel} entering={entering} style={styles.row}>
@@ -95,7 +112,12 @@ function BeatRowBase({ beat, animateIn = false }: BeatRowProps) {
             {`${beat.minute}'`}
           </Text>
         </View>
-        <Text variant={isBig ? 'heading' : 'body'}>{copy}</Text>
+        {headlineKey ? (
+          <Text variant="heading" color={headlineColor}>
+            {t(headlineKey)}
+          </Text>
+        ) : null}
+        <Text variant="body">{copy}</Text>
         {typeof beat.ratingDelta === 'number' && beat.ratingDelta !== 0 ? (
           <Text variant="label" tabular color={beat.ratingDelta > 0 ? 'accent' : 'destructive'}>
             {`${beat.ratingDelta > 0 ? '+' : ''}${beat.ratingDelta.toFixed(1)}`}

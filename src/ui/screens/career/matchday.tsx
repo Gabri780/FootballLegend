@@ -8,7 +8,8 @@ import { Card } from '@/ui/primitives/Card';
 import { spacing } from '@/ui/theme/tokens';
 import { displayName } from '@/content/contentProvider';
 import { resetTo } from '@/platform/navigationRef';
-import type { AdvanceMatchdayResult } from '@/stores/commands/advanceMatchday';
+import { watchLiveLeagueMatch, type AdvanceMatchdayResult } from '@/stores/commands/advanceMatchday';
+import { WatchLiveButton } from '@/ui/screens/live/WatchLiveButton';
 
 type MatchdayParams = { Matchday: { result: AdvanceMatchdayResult } };
 
@@ -62,6 +63,14 @@ export function MatchdayScreen() {
       ) : null}
 
       <View style={styles.footer}>
+        {/* D-02 opt-in: "Watch live" plays the player's OWN resolved league match
+            live without altering the outcome. Shown only when the player featured
+            (a league match); a late-KO fires live automatically (D-01). */}
+        {match ? (
+          <View style={styles.watchLive}>
+            <WatchLiveButton onPress={() => watchLiveLeagueMatch(match)} />
+          </View>
+        ) : null}
         <Button label={t('common:cta.next')} variant="accent" onPress={() => resetTo('Hub')} />
       </View>
     </Screen>
@@ -104,5 +113,8 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: 'flex-end',
     paddingVertical: spacing.md,
+  },
+  watchLive: {
+    marginBottom: spacing.md,
   },
 });

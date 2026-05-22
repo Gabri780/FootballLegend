@@ -8,6 +8,7 @@ import { useTheme } from '@/ui/theme/ThemeContext';
 import { LiveHeader } from './LiveHeader';
 import { BeatRow } from './BeatRow';
 import { SkipControl } from './SkipControl';
+import { KeyMomentsRecap } from './KeyMomentsRecap';
 import type { LiveBeat, LiveTimeline } from '@/domain/match/liveBeat';
 
 /**
@@ -20,11 +21,14 @@ import type { LiveBeat, LiveTimeline } from '@/domain/match/liveBeat';
  * Auto-pacing (D-06): a timer in the screen CONTROLLER (NOT per-frame render work)
  * reveals beats one at a time — base dwell scaled by big/standard tier, and
  * screen-reader-aware (Pitfall 3): when a screen reader is active, beats advance on
- * a longer dwell so each announcement completes before the next plays. Skip jumps
- * to the final-whistle beat + reveals all remaining (full recap deferred to 05-02).
- * Both watch-to-end and Skip apply identical consequences (D-07) — here the
- * outcome is already persisted by watchLive, so completion simply returns to the
- * Carrera feed.
+ * a longer dwell so each announcement completes before the next plays.
+ *
+ * D-07 (05-02): both the watch-to-end path AND the Skip path converge on the
+ * KeyMomentsRecap surface (NOT a hard cut). Watching to the final beat transitions
+ * into the recap; Skip reveals all beats and transitions into the recap immediately.
+ * The recap's "Continue" is the single consequence-application + return point — and
+ * because watchLive already persisted the outcome at mount, both paths apply
+ * identical consequences (the same recap state, the same return).
  */
 
 type LiveMatchParams = { LiveMatch: { timeline: LiveTimeline } };
@@ -51,6 +55,8 @@ export function LiveMatchScreen() {
   // beat is `revealed - 1`; only IT animates in.
   const [revealed, setRevealed] = useState(1);
   const [screenReader, setScreenReader] = useState(false);
+  // D-07 — once true, the recap surface mounts (both watch-to-end + Skip converge).
+  const [showRecap, setShowRecap] = useState(false);
   const doneRef = useRef(false);
 
   useEffect(() => {
@@ -85,8 +91,8 @@ export function LiveMatchScreen() {
     resetTo('Hub');
   }, []);
 
-  // When the last beat is revealed, allow a short settle then complete. (05-02
-  // upgrades this to the KeyMomentsRecap "Continue" surface.)
+  // When the last beat is revealed, allow a short settle then transition into the
+  // recap (D-07 — watch-to-end converges on the SAME recap the Skip path reaches).
   useEffect(() => {
     if (beats.length === 0) {
       // Defensive: a timeline with no beats should never block the player — the
@@ -95,22 +101,42 @@ export function LiveMatchScreen() {
       return;
     }
     if (revealed >= beats.length) {
-      const id = setTimeout(finish, dwellFor(beats[beats.length - 1], screenReader));
+      const id = setTimeout(
+        () => setShowRecap(true),
+        dwellFor(beats[beats.length - 1], screenReader),
+      );
       return () => clearTimeout(id);
     }
   }, [revealed, beats, screenReader, finish]);
 
   // Skip (D-07): reveal all remaining beats at once (jumps to the final whistle),
-  // then complete. Consequences are identical to watching in full.
+  // then show the recap. NOT a hard cut — consequences are identical to watching.
   const onSkip = useCallback(() => {
     if (beats.length > 0) setRevealed(beats.length);
-    finish();
-  }, [beats, finish]);
+    setShowRecap(true);
+  }, [beats]);
 
   if (!timeline) {
     // No timeline param — fall through to the feed (the outcome is already safe).
     finish();
     return <Screen>{null}</Screen>;
+  }
+
+  // D-07 — both watch-to-end and Skip converge here. The recap's Continue applies
+  // consequences (already persisted) and returns to the Carrera feed.
+  if (showRecap) {
+    return (
+      <View style={[styles.root, { backgroundColor: colors.bgInk }]}>
+        <LiveHeader
+          tie={timeline.tie}
+          competitionKey={timeline.competitionKey}
+          round={timeline.round}
+          minute={90}
+          rating={timeline.line.rating}
+        />
+        <KeyMomentsRecap timeline={timeline} onContinue={finish} />
+      </View>
+    );
   }
 
   const visibleBeats = beats.slice(0, revealed);

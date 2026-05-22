@@ -7,6 +7,7 @@ import { Glyph } from '@/ui/primitives/Glyph';
 import { spacing } from '@/ui/theme/tokens';
 import { useTheme } from '@/ui/theme/ThemeContext';
 import { displayName } from '@/content/contentProvider';
+import { LiveRatingIndicator } from './LiveRatingIndicator';
 import type { BracketTieV2T } from '@/persistence/schema';
 
 /**
@@ -16,10 +17,11 @@ import type { BracketTieV2T } from '@/persistence/schema';
  *   (1) competition · round Pill (leading),
  *   (2) scoreline with two crest glyphs (center, the single `display` figure),
  *   (3) minute clock (label, tabular),
- *   (4) live rating placeholder (the LiveRatingIndicator lands in 05-02).
+ *   (4) live rating (the 05-02 LiveRatingIndicator — 0–10 band dot + D-07 flash).
  *
  * Player goals/assists tallies surface in the BEATS, not the header (D-10 — keep it
- * clean). Not tappable during the match. ONE composite accessibilityLabel.
+ * clean). Not tappable during the match. ONE composite accessibilityLabel that
+ * includes the rating ("...Your rating {rating} out of 10").
  */
 
 const HEADER_HEIGHT = 56;
@@ -90,25 +92,11 @@ export function LiveHeader({ tie, competitionKey, round, minute, rating }: LiveH
           {`${minute}'`}
         </Text>
 
-        {/* (4) Live rating placeholder (band dot + value lands in 05-02) */}
-        <View style={styles.ratingBlock}>
-          <View style={[styles.ratingDot, { backgroundColor: ratingColor(rating, colors) }]} />
-          <Text variant="label" tabular maxFontSizeMultiplier={MAX_FONT_SCALE}>
-            {rating.toFixed(1)}
-          </Text>
-        </View>
+        {/* (4) Live rating — 0–10 band dot + value, with the D-07 change flash. */}
+        <LiveRatingIndicator rating={rating} />
       </View>
     </View>
   );
-}
-
-/** Map a 0–10 rating to a band color (UI-SPEC flag 4 — repColor remapped to 10). */
-function ratingColor(value: number, colors: ReturnType<typeof useTheme>['colors']): string {
-  if (value >= 8) return colors.bar.legend;
-  if (value >= 7) return colors.bar.high;
-  if (value >= 6) return colors.bar.mid;
-  if (value >= 5) return colors.bar.low;
-  return colors.bar.muted;
 }
 
 const styles = StyleSheet.create({
@@ -128,15 +116,5 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.xs,
-  },
-  ratingBlock: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.xs,
-  },
-  ratingDot: {
-    width: 8,
-    height: 8,
-    borderRadius: 4,
   },
 });
