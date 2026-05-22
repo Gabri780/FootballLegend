@@ -3,12 +3,12 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: executing
-last_updated: "2026-05-22T08:42:10.308Z"
+last_updated: "2026-05-22T09:00:00.000Z"
 progress:
   total_phases: 7
   completed_phases: 3
   total_plans: 30
-  completed_plans: 27
+  completed_plans: 28
   percent: 43
 ---
 
@@ -28,13 +28,13 @@ progress:
 ## Current Position
 
 Phase: 04 (persistence-hardening-bitlife-ui-shell) — EXECUTING
-Plan: 4 of 8 (04-01 + 04-02 + 04-03 complete; Wave 1 done)
+Plan: 5 of 8 (04-01 + 04-02 + 04-03 + 04-04 complete; Wave 1 + Wave 2 shell done)
 
 - **Milestone:** v1
 - **Phase:** 4
-- **Plan:** 04-03 complete — next is 04-04 (Wave 2)
+- **Plan:** 04-04 complete — next is 04-05 (slot picker, Wave 3)
 - **Status:** Executing Phase 04
-- **Progress:** [███░░░░░░░] 3/8 Phase-4 plans complete; 460 tests green (+18 vs 04-02's 442: slotIsolation/slotDelete/lifeBeatFlush/crossVersionGolden), tsc 0, lint 0, sweep leak=0. Persistence is now slot-hardened: MmkvSaveStore(slotId) isolates each career's save+backup (clear() slot-scoped), slotIndex.ts is the Zod-validated picker directory (fail-safe to empty), hydrateSlot(n) wires each slot through the verbatim D-16 path, a legacy save.active is adopted into slot 0 (A3), HistoryStore.deleteCareer purges all 4 tables for one career_id, a life_beat SQLite table fed by a season-close flush gives unlimited scroll-back (PERS-02), and a frozen v1/v2/v3 golden corpus + cross-version hydrate test proves PERS-01 SC1 on every PR. The SaveStore interface stayed byte-unchanged (Phase-7 CloudSyncSaveStore decorator preserved); the only port addition is the sanctioned deleteCareer + the two life-beat append/read methods.
+- **Progress:** [█████████░] 93%
 
 ### Current Goal
 
@@ -64,6 +64,7 @@ Player can create a footballer and play one season-by-season career to completio
 | 01-04b | ~70 min | 1 of 2 (Task 2 deferred) | 14 created + 9 modified | 81 passing | tsc 0, eslint 0 — CAR-02 + WORLD-02: real Hub replaces HubStub + 7 career screens + worldStore + advanceMatchday (Rng fromSnapshot/setRngState resume) + renewContract + 54-line flavor corpus; fullSeason (306 fixtures) + relaunchRoundTrip (SC3) integration tests; flavorKey from rng.flavor out of render path (SC5-safe). Save 413KB/season. Task 2 on-device season playtest DEFERRED (EAS build + device) |
 | 01-05 | ~55 min | 2 | 6 created + 3 modified | 86 passing | tsc 0, eslint 0 — INFRA-02 + INFRA-06 (harness half): pure-Node balance harness (tools/balance-sim) + 3 CD-05 smoke invariants; harness:smoke real (was Plan-02 stub) + harness:long (30y, ~0.86s); SC5 career.golden.test.ts + frozen fixture (sha256 7a2b78…16ff) + saveRoundTripDeterminism (SC3∩SC5). 2 deviations (Rule 1 clubId stamp; Rule 3 eslint.config.js guard). 30y winners FEY21/PSV7/AJX2 |
 | 04-03 | ~11 min | 3 (all TDD) | 8 created + 7 modified | 460 passing (+18) | tsc 0, lint 0, sweep leak=0 — PERS-01 + PERS-02. Slot-keyed MmkvSaveStore(slotId) + slotIndex.ts (Zod fail-safe) + hydrateSlot(n) + A3 legacy-save adoption into slot 0; deleteCareer (parameterized 4-table purge) + life_beat table + season-close flush (seasonLifeBeats buffer); frozen v1/v2/v3 golden corpus + crossVersionGolden test + coverage-of-all-versions CI gate. SaveStore interface byte-unchanged. 3 deviations (2 Rule-3 caller/mock fixups; 1 Rule-2 port-method clarification) |
+| 04-04 | ~10 min | 3 | 8 created + 5 modified | 471 passing (+11) | tsc 0, lint 0, sweep leak=0 — UI-01. 5-tab BitLife shell (Carrera/Vida/Mundo/Historial/Ajustes per-tab native stacks + createBottomTabNavigator + custom AppTabBar active=accent/inactive=textMuted role=tab i18n) + funnel/shell split in App.tsx (player-state-driven); PersistentHeader (CD-05 four values: club+crest/age·season/net €/reputation) + D-07 €/reputation tick-up flash (Reanimated useSharedValue+withTiming+useAnimatedStyle, native driver, ~350ms, per-instance prev refs); InterruptLayer (D-08 blocking overlay over any tab) + BackHandler (CD-01: interrupt consumes back unconditionally, within-tab goBack, non-Carrera root→Carrera, Carrera root→confirm-exit) + shared interruptState selector. Mundo/Historial root on hub as placeholders (04-06/04-07 land data views). 2 deviations (both Rule 3 blocking: reanimated jest mock; resetTo('Hub') re-roots Carrera tab + App.tsx player-subscribed root). |
 
 ## Accumulated Context
 
@@ -175,6 +176,16 @@ Player can create a footballer and play one season-by-season career to completio
 ## Session Continuity
 
 ### Last Session
+
+- Executed **04-04** (BitLife UI shell — the thin end-to-end shell slice atop 04-01 deps + 04-02 theme/icons/a11y). Sequential executor on main (no worktree). UI-01.
+  - **Task 1** `4fce632`: restructured the flat 23-route stack into 5 per-tab native stacks under `createBottomTabNavigator` + a custom `AppTabBar` (Glyph+Text+useTheme, active=accent/inactive=textMuted, role=tab, i18n captions+a11y, maxFontSizeMultiplier 1.5). Funnel/shell split moved to App.tsx via a `player`-state subscription; `resetTo('Hub')` now re-roots the Carrera tab. `tabShell.test.tsx` (5 tabs + ≤3-tap reachability).
+  - **Task 2** `365bde2`: `PersistentHeader` (CD-05 four values: club crest+displayName / age·season / net € destructive-when-negative / reputation 0-100 band dot), one composite a11y label, tappable→PlayerCard, suppressed during funnel+interrupt. D-07 €/reputation tick-up flash via Reanimated (useSharedValue+withTiming+useAnimatedStyle, color/opacity only, native driver, ~350ms ≤400ms budget, per-instance prev refs so only the changed value animates). Reanimated jest mock added (synchronous passthrough). `persistentHeader.test.tsx` (4 values + composite label + negative net + interrupt suppression).
+  - **Task 3** `18e0ee3`: `InterruptLayer` (D-08 global blocking overlay over any tab when pendingCallup/pendingLifeEvent set; opaque fill captures touches; reuses existing decision screens) + `BackHandler` (pure `handleBack` decision fn + `BackHandlerProvider` wiring hardwareBackPress: interrupt→return true unconditionally, within-tab goBack, non-Carrera root→focus Carrera, Carrera root→confirm-exit modal). Shared `interruptState` selector. `interruptBackButton.test.tsx` (interrupt consumes back + stays mounted, contract-modal consumes back, non-Carrera root focuses Carrera, Carrera root confirms exit).
+  - 3 feat commits + metadata; tsc 0, lint 0 (a11y gate), 471/471 tests (was 460; +11), sweep leak=0.
+  - 2 deviations (both Rule 3 blocking): reanimated jest mock; `resetTo('Hub')` re-roots Carrera + App.tsx player-subscribed root (Hub is no longer a container-root route after the tab restructure).
+  - **Known stubs (intentional):** Mundo/Historial tabs root on HubScreen as placeholders — the World data views (04-07) + history timeline (04-06) hang off these stacks downstream. Slot-index live refresh stays 04-05's job per the 04-03 handoff.
+
+### Earlier This Phase (01-04b)
 
 - Executed **01-04b** (real career Hub + playable season loop — second observable user capability: play one season). **Last Phase-1 plan; all 8 now code-complete.**
   - CAR-02 / D-11 tap rhythm: Hub → Advance matchday → week summary (scoreline + MIN/G/A/RAT + flavor line) → Next → ×34 → EOS summary (totals + final 18-row table + off-season face deltas) → (year 2+) Contract Renewal modal (D-09 single fork) → next season.
