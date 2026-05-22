@@ -1,3 +1,4 @@
+import { computeChecksum } from './checksum';
 import { runMigrations } from './migrations';
 import { MmkvSaveStore } from './mmkvSaveStore';
 import { CURRENT_SCHEMA_VERSION, SaveEnvelope, type SaveEnvelopeT } from './schema';
@@ -13,20 +14,39 @@ type CurrentPayload = Extract<SaveEnvelopeT, { schemaVersion: 3 }>['payload'];
 export type HydrateResult = { fresh: true } | { fresh: false; payload: CurrentPayload };
 
 /**
- * Validate one raw envelope candidate: Zod-parse → forward-migrate → re-validate.
- * Throws on any failure so the caller can fall through to backup / failure UI.
+ * Validate one raw envelope candidate: verify checksum → forward-migrate →
+ * re-validate. Throws on any failure so the caller can fall through to backup /
+ * failure UI (D-16). Async because the checksum digest (expo-crypto) is async.
  */
-function validateAndMigrate(raw: unknown): CurrentPayload {
+async function validateAndMigrate(raw: unknown): Promise<CurrentPayload> {
   // Migrate first using only the discriminant + payload, then validate the
   // final shape against the current schema (catches bad migration logic too).
   const candidate = raw as { schemaVersion: number; payload: unknown };
+
+  // CR-03 — verify the stored checksum BEFORE trusting the payload. The checksum
+  // was computed (MmkvSaveStore.write) over the PRE-migration payload, so it must
+  // be recomputed and compared against `candidate.payload` (the raw, pre-migration
+  // payload), NOT the post-migration shape — otherwise every v1/v2 save migrated
+  // up to v3 would spuriously reject. A value-level corruption that preserves JSON
+  // shape (so it still Zod-parses) is caught here: the recomputed hash no longer
+  // matches the stored one, we throw, and hydrate's catch falls through to the
+  // D-16 backup. Legacy/edge saves with no stored checksum (a non-string) skip the
+  // check rather than reject, preserving the old behavior so they are not bricked.
+  const stored = (raw as { checksum?: unknown }).checksum;
+  if (typeof stored === 'string') {
+    const actual = await computeChecksum(candidate.payload);
+    if (actual !== stored) {
+      throw new Error('hydrate: checksum mismatch (corrupted save)');
+    }
+  }
+
   const migrated = runMigrations(
     { schemaVersion: candidate.schemaVersion, payload: candidate.payload },
     CURRENT_SCHEMA_VERSION,
   );
   const validated = SaveEnvelope.parse({
     schemaVersion: migrated.schemaVersion,
-    checksum: (raw as { checksum?: unknown }).checksum,
+    checksum: stored,
     payload: migrated.payload,
   });
   // runMigrations walked the version up to CURRENT_SCHEMA_VERSION (3), so the
@@ -55,15 +75,15 @@ export async function hydrate(store: SaveStore): Promise<HydrateResult> {
       // happened between rotateBackup and write.
       const backup = await store.readBackup();
       if (backup === null) return { fresh: true };
-      return { fresh: false, payload: validateAndMigrate(backup) };
+      return { fresh: false, payload: await validateAndMigrate(backup) };
     }
-    return { fresh: false, payload: validateAndMigrate(active) };
+    return { fresh: false, payload: await validateAndMigrate(active) };
   } catch {
     // Active was present but unreadable/invalid — try the backup.
     const backup = await store.readBackup();
     if (backup === null) throw new Error('Save unreadable and no backup available');
     // Let a backup failure propagate to the caller (SaveUnreadable screen).
-    return { fresh: false, payload: validateAndMigrate(backup) };
+    return { fresh: false, payload: await validateAndMigrate(backup) };
   }
 }
 
