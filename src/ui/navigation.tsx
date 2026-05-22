@@ -1,4 +1,5 @@
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
+import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { OriginScreen } from './screens/character-creation/origin';
 import { PositionScreen } from './screens/character-creation/position';
 import { AttributesScreen } from './screens/character-creation/attributes';
@@ -23,26 +24,33 @@ import { MoneyView } from './screens/life/MoneyView';
 import { ImageView } from './screens/life/ImageView';
 import { HealthView } from './screens/life/HealthView';
 import { LifeEventModal } from './screens/life/LifeEventModal';
-
-const S = createNativeStackNavigator();
+import { AppTabBar } from './shell/AppTabBar';
 
 /**
- * Phase-1 navigation (PATTERNS.md L979-1014). The character-creation funnel
- * (01-03b) flows Origin → … → Confirm; createCareer resets to `Hub` (the real
- * career hub, replacing the former HubStub — 01-04b). The career loop adds
- * PlayerCard / SubStats / Matchday / EosSummary as stack screens and
- * ContractRenewal in a modal-group (UI-SPEC L239). Default native-stack
- * transitions (no Reanimated — UI-SPEC L237). headerShown:false globally —
- * screens own their back affordance (UI-SPEC L230).
+ * Phase-4 navigation (D-01/D-02). The flat 23-route stack is restructured into the
+ * hybrid bottom-tab shell: five per-tab native stacks (Carrera / Vida / Mundo /
+ * Historial / Ajustes) wrapped by a `createBottomTabNavigator` with a custom
+ * `AppTabBar`. The character-creation funnel stays a SEPARATE pre-shell native
+ * stack (`FunnelStack`) — it runs before the tab shell mounts. The `PersistentHeader`
+ * (CD-05) and the global blocking `InterruptLayer` (D-08) are SIBLINGS of the tab
+ * navigator (not nav headers), with the Android hardware-back rules (CD-01) wired
+ * by `BackHandlerProvider`. `headerShown:false` everywhere — screens own their own
+ * back affordance / the shell owns the header.
  */
-type RootRoute =
+
+// Per-tab + funnel route names (the imperative `navigateTo` registry in
+// navigationRef.ts mirrors these).
+export type FunnelRoute =
   | 'Origin'
   | 'Position'
   | 'Attributes'
   | 'StartingClub'
   | 'LeagueClub'
   | 'Confirm'
-  | 'SaveUnreadable'
+  | 'SaveUnreadable';
+
+export type RootRoute =
+  | FunnelRoute
   | 'Hub'
   | 'PlayerCard'
   | 'SubStats'
@@ -61,33 +69,119 @@ type RootRoute =
   | 'HealthView'
   | 'Settings';
 
-export const Stack = ({ initialRouteName = 'Origin' }: { initialRouteName?: RootRoute }) => (
-  <S.Navigator initialRouteName={initialRouteName} screenOptions={{ headerShown: false }}>
-    <S.Screen name="Origin" component={OriginScreen} />
-    <S.Screen name="Position" component={PositionScreen} />
-    <S.Screen name="Attributes" component={AttributesScreen} />
-    <S.Screen name="StartingClub" component={StartingClubScreen} />
-    <S.Screen name="LeagueClub" component={LeagueClubScreen} />
-    <S.Screen name="Confirm" component={ConfirmScreen} />
-    <S.Screen name="SaveUnreadable" component={SaveUnreadableScreen} />
-    <S.Screen name="Hub" component={HubScreen} />
-    <S.Screen name="PlayerCard" component={PlayerCardScreen} />
-    <S.Screen name="SubStats" component={SubStatsScreen} />
-    <S.Screen name="Matchday" component={MatchdayScreen} />
-    <S.Screen name="EosSummary" component={EosSummaryScreen} />
-    <S.Screen name="TransferInbox" component={TransferInboxScreen} />
-    <S.Screen name="CallUp" component={CallUpScreen} />
-    <S.Screen name="TournamentSummary" component={TournamentSummaryScreen} />
-    <S.Screen name="SeasonGala" component={SeasonGalaScreen} />
-    <S.Screen name="Life" component={LifeTab} />
-    <S.Screen name="Relationships" component={RelationshipsView} />
-    <S.Screen name="MoneyView" component={MoneyView} />
-    <S.Screen name="ImageView" component={ImageView} />
-    <S.Screen name="HealthView" component={HealthView} />
-    <S.Screen name="Settings" component={SettingsScreen} />
-    <S.Group screenOptions={{ presentation: 'transparentModal' }}>
-      <S.Screen name="ContractRenewal" component={ContractRenewalScreen} />
-      <S.Screen name="LifeEvent" component={LifeEventModal} />
-    </S.Group>
-  </S.Navigator>
+const Funnel = createNativeStackNavigator();
+const Tab = createBottomTabNavigator();
+const CarreraNav = createNativeStackNavigator();
+const VidaNav = createNativeStackNavigator();
+const MundoNav = createNativeStackNavigator();
+const HistorialNav = createNativeStackNavigator();
+const AjustesNav = createNativeStackNavigator();
+
+const stackOptions = { headerShown: false } as const;
+
+/**
+ * CarreraStack (D-02) — the career loop: the hub + match/season flow + the
+ * interrupt-decision screens (transfer inbox, call-up, contract renewal, life
+ * event, tournament/season summaries). The imperative `navigateTo(...)` calls in
+ * the command layer push these on the focused (Carrera) stack; the `InterruptLayer`
+ * additionally enforces the D-08 blocking contract over the tabs.
+ */
+function CarreraStack() {
+  return (
+    <CarreraNav.Navigator screenOptions={stackOptions}>
+      <CarreraNav.Screen name="Hub" component={HubScreen} />
+      <CarreraNav.Screen name="PlayerCard" component={PlayerCardScreen} />
+      <CarreraNav.Screen name="SubStats" component={SubStatsScreen} />
+      <CarreraNav.Screen name="Matchday" component={MatchdayScreen} />
+      <CarreraNav.Screen name="EosSummary" component={EosSummaryScreen} />
+      <CarreraNav.Screen name="TransferInbox" component={TransferInboxScreen} />
+      <CarreraNav.Screen name="CallUp" component={CallUpScreen} />
+      <CarreraNav.Screen name="TournamentSummary" component={TournamentSummaryScreen} />
+      <CarreraNav.Screen name="SeasonGala" component={SeasonGalaScreen} />
+      <CarreraNav.Group screenOptions={{ presentation: 'transparentModal' }}>
+        <CarreraNav.Screen name="ContractRenewal" component={ContractRenewalScreen} />
+        <CarreraNav.Screen name="LifeEvent" component={LifeEventModal} />
+      </CarreraNav.Group>
+    </CarreraNav.Navigator>
+  );
+}
+
+/** VidaStack (D-02) — the Phase-3 Life tab + the four per-system views. */
+function VidaStack() {
+  return (
+    <VidaNav.Navigator screenOptions={stackOptions}>
+      <VidaNav.Screen name="Life" component={LifeTab} />
+      <VidaNav.Screen name="Relationships" component={RelationshipsView} />
+      <VidaNav.Screen name="MoneyView" component={MoneyView} />
+      <VidaNav.Screen name="ImageView" component={ImageView} />
+      <VidaNav.Screen name="HealthView" component={HealthView} />
+    </VidaNav.Navigator>
+  );
+}
+
+/**
+ * MundoStack (D-05) — Equipo/Mundo. The Liga/Copas/Selección + Palmarés surfaces
+ * land in 04-07; for now the tab roots on the hub so the shell is navigable
+ * end-to-end (the data views hang off this stack later).
+ */
+function MundoStack() {
+  return (
+    <MundoNav.Navigator screenOptions={stackOptions}>
+      <MundoNav.Screen name="World" component={HubScreen} />
+    </MundoNav.Navigator>
+  );
+}
+
+/**
+ * HistorialStack (D-14) — the unified career-history timeline lands in 04-06; the
+ * tab roots on the hub for now so the 5-tab shell is complete and navigable.
+ */
+function HistorialStack() {
+  return (
+    <HistorialNav.Navigator screenOptions={stackOptions}>
+      <HistorialNav.Screen name="History" component={HubScreen} />
+    </HistorialNav.Navigator>
+  );
+}
+
+/** AjustesStack (D-02) — Settings + the save-unreadable recovery surface. */
+function AjustesStack() {
+  return (
+    <AjustesNav.Navigator screenOptions={stackOptions}>
+      <AjustesNav.Screen name="Settings" component={SettingsScreen} />
+      <AjustesNav.Screen name="SaveUnreadable" component={SaveUnreadableScreen} />
+    </AjustesNav.Navigator>
+  );
+}
+
+/** The five-tab bottom navigator with the custom `AppTabBar` (D-01/D-02). */
+export function TabShell() {
+  return (
+    <Tab.Navigator
+      tabBar={(props) => <AppTabBar {...props} />}
+      screenOptions={{ headerShown: false }}
+    >
+      <Tab.Screen name="Carrera" component={CarreraStack} />
+      <Tab.Screen name="Vida" component={VidaStack} />
+      <Tab.Screen name="Mundo" component={MundoStack} />
+      <Tab.Screen name="Historial" component={HistorialStack} />
+      <Tab.Screen name="Ajustes" component={AjustesStack} />
+    </Tab.Navigator>
+  );
+}
+
+/**
+ * The pre-shell character-creation funnel (Origin → … → Confirm). Runs before the
+ * tab shell mounts; `createCareer` resets navigation into the shell on commit.
+ */
+export const FunnelStack = ({ initialRouteName = 'Origin' }: { initialRouteName?: FunnelRoute }) => (
+  <Funnel.Navigator initialRouteName={initialRouteName} screenOptions={stackOptions}>
+    <Funnel.Screen name="Origin" component={OriginScreen} />
+    <Funnel.Screen name="Position" component={PositionScreen} />
+    <Funnel.Screen name="Attributes" component={AttributesScreen} />
+    <Funnel.Screen name="StartingClub" component={StartingClubScreen} />
+    <Funnel.Screen name="LeagueClub" component={LeagueClubScreen} />
+    <Funnel.Screen name="Confirm" component={ConfirmScreen} />
+    <Funnel.Screen name="SaveUnreadable" component={SaveUnreadableScreen} />
+  </Funnel.Navigator>
 );

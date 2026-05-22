@@ -40,11 +40,25 @@ export type RootRouteName =
 
 export const navigationRef = createNavigationContainerRef();
 
-/** Reset the stack to a single route (clears the back stack — used post-commit). */
+/**
+ * Reset to a single route (clears the back stack). In the Phase-4 tab shell the
+ * career hub lives at `Carrera` → `Hub` (a nested stack), so a bare `reset` to
+ * `'Hub'` at the container root no longer resolves. `resetTo('Hub')` is therefore
+ * routed to the shell's Carrera→Hub root; every other name resets at root as
+ * before (used by the funnel flow). The App-level shell/funnel split (driven by
+ * `player != null`) flips the root tree on commit; this reset re-roots the focused
+ * tab so the back stack is clean.
+ */
 export function resetTo(name: RootRouteName): void {
-  if (navigationRef.isReady()) {
-    navigationRef.reset({ index: 0, routes: [{ name }] });
+  if (!navigationRef.isReady()) return;
+  if (name === 'Hub') {
+    navigationRef.reset({
+      index: 0,
+      routes: [{ name: 'Carrera', state: { index: 0, routes: [{ name: 'Hub' }] } }],
+    });
+    return;
   }
+  navigationRef.reset({ index: 0, routes: [{ name }] });
 }
 
 /** Push a route with optional params (commands navigate without importing src/ui). */

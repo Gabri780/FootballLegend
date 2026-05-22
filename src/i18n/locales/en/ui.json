@@ -413,5 +413,39 @@
       "heading": "Reset save data?",
       "body": "Your active save and backup will both be deleted. This can't be undone."
     }
+  },
+  "shell": {
+    "tab": {
+      "career": {
+        "caption": "Career",
+        "a11y": "Career feed tab"
+      },
+      "life": {
+        "caption": "Life",
+        "a11y": "Life tab"
+      },
+      "world": {
+        "caption": "World",
+        "a11y": "Team and world tab"
+      },
+      "history": {
+        "caption": "History",
+        "a11y": "Career history tab"
+      },
+      "settings": {
+        "caption": "Settings",
+        "a11y": "Settings tab"
+      }
+    },
+    "header": {
+      "netNegative": "−{{value}}",
+      "a11y": "{{club}}, age {{age}}, season {{season}}, net worth {{net}}, reputation {{rep}} of 100"
+    },
+    "exit": {
+      "heading": "Leave the game?",
+      "body": "Your career is saved.",
+      "stay": "Stay",
+      "leave": "Leave"
+    }
   }
 }

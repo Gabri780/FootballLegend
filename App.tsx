@@ -9,7 +9,7 @@ import { ThemeProvider } from './src/ui/theme/ThemeContext';
 import { hydrateFromSave } from './src/persistence/hydrate';
 import { flushCareerSave } from './src/persistence/careerSaveWriter';
 import { useCareerStore, mmkvZustandStorage } from './src/stores/careerStore';
-import { Stack } from './src/ui/navigation';
+import { FunnelStack, TabShell, type FunnelRoute } from './src/ui/navigation';
 import { SaveUnreadableScreen } from './src/ui/screens/system/save-unreadable';
 import { navigationRef } from './src/platform/navigationRef';
 
@@ -66,23 +66,11 @@ export default function App() {
     );
   }
 
-  const { player, playerDraft } = useCareerStore.getState();
-  // player != null → Hub; otherwise resume the funnel at the first incomplete
-  // step (Origin when the draft is empty). Each step gates on its draft field.
-  let initialRoute: 'Origin' | 'Position' | 'Attributes' | 'StartingClub' | 'Confirm' | 'Hub';
-  if (player != null) {
-    initialRoute = 'Hub';
-  } else if (playerDraft.countryId == null) {
-    initialRoute = 'Origin';
-  } else if (playerDraft.positionId == null) {
-    initialRoute = 'Position';
-  } else if (playerDraft.specialty == null) {
-    initialRoute = 'Attributes';
-  } else if (playerDraft.clubId == null) {
-    initialRoute = 'StartingClub';
-  } else {
-    initialRoute = 'Confirm';
-  }
+  // The shell vs. funnel split (D-01): once a committed player exists the app
+  // mounts the 5-tab shell; otherwise it resumes the character-creation funnel at
+  // the first incomplete step. Subscribing to `player` flips the root from funnel
+  // → shell on commit (createCareer sets player then resets into the shell).
+  const player = useCareerStore((s) => s.player);
 
   return (
     <I18nextProvider i18n={i18n}>
@@ -90,10 +78,20 @@ export default function App() {
         <SafeAreaProvider>
           <StatusBar style="light" />
           <NavigationContainer ref={navigationRef}>
-            <Stack initialRouteName={initialRoute} />
+            {player != null ? <TabShell /> : <FunnelStack initialRouteName={resumeFunnelRoute()} />}
           </NavigationContainer>
         </SafeAreaProvider>
       </ThemeProvider>
     </I18nextProvider>
   );
+}
+
+/** Resume the character-creation funnel at the first incomplete draft step. */
+function resumeFunnelRoute(): FunnelRoute {
+  const { playerDraft } = useCareerStore.getState();
+  if (playerDraft.countryId == null) return 'Origin';
+  if (playerDraft.positionId == null) return 'Position';
+  if (playerDraft.specialty == null) return 'Attributes';
+  if (playerDraft.clubId == null) return 'StartingClub';
+  return 'Confirm';
 }
