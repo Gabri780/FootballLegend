@@ -23,7 +23,7 @@ Spectator-only live matches (the project's highest design risk) get a dedicated 
 - [x] **Phase 2: Living Football World & Career Backbone** - Career deepens with a breathing world: transfers, contracts, agents, awards, national teams, all 5 top leagues, WorldSim invariants enforced in CI. (completed 2026-05-21)
 - [x] **Phase 3: Four Life Systems — Thin Integrated Slice** - Career stops being only about football. Relationships, money, image, and health launch together at ~20% depth, driven by a data-driven event pipeline with condition DSL. (completed 2026-05-21)
 - [x] **Phase 4: Persistence Hardening & BitLife UI Shell** - Game becomes shippable shape: multiple save slots survive updates, virtualized career history, full menu-driven UI, accessibility, low-end Android validated. (completed 2026-05-22; 10/10 plans, 5/5 must-haves; gap closure 04-09/04-10 closed all 3 verification blockers — CR-01 multi-slot write isolation, CR-03 checksum-on-read, CR-02 history scroll-guard. SC5 ≥50fps device-pending per D-18, tracked in 04-HUMAN-UAT.md.)
-- [ ] **Phase 5: Spectator Drama — Live Match Engine** - Late-knockout matches transform from one-line results into 8–15 dramatized beats with persistent header and a kick-by-kick penalty-shootout micro-mode (the player's corner + power on their own penalty is the single in-match input, D-16).
+- [x] **Phase 5: Spectator Drama — Live Match Engine** - Late-knockout matches transform from one-line results into 8–15 dramatized beats with persistent header and a kick-by-kick penalty-shootout micro-mode (the player's corner + power on their own penalty is the single in-match input, D-16). (completed 2026-05-22)
 - [ ] **Phase 6: Endgame, Coaching & Content Depth** - Career ends meaningfully: post-retirement life, lightweight coaching, final summary; life systems deepened via ≥800 authored events.
 - [ ] **Phase 7: Monetization, Platform Integration & Submission Readiness** - Build is store-ready: ads with correct consent order, premium upgrade, cloud save, observability, rename-pass verified zero real-name leakage, sensitive content audited, soft launch in 1–2 markets.
 
@@ -166,7 +166,7 @@ Spectator-only live matches (the project's highest design risk) get a dedicated 
 | 2. Living Football World & Career Backbone | 5/5 | Complete   | 2026-05-21 |
 | 3. Four Life Systems — Thin Integrated Slice | 9/9 | Complete   | 2026-05-21 |
 | 4. Persistence Hardening & BitLife UI Shell | 8/8 | Complete   | 2026-05-22 |
-| 5. Spectator Drama — Live Match Engine | 4/4 | In Progress|  |
+| 5. Spectator Drama — Live Match Engine | 4/4 | Complete   | 2026-05-22 |
 | 6. Endgame, Coaching & Content Depth | 0/0 | Not started | - |
 | 7. Monetization, Platform Integration & Submission Readiness | 0/0 | Not started | - |
 
