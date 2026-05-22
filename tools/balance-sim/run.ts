@@ -21,6 +21,9 @@ import {
   assertLifeInvariants,
   assertLifeMeters,
   createLifeInvariantContext,
+  assertLiveVsAggregateConsistency,
+  SC5_DEFAULT_PROFILES,
+  SC5_MATCH_COUNT,
   type LifeInvariantContext,
 } from './invariants';
 
@@ -309,6 +312,20 @@ function main(): void {
   console.log(
     `OK life: ${life.seeds} seeds, ruin ${life.ruinedSeeds}/${life.seeds} (${ruinPct}%), ` +
       `injury ${injPct}% of player-seasons. Life invariants pass (SC2/SC4).`,
+  );
+
+  // Phase-5 SC5 (CD-07) — the aggregate-vs-live distribution comparison. NOT a
+  // per-year invariant: it samples 1000 synthetic KO matches for each held-constant
+  // profile (attacker + defender) and band-asserts the live synthesized PlayerLineV1
+  // goal/assist/rating distributions match the aggregate resolvePlayerLine path. Run
+  // ONCE per harness run (after the season loops). The hybrid model (D-05) makes the
+  // SCORELINE consistent by construction; this proves the SYNTHESIZED line (CD-02 /
+  // D-09) stays statistically consistent — a divergent synthesizeLine fails the long
+  // harness in CI (T-05-11). Domain-only imports (Pitfall 5 — no SQLite/UI/stores).
+  assertLiveVsAggregateConsistency({ seed, profiles: SC5_DEFAULT_PROFILES });
+  console.log(
+    `OK SC5: ${SC5_MATCH_COUNT} matches × ${SC5_DEFAULT_PROFILES.length} profiles — ` +
+      `aggregate-vs-live PlayerLineV1 goal/assist/rating distributions consistent (CD-07).`,
   );
 }
 
