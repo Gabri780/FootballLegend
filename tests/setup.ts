@@ -101,17 +101,32 @@ jest.mock('expo-crypto', () => {
 // on-device, not in jest — UI-SPEC motion budget.)
 jest.mock('react-native-reanimated', () => {
   const React = require('react');
-  const { View, Text } = require('react-native');
+  const { View: RNView, Text } = require('react-native');
   const useSharedValue = (initial: unknown) => ({ value: initial });
   const withTiming = (toValue: unknown) => toValue;
   const useAnimatedStyle = (factory: () => object) => factory();
   const useDerivedValue = (factory: () => unknown) => ({ value: factory() });
   const useAnimatedProps = (factory: () => object) => factory();
   const createAnimatedComponent = (Comp: unknown) => Comp;
+
+  // Animated.View renders as a plain RN View but PRESERVES the `entering` prop on
+  // the node (passed through as a regular prop) so the carrera-feed test can assert
+  // a new top entry carries an entering animation while existing rows do not.
+  const AnimatedView = (props: Record<string, unknown>) => React.createElement(RNView, props);
+
+  // 04-05 (D-07) — the feed-entry slide-in. A chainable layout-animation builder:
+  // `FadeInDown.duration(ms)` returns a marker object the test can detect on the
+  // `entering` prop. On-device this is the real Reanimated layout animation.
+  const makeEntering = (name: string) => {
+    const builder: Record<string, unknown> = { __anim: name };
+    builder.duration = (ms: number) => ({ __anim: name, duration: ms });
+    return builder;
+  };
+
   return {
     __esModule: true,
-    default: { View, Text, createAnimatedComponent },
-    View,
+    default: { View: AnimatedView, Text, createAnimatedComponent },
+    View: AnimatedView,
     Text,
     useSharedValue,
     withTiming,
@@ -119,6 +134,8 @@ jest.mock('react-native-reanimated', () => {
     useDerivedValue,
     useAnimatedProps,
     createAnimatedComponent,
+    FadeInDown: makeEntering('FadeInDown'),
+    FadeIn: makeEntering('FadeIn'),
     Easing: { inOut: () => undefined, ease: undefined },
   };
 });

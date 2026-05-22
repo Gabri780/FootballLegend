@@ -9,6 +9,7 @@ import { ConfirmScreen } from './screens/character-creation/confirm';
 import { SaveUnreadableScreen } from './screens/system/save-unreadable';
 import { SettingsScreen } from './screens/system/settings';
 import { HubScreen } from './screens/career/hub';
+import { CarreraFeed } from './screens/carrera/CarreraFeed';
 import { PlayerCardScreen } from './screens/career/player-card';
 import { SubStatsScreen } from './screens/career/sub-stats';
 import { MatchdayScreen } from './screens/career/matchday';
@@ -55,6 +56,7 @@ export type FunnelRoute =
 
 export type RootRoute =
   | FunnelRoute
+  | 'CarreraFeed'
   | 'Hub'
   | 'PlayerCard'
   | 'SubStats'
@@ -93,6 +95,9 @@ const stackOptions = { headerShown: false } as const;
 function CarreraStack() {
   return (
     <CarreraNav.Navigator screenOptions={stackOptions}>
+      {/* 04-05 (D-03/D-04) — the BitLife home feed replaces the old hub-as-home; the
+          hub stays registered for the legacy player-card/league-table snippet. */}
+      <CarreraNav.Screen name="CarreraFeed" component={CarreraFeed} />
       <CarreraNav.Screen name="Hub" component={HubScreen} />
       <CarreraNav.Screen name="PlayerCard" component={PlayerCardScreen} />
       <CarreraNav.Screen name="SubStats" component={SubStatsScreen} />

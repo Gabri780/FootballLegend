@@ -17,6 +17,7 @@ export type RootRouteName =
   | 'LeagueClub'
   | 'Confirm'
   | 'SaveUnreadable'
+  | 'CarreraFeed'
   | 'Hub'
   | 'PlayerCard'
   | 'SubStats'
@@ -42,19 +43,20 @@ export const navigationRef = createNavigationContainerRef();
 
 /**
  * Reset to a single route (clears the back stack). In the Phase-4 tab shell the
- * career hub lives at `Carrera` → `Hub` (a nested stack), so a bare `reset` to
- * `'Hub'` at the container root no longer resolves. `resetTo('Hub')` is therefore
- * routed to the shell's Carrera→Hub root; every other name resets at root as
- * before (used by the funnel flow). The App-level shell/funnel split (driven by
- * `player != null`) flips the root tree on commit; this reset re-roots the focused
- * tab so the back stack is clean.
+ * Carrera home is the BitLife FEED (`Carrera` → `CarreraFeed`, 04-05), so the
+ * load-bearing `resetTo('Hub')` calls in the command/match flow (createCareer,
+ * matchday/eos "Next", renewContract) re-root the Carrera tab onto the FEED rather
+ * than the legacy hub screen — that is the new home. Every other name resets at the
+ * container root as before (the funnel flow). The App-level shell/funnel/picker
+ * split (driven by `player != null`) flips the root tree on commit; this reset
+ * re-roots the focused tab so the back stack is clean.
  */
 export function resetTo(name: RootRouteName): void {
   if (!navigationRef.isReady()) return;
   if (name === 'Hub') {
     navigationRef.reset({
       index: 0,
-      routes: [{ name: 'Carrera', state: { index: 0, routes: [{ name: 'Hub' }] } }],
+      routes: [{ name: 'Carrera', state: { index: 0, routes: [{ name: 'CarreraFeed' }] } }],
     });
     return;
   }

@@ -99,20 +99,13 @@ describe('Tab shell (D-01/D-02, UI-01)', () => {
     expect(getByLabelText('Settings tab')).toBeTruthy();
   });
 
-  it('reaches a common task (the player card) in ≤3 taps from the Carrera hub', async () => {
-    // From the hub: tap the FIFA-card preview (1 tap) → PlayerCard. Well within
-    // the UI-01 ≤3-tap reachability bar — the tab structure makes the hub the
-    // root of every common career task.
-    const { getByLabelText, queryByLabelText } = renderShell();
-    // The hub's player-card shortcut (hub.tsx — accessibilityLabel ui:career.viewCard).
-    const cardShortcut = getByLabelText(i18n.t('ui:career.viewCard'));
-    expect(cardShortcut).toBeTruthy();
-    await act(async () => {
-      fireEvent.press(cardShortcut);
-    });
-    // PlayerCard is now focused within the Carrera stack (≤3 taps: here it is 1).
-    await waitFor(() => {
-      expect(queryByLabelText(i18n.t('ui:career.viewCard'))).toBeNull();
-    });
+  it('roots the Carrera tab on the BitLife feed with the pinned AVANZAR (≤1 tap to play)', async () => {
+    // 04-05 — the Carrera tab now roots on the feed (CarreraFeed) rather than the
+    // legacy hub; the pinned AVANZAR is the most-repeated gesture, reachable with no
+    // navigation (UI-01 ≤3-tap). With no log, the feed shows its empty state copy.
+    const { getByText, getAllByText } = renderShell();
+    expect(getByText(i18n.t('ui:feed.empty.heading'))).toBeTruthy();
+    // The pinned AVANZAR footer is present on the Carrera home.
+    expect(getAllByText(i18n.t('ui:feed.advance')).length).toBeGreaterThanOrEqual(1);
   });
 });

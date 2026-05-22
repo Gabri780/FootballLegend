@@ -415,6 +415,20 @@
       "body": "Your active save and backup will both be deleted. This can't be undone."
     }
   },
+  "feed": {
+    "advance": "Advance",
+    "advanceSeasonEnd": "Advance (end of season)",
+    "matchLine": "{{min}}′ · {{g}}G {{a}}A · {{rat}}",
+    "category": {
+      "match": "Match",
+      "news": "News",
+      "life": "Life"
+    },
+    "empty": {
+      "heading": "Your story starts here",
+      "body": "Tap Advance to play your next match and watch your career unfold."
+    }
+  },
   "slots": {
     "title": "Choose a career",
     "newCareer": "New career",
