@@ -4,6 +4,7 @@ import type {
   HistoryStore,
   ClosedSeasonRecord,
   ReadSeasonResult,
+  ClosedSeasonLifeBeat,
 } from '@/persistence/historyStore';
 
 /**
@@ -51,6 +52,19 @@ class InMemoryHistoryStore implements HistoryStore {
 
   async listSeasons(careerId: string): Promise<number[]> {
     return [...(this.seasons.get(careerId)?.keys() ?? [])].sort((a, b) => a - b);
+  }
+
+  private beats = new Map<string, Map<number, ClosedSeasonLifeBeat[]>>();
+  async appendLifeBeats(careerId: string, season: number, b: ClosedSeasonLifeBeat[]): Promise<void> {
+    if (!this.beats.has(careerId)) this.beats.set(careerId, new Map());
+    this.beats.get(careerId)!.set(season, JSON.parse(JSON.stringify(b)));
+  }
+  async readLifeBeats(careerId: string, season: number): Promise<ClosedSeasonLifeBeat[]> {
+    return this.beats.get(careerId)?.get(season) ?? [];
+  }
+  async deleteCareer(careerId: string): Promise<void> {
+    this.seasons.delete(careerId);
+    this.beats.delete(careerId);
   }
 }
 

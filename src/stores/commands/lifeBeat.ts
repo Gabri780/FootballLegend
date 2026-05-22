@@ -169,16 +169,25 @@ export function runLifeBeatCommand(action?: LifeAction): void {
 
   // (6) Write life', enqueue interrupts (major) / badges (minor).
   useCareerStore.getState().setLife(beat.life);
+  // 04-03 (PERS-02) — buffer EVERY surfaced life event for this season so it
+  // flushes to the SQLite `life_beat` table at season close (unlimited scroll-back).
+  // Use the pre-increment beatIndex (the beat this event belongs to).
+  const beatOrdinal = working.beatIndex;
   if (beat.interrupts.length > 0) {
     // Surface the first major event as the modal interrupt (D-06); any further
     // majors this beat queue as badges so none are lost.
     useCareerStore.getState().setPendingLifeEvent(toPendingLifeEvent(beat.interrupts[0]));
+    for (const major of beat.interrupts) {
+      useCareerStore.getState().recordSeasonLifeBeat(toLifeEventView(major), beatOrdinal);
+    }
     for (const extra of beat.interrupts.slice(1)) {
       useCareerStore.getState().enqueueLifeBadge(toLifeEventView(extra));
     }
   }
   for (const minor of beat.minorEvents) {
-    useCareerStore.getState().enqueueLifeBadge(toLifeEventView(minor));
+    const view = toLifeEventView(minor);
+    useCareerStore.getState().enqueueLifeBadge(view);
+    useCareerStore.getState().recordSeasonLifeBeat(view, beatOrdinal);
   }
 
   // (7) Re-snapshot the Rng + persist the durable v3 envelope. baseState stays 3

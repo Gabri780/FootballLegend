@@ -180,6 +180,14 @@ interface CareerState {
   // (the sibling to transferInbox). Durable runtime state.
   lifeBadgeQueue: LifeEventView[];
 
+  // 04-03 (PERS-02) — the current season's life beats, buffered as they fire so
+  // they can be flushed to the SQLite `life_beat` table at season close (then the
+  // buffer clears for the next season). Runtime-only — NOT part of the durable
+  // SaveEnvelope payload (the closed-season beats live append-only in SQLite, the
+  // same offload discipline as matchHistory, D-36). The `beat` ordinal is the
+  // life.beatIndex at the moment the event fired (ascending within a season).
+  seasonLifeBeats: { beat: number; payload: LifeEventView }[];
+
   // Funnel actions (01-03b expands semantics).
   setDraftCountry: (id: string) => void;
   setDraftPosition: (id: string) => void;
@@ -256,6 +264,12 @@ interface CareerState {
   dequeueLifeBadge: () => void;
   /** Clear the entire badge queue. */
   clearLifeBadges: () => void;
+  /**
+   * 04-03 (PERS-02) — buffer one life beat for the current season so it flushes
+   * to the SQLite `life_beat` table at season close. The `beat` ordinal defaults
+   * to the live `life.beatIndex` (ascending within a season).
+   */
+  recordSeasonLifeBeat: (e: LifeEventView, beat?: number) => void;
   /**
    * 02-GAP (SC3 / CR-02) — record a player Ballon d'Or win in the LIVE path,
    * mirroring tickSeason's named-star ledger update: increment lifetime wins,
@@ -442,9 +456,20 @@ export async function flushClosedSeasonToHistory(closedSeason: number): Promise<
   const store = await getHistoryStore();
   await store.appendClosedSeason(careerId, closedSeason, record);
 
-  // Drop the now-offloaded season's matches from the live world + persist the
-  // smaller blob. Closed-season history now lives ONLY in SQLite (D-36).
+  // 04-03 (PERS-02) — flush the closing season's buffered life beats to the
+  // append-only `life_beat` SQLite table so they survive past the live-save
+  // retention window for unlimited scroll-back, then clear the buffer for the
+  // next season. Empty buffer = no-op (appendLifeBeats early-returns on []).
+  const seasonBeats = s.seasonLifeBeats;
+  if (seasonBeats.length > 0) {
+    await store.appendLifeBeats(careerId, closedSeason, seasonBeats);
+  }
+
+  // Drop the now-offloaded season's matches from the live world + clear the
+  // life-beat buffer + persist the smaller blob. Closed-season history now lives
+  // ONLY in SQLite (D-36).
   useCareerStore.getState().dropClosedSeasonMatches(closedSeason);
+  useCareerStore.setState({ seasonLifeBeats: [] });
   await persistCareerNow();
 }
 
@@ -467,6 +492,7 @@ export const useCareerStore = create<CareerState>()(
       life: null,
       pendingLifeEvent: null,
       lifeBadgeQueue: [],
+      seasonLifeBeats: [],
 
       setDraftCountry: (id) => set((s) => ({ playerDraft: { ...s.playerDraft, countryId: id } })),
       setDraftPosition: (id) =>
@@ -505,6 +531,7 @@ export const useCareerStore = create<CareerState>()(
           life: seedLifeState(seed, player),
           pendingLifeEvent: null,
           lifeBadgeQueue: [],
+          seasonLifeBeats: [],
         }),
 
       setWorldPersisted: (world) => set({ world }),
@@ -589,6 +616,13 @@ export const useCareerStore = create<CareerState>()(
       enqueueLifeBadge: (e) => set((s) => ({ lifeBadgeQueue: [...s.lifeBadgeQueue, e] })),
       dequeueLifeBadge: () => set((s) => ({ lifeBadgeQueue: s.lifeBadgeQueue.slice(1) })),
       clearLifeBadges: () => set({ lifeBadgeQueue: [] }),
+      recordSeasonLifeBeat: (e, beat) =>
+        set((s) => ({
+          seasonLifeBeats: [
+            ...s.seasonLifeBeats,
+            { beat: beat ?? s.life?.beatIndex ?? s.seasonLifeBeats.length, payload: e },
+          ],
+        })),
 
       applyBallonDorWin: (season) =>
         set((s) => {
@@ -676,6 +710,10 @@ export const useCareerStore = create<CareerState>()(
           // next beat. Reset both on rehydrate.
           pendingLifeEvent: null,
           lifeBadgeQueue: [],
+          // 04-03 — the season life-beat buffer is runtime-only (the offloaded
+          // closed-season beats live in SQLite). Resume lands on the Hub at the
+          // persisted week; the in-progress season re-accumulates beats from there.
+          seasonLifeBeats: [],
           // Per-season stats are not part of the save envelope payload (they are
           // derivable / cosmetic); reset to empty on rehydrate. Resume lands on the
           // Hub at the persisted week, and the EOS card recomputes from the world.
@@ -701,6 +739,7 @@ export const useCareerStore = create<CareerState>()(
           life: null,
           pendingLifeEvent: null,
           lifeBadgeQueue: [],
+          seasonLifeBeats: [],
         }),
     }),
     {

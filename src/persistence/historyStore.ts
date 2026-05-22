@@ -14,7 +14,34 @@
  * season closes (D-36) the app flushes that season's player matches + the season
  * summary to SQLite, then drops them from the MMKV live world so the durable save
  * blob stays well under ~500 KB across decades × 6 leagues.
+ *
+ * 04-03 (PERS-02 / CD-03): life beats also flush here at season close (the
+ * `life_beat` table) so they survive past the live-save retention window for
+ * unlimited scroll-back. And `deleteCareer(careerId)` — the single sanctioned
+ * career-lifecycle method — purges ALL of a career's rows when a slot is deleted.
+ * The port stays minimal otherwise (no slot/cloud orchestration leaks in).
  */
+
+import { z } from 'zod';
+
+/**
+ * The validated payload of one stored life beat (T-04-03-04). Mirrors the store's
+ * `LifeEventView` render shape — Zod-validated on READ exactly as `SummarySchema`
+ * gates summary rows in the SQLite impl, so an on-disk life beat fails CLOSED if
+ * its `payload_json` is malformed.
+ */
+export const LifeBeatSchema = z.object({
+  eventId: z.string(),
+  systemId: z.enum(['relationships', 'money', 'image', 'health']),
+  bodyKey: z.string(),
+});
+export type LifeBeatPayloadT = z.infer<typeof LifeBeatSchema>;
+
+/** One stored life beat for a closed season: its beat ordinal + validated payload. */
+export interface ClosedSeasonLifeBeat {
+  beat: number;
+  payload: LifeBeatPayloadT;
+}
 
 /** A single closed season's summary row (D-35 — aggregates for ALL leagues). */
 export interface ClosedSeasonSummary {
@@ -83,4 +110,19 @@ export interface HistoryStore {
   readSeason(careerId: string, season: number): Promise<ReadSeasonResult | null>;
   /** The index read: the list of stored season numbers for a career, ascending. */
   listSeasons(careerId: string): Promise<number[]>;
+  /**
+   * 04-03 (PERS-02) — append a closed season's life beats (append-only, keyed by
+   * (career_id, season)). Survive the MMKV live-save retention window so the
+   * history view scrolls back over an unlimited number of seasons.
+   */
+  appendLifeBeats(careerId: string, season: number, beats: ClosedSeasonLifeBeat[]): Promise<void>;
+  /** Read one season's stored life beats (validated on read), or [] when absent. */
+  readLifeBeats(careerId: string, season: number): Promise<ClosedSeasonLifeBeat[]>;
+  /**
+   * 04-03 (CD-03) — the single sanctioned career-lifecycle method: purge EVERY
+   * stored row for one career_id (used when a save slot is deleted). All other
+   * careers' rows are untouched. Implemented as parameterized DELETEs across all
+   * four tables in one transaction (T-04-03-03).
+   */
+  deleteCareer(careerId: string): Promise<void>;
 }

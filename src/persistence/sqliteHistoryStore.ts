@@ -1,12 +1,14 @@
 import * as SQLite from 'expo-sqlite';
 import { z } from 'zod';
-import type {
-  HistoryStore,
-  ClosedSeasonRecord,
-  ReadSeasonResult,
-  ClosedSeasonSummary,
-  ClosedSeasonPlayerMatch,
-  ClosedSeasonTransfer,
+import {
+  LifeBeatSchema,
+  type HistoryStore,
+  type ClosedSeasonRecord,
+  type ReadSeasonResult,
+  type ClosedSeasonSummary,
+  type ClosedSeasonPlayerMatch,
+  type ClosedSeasonTransfer,
+  type ClosedSeasonLifeBeat,
 } from './historyStore';
 
 /**
@@ -20,6 +22,7 @@ import type {
  *   season_summary(career_id, season, champion_per_league_json, awards_json, player_stats_json)
  *   player_match(career_id, season, week, fixture_id, line_json)   -- the player's matches ONLY (D-35)
  *   transfer_event(career_id, season, club_from, club_to, fee, kind)
+ *   life_beat(career_id, season, beat, payload_json)   -- 04-03 / PERS-02 (mirrors player_match)
  * Indexed by (career_id, season).
  *
  * SECURITY (T-02-15): EVERY statement is parameterized — values are passed as
@@ -65,6 +68,10 @@ interface TransferRow {
 interface SeasonRow {
   season: number;
 }
+interface LifeBeatRow {
+  beat: number;
+  payload_json: string;
+}
 
 export class SqliteHistoryStore implements HistoryStore {
   private dbPromise: Promise<SQLite.SQLiteDatabase> | null = null;
@@ -103,6 +110,14 @@ export class SqliteHistoryStore implements HistoryStore {
           );
           CREATE INDEX IF NOT EXISTS idx_transfer_event_career_season
             ON transfer_event (career_id, season);
+          CREATE TABLE IF NOT EXISTS life_beat (
+            career_id TEXT NOT NULL,
+            season INTEGER NOT NULL,
+            beat INTEGER NOT NULL,
+            payload_json TEXT NOT NULL
+          );
+          CREATE INDEX IF NOT EXISTS idx_life_beat_career_season
+            ON life_beat (career_id, season);
         `);
         return database;
       })();
@@ -208,5 +223,62 @@ export class SqliteHistoryStore implements HistoryStore {
       careerId,
     );
     return rows.map((r) => r.season);
+  }
+
+  // -------------------------------------------------------------------------
+  // 04-03 (PERS-02) — life-beat persistence (mirrors player_match exactly).
+  // -------------------------------------------------------------------------
+
+  async appendLifeBeats(
+    careerId: string,
+    season: number,
+    beats: ClosedSeasonLifeBeat[],
+  ): Promise<void> {
+    if (beats.length === 0) return;
+    const database = await this.db();
+    await database.withTransactionAsync(async () => {
+      for (const b of beats) {
+        // Parameterized — bind params, never interpolation (T-04-03-03).
+        await database.runAsync(
+          `INSERT INTO life_beat (career_id, season, beat, payload_json)
+           VALUES (?, ?, ?, ?)`,
+          careerId,
+          season,
+          b.beat,
+          JSON.stringify(b.payload),
+        );
+      }
+    });
+  }
+
+  async readLifeBeats(careerId: string, season: number): Promise<ClosedSeasonLifeBeat[]> {
+    const database = await this.db();
+    const rows = await database.getAllAsync<LifeBeatRow>(
+      `SELECT beat, payload_json
+         FROM life_beat WHERE career_id = ? AND season = ?
+         ORDER BY beat ASC`,
+      careerId,
+      season,
+    );
+    // Validate each untrusted on-disk payload before returning (fail closed).
+    return rows.map((r) => ({
+      beat: r.beat,
+      payload: LifeBeatSchema.parse(JSON.parse(r.payload_json)),
+    }));
+  }
+
+  // -------------------------------------------------------------------------
+  // 04-03 (CD-03) — the single sanctioned career-lifecycle method. Purges every
+  // table's rows for one career_id in ONE transaction, all ?-bound (T-04-03-03).
+  // -------------------------------------------------------------------------
+
+  async deleteCareer(careerId: string): Promise<void> {
+    const database = await this.db();
+    await database.withTransactionAsync(async () => {
+      await database.runAsync(`DELETE FROM season_summary WHERE career_id = ?`, careerId);
+      await database.runAsync(`DELETE FROM player_match WHERE career_id = ?`, careerId);
+      await database.runAsync(`DELETE FROM transfer_event WHERE career_id = ?`, careerId);
+      await database.runAsync(`DELETE FROM life_beat WHERE career_id = ?`, careerId);
+    });
   }
 }
