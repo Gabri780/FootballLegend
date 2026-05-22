@@ -1,6 +1,6 @@
 {
   "schemaVersion": 3,
-  "checksum": "GOLDEN_CORPUS_V3",
+  "checksum": "eb28b534eb28b534eb28b534eb28b534eb28b534eb28b534eb28b534eb28b534",
   "payload": {
     "rngSeed": "corpus-seed-v3",
     "rngState": { "seed": 123456789, "baseState": 3 },
