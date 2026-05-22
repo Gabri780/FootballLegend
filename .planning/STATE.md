@@ -2,14 +2,15 @@
 gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
-status: executing
-last_updated: "2026-05-22T12:30:00.000Z"
+status: ready_to_plan
+last_updated: 2026-05-22T12:55:12.151Z
 progress:
   total_phases: 7
   completed_phases: 3
   total_plans: 30
-  completed_plans: 32
-  percent: 50
+  completed_plans: 34
+  percent: 43
+stopped_at: Phase 04 complete (10/10) — ready to discuss Phase 5
 ---
 
 # STATE: FootballLegend
@@ -23,7 +24,7 @@ progress:
 - **Core Value:** Make the player genuinely feel they ARE a footballer — living a realistic, detailed life on and off the pitch, where their career decisions matter.
 - **Mode:** mvp (vertical slices)
 - **Granularity:** standard
-- **Current focus:** Phase 04 — persistence-hardening-bitlife-ui-shell — ALL GAPS CLOSED (10/10 plans; next: re-verify `/gsd-verify-work 04`)
+- **Current focus:** Phase 5 — spectator drama — live match engine
 
 ## Current Position
 
@@ -31,9 +32,9 @@ Phase: 04 (persistence-hardening-bitlife-ui-shell) — 10/10 plans (8 original +
 Plan: 10 of 10 complete (04-01..04-08 + 04-09 CR-01/CR-03 + 04-10 CR-02)
 
 - **Milestone:** v1
-- **Phase:** 4 (gap closure complete — awaiting re-verification)
-- **Plan:** 04-10 complete — CR-02 closed; all blockers resolved; next is re-verification (`/gsd-verify-work 04`) then `/gsd-discuss-phase 5`
-- **Status:** Phase 04 gap closure complete — ready for re-verification
+- **Phase:** 5
+- **Plan:** Not started
+- **Status:** Ready to plan
 - **Progress:** [██████████] 100%
 
 ### Current Goal
