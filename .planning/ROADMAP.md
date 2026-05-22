@@ -23,7 +23,7 @@ Spectator-only live matches (the project's highest design risk) get a dedicated 
 - [x] **Phase 2: Living Football World & Career Backbone** - Career deepens with a breathing world: transfers, contracts, agents, awards, national teams, all 5 top leagues, WorldSim invariants enforced in CI. (completed 2026-05-21)
 - [x] **Phase 3: Four Life Systems — Thin Integrated Slice** - Career stops being only about football. Relationships, money, image, and health launch together at ~20% depth, driven by a data-driven event pipeline with condition DSL. (completed 2026-05-21)
 - [x] **Phase 4: Persistence Hardening & BitLife UI Shell** - Game becomes shippable shape: multiple save slots survive updates, virtualized career history, full menu-driven UI, accessibility, low-end Android validated. (completed 2026-05-22; 10/10 plans, 5/5 must-haves; gap closure 04-09/04-10 closed all 3 verification blockers — CR-01 multi-slot write isolation, CR-03 checksum-on-read, CR-02 history scroll-guard. SC5 ≥50fps device-pending per D-18, tracked in 04-HUMAN-UAT.md.)
-- [ ] **Phase 5: Spectator Drama — Live Match Engine** - Late-knockout matches transform from one-line results into 8–15 dramatized beats with persistent header, penalty shootout micro-mode, and pre/post-match agency hooks.
+- [ ] **Phase 5: Spectator Drama — Live Match Engine** - Late-knockout matches transform from one-line results into 8–15 dramatized beats with persistent header and a kick-by-kick penalty-shootout micro-mode (the player's corner + power on their own penalty is the single in-match input, D-16).
 - [ ] **Phase 6: Endgame, Coaching & Content Depth** - Career ends meaningfully: post-retirement life, lightweight coaching, final summary; life systems deepened via ≥800 authored events.
 - [ ] **Phase 7: Monetization, Platform Integration & Submission Readiness** - Build is store-ready: ads with correct consent order, premium upgrade, cloud save, observability, rename-pass verified zero real-name leakage, sensitive content audited, soft launch in 1–2 markets.
 
@@ -126,7 +126,11 @@ Spectator-only live matches (the project's highest design risk) get a dedicated 
   3. Penalty shootouts run as a dedicated micro-mode with their own slower pacing and beat templates — kick by kick.
   4. At least 3 outside playtesters rate ≥3 of 5 late-knockout matches as "exciting" (the project's documented playtest bar for this phase).
   5. Aggregate-mode and live-mode match outcomes share the same underlying attribute-weight tables and produce statistically consistent distributions over a 1k-match simulated comparison.
-**Plans:** TBD
+**Plans:** 4 plans across 4 waves
+  - [ ] 05-01-PLAN.md (Wave 1) — Live domain core + trigger + minimal live screen: liveMatch RNG sub-stream (zero base draws), liveTrigger predicate (locked CAR-03 ruleset), buildLiveTimeline (8–15 beats from the aggregate scoreline), synthesizeLine (PlayerLineV1, D-09), watchLive command + acceptCallup auto-live wiring (D-01/D-04), dedicated LiveMatch route + LiveHeader/BeatRow/SkipControl + live.json (CAR-03, CAR-04)
+  - [ ] 05-02-PLAN.md (Wave 2, depends 05-01) — Live rating + richer beats + opt-in: LiveRatingIndicator (0–10 band + D-07 flash), big-moment beat tier, KeyMomentsRecap (Skip→recap→Continue, D-07), WatchLiveButton opt-in on matchday (D-02/CD-05) (CAR-03, CAR-04)
+  - [ ] 05-03-PLAN.md (Wave 3, depends 05-01/05-02) — Penalty shootout micro-mode + the sole in-match input: penalty math (corner+power vs penalties/composure+keeper, balanced, D-16), shootout kick-by-kick (player's-turn detection D-15), PenaltyChooser + ShootoutScreen + ShootoutTally, structural single-input guard test (CD-06) (CAR-05)
+  - [ ] 05-04-PLAN.md (Wave 4, depends 05-01/05-03) — SC5 aggregate-vs-live 1k-match distribution comparison in tools/balance-sim (CD-07) + harness:long wiring + ROADMAP D-13 stale-phrasing cleanup (CAR-03, CAR-04, CAR-05)
 **UI hint:** yes
 
 ### Phase 6: Endgame, Coaching & Content Depth
@@ -162,7 +166,7 @@ Spectator-only live matches (the project's highest design risk) get a dedicated 
 | 2. Living Football World & Career Backbone | 5/5 | Complete   | 2026-05-21 |
 | 3. Four Life Systems — Thin Integrated Slice | 9/9 | Complete   | 2026-05-21 |
 | 4. Persistence Hardening & BitLife UI Shell | 8/8 | Complete   | 2026-05-22 |
-| 5. Spectator Drama — Live Match Engine | 0/0 | Not started | - |
+| 5. Spectator Drama — Live Match Engine | 0/4 | Planned | - |
 | 6. Endgame, Coaching & Content Depth | 0/0 | Not started | - |
 | 7. Monetization, Platform Integration & Submission Readiness | 0/0 | Not started | - |
 
@@ -193,4 +197,5 @@ All 57 v1 requirements mapped. No orphans. No duplicates.
 *Phase 3 plans created: 2026-05-21 — 7 plans across 5 waves (Wave 1 = 03-01 foundation contracts; Wave 2 = 03-02/03/04 engine + four systems in parallel; Wave 3 = 03-05 wiring slice; Wave 4 = 03-06 Life-tab UI; Wave 5 = 03-07 content corpus + validate CLI + harness invariants). SYSTEMS-FIRST per D-00b: engine/DSL → systems → wiring → UI → content corpus LAST.*
 *Phase 3 gap closure: 2026-05-21 — 03-08-PLAN added (gap closure, 1 wave) after verification scored 4/5: closes the SC1+SC3 live-playability blockers (loadEventDefs stub returning [], CR-01 divergent reputation-tier thresholds, CR-02 scheduled follow-ups never clearing). RN-safe static-import corpus loader wires the 163-event corpus into the live runtime; non-life golden fixtures stay byte-identical.*
 *Phase 3 gap closure (2): 2026-05-21 — 03-09-PLAN added (gap closure, 1 wave) after on-device UAT found the life layer UNREACHABLE in the running app: Life route registered but nothing calls navigate('Life'), and the Hub never surfaced lifeBadgeQueue. Minimal functional Life entry + badge Pill on the Hub; UI/navigation only; polished shell stays Phase 4.*
+*Phase 5 plans created: 2026-05-22 — 4 plans across 4 waves (vertical MVP slices). Wave 1 = 05-01 live domain core + trigger + minimal live screen (a continental KO plays live end-to-end). Wave 2 = 05-02 live rating + richer beats + Skip recap + matchday opt-in. Wave 3 = 05-03 penalty shootout micro-mode + the sole in-match input (D-16) + structural single-input guard. Wave 4 = 05-04 SC5 1k-match aggregate-vs-live harness (CD-07) + ROADMAP D-13 cleanup. HYBRID model (D-05): one outcome engine, SC5 by construction; new liveMatch named sub-stream consumes zero base draws so goldens stay byte-identical.*
 *Mode: mvp — every phase delivers a vertical playable slice*
