@@ -7,6 +7,7 @@
 const expoFlat = require('eslint-config-expo/flat');
 const i18next = require('eslint-plugin-i18next');
 const boundaries = require('eslint-plugin-boundaries');
+const rnA11y = require('eslint-plugin-react-native-a11y');
 
 module.exports = [
   {
@@ -25,6 +26,7 @@ module.exports = [
     plugins: {
       i18next,
       boundaries,
+      'react-native-a11y': rnA11y,
     },
     settings: {
       'boundaries/elements': [
@@ -44,6 +46,15 @@ module.exports = [
       // source file imports statically. Keeping the rule un-suppressed means a
       // genuinely missing internal import would still fail lint.
       'i18next/no-literal-string': ['error', { mode: 'jsx-text-only' }],
+      // CD-04 / UI-02 accessibility gate: every interactive control (Pressable /
+      // Touchable* + TextInput) MUST carry an a11y descriptor — accessibilityRole,
+      // role, accessibilityLabel, accessibilityActions, or accessible. The primitives
+      // (IconButton/ListRow/Button) already require accessibilityLabel as a prop; this
+      // rule extends the discipline to ALL src/ touchables and fails the build
+      // (error level) under the existing `npm run lint --max-warnings 0`. Labels are
+      // locale keys via t() (INFRA-03). The lint gate's teeth are proven by
+      // tests/ui/a11yLintGate.test.ts.
+      'react-native-a11y/has-valid-accessibility-descriptors': 'error',
       'boundaries/element-types': [
         'error',
         {
