@@ -31,6 +31,9 @@ export type RootRouteName =
   // 05-01 (CD-04) — the dedicated full-screen live-match route (modal over the
   // Carrera stack, gestures disabled). watchLive navigates here with the timeline.
   | 'LiveMatch'
+  // 05-03 (D-14) — the chained penalty-shootout micro-mode route (slower pacing,
+  // the player's penalty input). LiveMatchScreen navigates here on a drawn KO.
+  | 'LiveShootout'
   // 03-05 (D-06) — the life-event interrupt modal (03-06 builds the screen; this
   // route name is the seam advanceMatchday's routeToHubOrLifeEvent navigates to).
   | 'LifeEvent'

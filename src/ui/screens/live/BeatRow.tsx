@@ -96,14 +96,31 @@ function BeatRowBase({ beat, animateIn = false }: BeatRowProps) {
 
   const copy = resolveCopy(beat, t);
   const a11yLabel = t('live:a11y.beat', { minute: beat.minute, copy });
-  const { icon, tint } = glyphFor(beat.kind);
+  const { icon } = glyphFor(beat.kind);
+  // 05-03 — a resolved shootout kick (NPC `shootout-kick` or the player's
+  // `player-penalty`) tints by its OUTCOME: a scored kick reads accent, a
+  // saved/missed kick reads destructive. Other beats keep their kind-based tint.
+  const outcome = beat.shootout?.outcome;
+  const tint: 'accent' | 'destructive' | 'textMuted' = outcome
+    ? outcome === 'scored'
+      ? 'accent'
+      : 'destructive'
+    : glyphFor(beat.kind).tint;
   const tintColor =
     tint === 'accent' ? colors.accent : tint === 'destructive' ? colors.destructive : colors.textMuted;
   const isBig = beat.tier === 'big';
   // The big-moment headline (GOAL!/PENALTY/RED CARD/INJURY/FULL TIME) — heading-size
   // intensity WITHOUT a new type size (D-17). Tinted accent (positive) or destructive
-  // (negative) by the glyph tint; a neutral final-whistle stays textPrimary.
-  const headlineKey = isBig ? HEADLINE_KEY[beat.kind] : undefined;
+  // (negative) by the glyph tint; a neutral final-whistle stays textPrimary. A
+  // resolved shootout kick shows its Scored!/Saved!/Missed. outcome headline.
+  const shootoutHeadlineKey = outcome
+    ? outcome === 'scored'
+      ? 'live:shootout.scored'
+      : outcome === 'saved'
+        ? 'live:shootout.saved'
+        : 'live:shootout.missed'
+    : undefined;
+  const headlineKey = shootoutHeadlineKey ?? (isBig ? HEADLINE_KEY[beat.kind] : undefined);
   const headlineColor: 'accent' | 'destructive' | 'textPrimary' =
     tint === 'accent' ? 'accent' : tint === 'destructive' ? 'destructive' : 'textPrimary';
 
