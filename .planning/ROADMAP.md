@@ -102,9 +102,9 @@ Spectator-only live matches (the project's highest design risk) get a dedicated 
   3. The entire UI is text + icons + menus (no avatars, no 2D/3D characters) and any common task (advance, view stats, view contract, settle a decision) is reachable in ≤3 menu taps from the hub.
   4. Player can enable large-text mode and complete a full session using screen-reader labels on every interactive element.
   5. The build runs smoothly (cold start ≤3s, ≥50fps menu/scroll, no major-event jank) on the agreed low-end Android validation device, verified weekly.
-**Plans:** 1/8 plans executed
+**Plans:** 2/8 plans executed
   - [x] 04-01-PLAN.md (Wave 1) — Install the 6 UI deps + expo-font (bottom-tabs/flash-list/reanimated+worklets/gesture-handler/vector-icons), worklets babel plugin, fresh dev-client build (package-legitimacy checkpoint; autonomous:false)
-  - [ ] 04-02-PLAN.md (Wave 1) — Theme-through-context (dark+light, OS-follow), lucide→@expo/vector-icons migration (15 files), a11y ESLint gate
+  - [x] 04-02-PLAN.md (Wave 1) — Theme-through-context (dark+light, OS-follow), lucide→@expo/vector-icons migration (15 files), a11y ESLint gate
   - [ ] 04-03-PLAN.md (Wave 1) — Persistence hardening: slot-keyed MmkvSaveStore + slotIndex + hydrateSlot, deleteCareer + life_beat table + flush, versioned golden-save corpus (PERS-01/02)
   - [ ] 04-04-PLAN.md (Wave 2, depends 04-01/02) — Bottom-tab shell (5 tabs) + AppTabBar + PersistentHeader + InterruptLayer + BackHandler (UI-01)
   - [ ] 04-05-PLAN.md (Wave 3, depends 04-03/04) — Slot-picker boot entry + rich SlotCard + destructive slot-delete + Carrera FlashList feed + pinned AVANZAR (PERS-01/UI-01)
@@ -159,7 +159,7 @@ Spectator-only live matches (the project's highest design risk) get a dedicated 
 | 1. Foundations & First Playable Career | 8/8 | Complete   | 2026-05-20 |
 | 2. Living Football World & Career Backbone | 5/5 | Complete   | 2026-05-21 |
 | 3. Four Life Systems — Thin Integrated Slice | 9/9 | Complete   | 2026-05-21 |
-| 4. Persistence Hardening & BitLife UI Shell | 1/8 | In Progress|  |
+| 4. Persistence Hardening & BitLife UI Shell | 2/8 | In Progress|  |
 | 5. Spectator Drama — Live Match Engine | 0/0 | Not started | - |
 | 6. Endgame, Coaching & Content Depth | 0/0 | Not started | - |
 | 7. Monetization, Platform Integration & Submission Readiness | 0/0 | Not started | - |
