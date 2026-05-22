@@ -19,6 +19,7 @@ import { TransferInboxScreen } from './screens/career/transfer-inbox';
 import { CallUpScreen } from './screens/career/call-up';
 import { TournamentSummaryScreen } from './screens/career/tournament-summary';
 import { SeasonGalaScreen } from './screens/career/season-gala';
+import { LiveMatchScreen } from './screens/live/LiveMatchScreen';
 import { LifeTab } from './screens/life/LifeTab';
 import { RelationshipsView } from './screens/life/RelationshipsView';
 import { MoneyView } from './screens/life/MoneyView';
@@ -71,6 +72,7 @@ export type RootRoute =
   | 'CallUp'
   | 'TournamentSummary'
   | 'SeasonGala'
+  | 'LiveMatch'
   | 'Life'
   | 'LifeEvent'
   | 'Relationships'
@@ -118,6 +120,13 @@ function CarreraStack() {
       <CarreraNav.Group screenOptions={{ presentation: 'transparentModal' }}>
         <CarreraNav.Screen name="ContractRenewal" component={ContractRenewalScreen} />
         <CarreraNav.Screen name="LifeEvent" component={LifeEventModal} />
+      </CarreraNav.Group>
+      {/* 05-01 (CD-04) — the live match is a dedicated FULL-screen modal route over
+          the Carrera stack with gestures disabled (D-08 blocking via navigation):
+          the only exits are watch-to-end or Skip, both applying identical
+          consequences (D-07). Back is consumed → Skip (handled in-screen). */}
+      <CarreraNav.Group screenOptions={{ presentation: 'fullScreenModal', gestureEnabled: false }}>
+        <CarreraNav.Screen name="LiveMatch" component={LiveMatchScreen} />
       </CarreraNav.Group>
     </CarreraNav.Navigator>
   );

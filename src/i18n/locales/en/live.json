@@ -1,0 +1,90 @@
+{
+  "beats": {
+    "playerGoal": {
+      "1": "You meet the cross flush — top corner. The away end falls silent.",
+      "2": "One touch to set, one to finish. The keeper never moved.",
+      "3": "You ghost in at the far post and the run is timed to perfection. Yours."
+    },
+    "teammateGoal": {
+      "1": "Your touch releases the runner and it's tucked away. The bench is up.",
+      "2": "You hold it, you wait, you slide it through — buried at the near post.",
+      "3": "Your corner is met at the back stick and the net ripples."
+    },
+    "goalConceded": {
+      "1": "Against the run of play, they level it. Heads stay up.",
+      "2": "A deflection wrong-foots everyone and it trickles in. Cruel.",
+      "3": "They break at pace and finish clinically. You're behind."
+    },
+    "chanceMissed": {
+      "1": "The ball drops to you eight yards out — you snatch at it, wide.",
+      "2": "You shape to shoot, the angle closes, and the moment is gone.",
+      "3": "A half-chance falls your way but the touch lets you down."
+    },
+    "save": {
+      "1": "You read it early and beat the strike away. Huge stop.",
+      "2": "Full stretch, fingertips, onto the post. Somehow it stays out.",
+      "3": "You stand tall at the near post and smother it. No way through."
+    },
+    "foulCard": {
+      "1": "You go in late and the referee reaches for the card. Booked.",
+      "2": "A clumsy challenge halfway up the pitch. Your name is taken.",
+      "3": "You pull the shirt to stop the break — yellow, fair enough."
+    },
+    "redCard": {
+      "1": "A second yellow — you're off. Down to ten for the rest.",
+      "2": "Last man, no choice, and the referee shows red. A long walk.",
+      "3": "Two reckless challenges and the official has seen enough. Sent off."
+    },
+    "injury": {
+      "1": "You pull up sharply, clutching your hamstring. The physio is on.",
+      "2": "An awkward landing and you can't run it off. Treatment, then concern.",
+      "3": "A heavy collision leaves you grimacing on the turf."
+    },
+    "substitution": {
+      "1": "Your number goes up — your night ends to a warm hand from the bench.",
+      "2": "A tactical change brings you off. You jog to the touchline.",
+      "3": "Fresh legs are called for and you make way."
+    },
+    "tension": {
+      "1": "End to end now, the tie hanging by a thread.",
+      "2": "The crowd is on its feet — every touch matters.",
+      "3": "Both benches are up. This one is on a knife edge."
+    },
+    "finalWhistle": {
+      "1": "Full time. The result is written.",
+      "2": "The referee blows for time. It's over.",
+      "3": "The final whistle goes and the night is settled."
+    },
+    "playerPenalty": {
+      "1": "Your penalty. Pick your corner. Make no mistake.",
+      "2": "The spot is yours. Everything stops for this one.",
+      "3": "You place the ball, step back, and the world holds its breath."
+    }
+  },
+  "chrome": {
+    "skip": "Skip to result",
+    "kickoff": "Kick-off…",
+    "headerContextRound": "{{competition}} · {{round}}",
+    "recapTitle": "How it unfolded",
+    "recapFullTime": "Full time",
+    "recapIntoShootout": "It's going to penalties.",
+    "recapContinue": "Continue",
+    "errorTitle": "Couldn't play this match live.",
+    "errorBody": "Your result is safe — here's the summary."
+  },
+  "shootout": {
+    "title": "Penalty shootout",
+    "yourPenaltyBanner": "Your penalty",
+    "yourPenaltyBody": "Pick your corner and your power. Make no mistake.",
+    "scored": "Scored!",
+    "saved": "Saved!",
+    "missed": "Missed.",
+    "won": "You're through.",
+    "lost": "Heartbreak. You're out."
+  },
+  "a11y": {
+    "header": "{{competition}} {{round}}. {{home}} {{homeGoals}}, {{away}} {{awayGoals}}, minute {{minute}}. Your rating {{rating}} out of 10.",
+    "beat": "Minute {{minute}}. {{copy}}",
+    "skip": "Skip to result"
+  }
+}
