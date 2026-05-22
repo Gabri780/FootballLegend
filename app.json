@@ -35,7 +35,8 @@
     "plugins": [
       "expo-dev-client",
       "expo-localization",
-      "expo-sqlite"
+      "expo-sqlite",
+      "expo-font"
     ],
     "extra": {
       "eas": {
